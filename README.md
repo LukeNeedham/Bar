@@ -1,2 +1,52 @@
+<!-- Generated from readme.yml by LukeNeedham/ci-workflows (docs/readme.md). Edit readme.yml, not this file. -->
+<p align="center">
+  <img src="app-icon.png" width="128" alt="Bar icon">
+</p>
+
 # Bar
-Bar, an Android app
+
+A navigation bar made of your recent apps.
+
+## Description
+
+Bar replaces the system's 3-button navigation bar with one of its own: a Home button and a scrolling row of your
+recent apps, so switching apps is one tap at the bottom of the screen. Tap an app to open it; tap Home to go home, or
+long press it for the system's task switcher. Swipe in from either side edge to go Back, as gesture navigation does.
+
+Bar only appears in portrait with 3-button navigation, and hides on the lock screen.
+
+## Screenshots
+
+<img src="docs/screenshots/01-SettingsPage.png" width="240" alt="Settings Page">
+
+## Getting started as a user
+
+1. Install the latest build from the [AppHub](https://www.lukeneedham.com/apphub) app, or download the APK from the [Releases](https://github.com/LukeNeedham/Bar/releases) page.
+2. Open Bar once. It shows two permissions to grant: the **accessibility service** (to draw the bar over the navigation bar) and **usage access** (to know which apps you used recently).
+3. Switch both on, and the bar appears.
+4. After every update, switch accessibility back on (Settings > Accessibility > Bar): Android turns it off on each install.
+
+Requires Android 6.0 (API 23) or newer.
+
+## Getting started as a developer
+
+Requirements: JDK 17 and the Android SDK (platform 36), for example through Android Studio.
+
+```
+git clone https://github.com/LukeNeedham/Bar.git
+cd Bar
+./gradlew assembleDebug    # the APK is in app/build/outputs/apk/debug/
+./gradlew test             # unit tests
+```
+
+Every pull request is built by CI, which comments on it with a link to install the APK.
+
+Like all my apps, it follows the shared architecture and conventions (single activity, Jetpack Compose, Navigation 3, MVVM with every page split into a `Page` and a `PageContent`, Koin): see [ci-workflows](https://github.com/LukeNeedham/ci-workflows/blob/main/docs/new-app.md).
+
+## Wishlist
+
+What is wanted next is in the [wishlist](https://github.com/LukeNeedham/Bar/tree/main/wishlist), one Markdown file per idea.
+
+## License
+
+All rights reserved. See [LICENSE](LICENSE).
