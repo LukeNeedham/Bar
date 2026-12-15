@@ -4,12 +4,52 @@ import com.lukeneedham.bar.ui.SettingsViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Names without spaces: a test of commonTest also runs on the targets that do not allow them
 class SettingsViewModelTest {
+
+    private class FakeSetupStatus(var accessibility: Boolean, var usage: Boolean) : SetupStatus {
+        override fun isAccessibilityEnabled() = accessibility
+        override fun isUsageAccessGranted() = usage
+    }
+
+    private class FakeSystemSettings : SystemSettings {
+        val opened = mutableListOf<String>()
+        override fun openAccessibility() { opened += "accessibility" }
+        override fun openUsageAccess() { opened += "usage" }
+    }
+
+    private fun viewModel(status: SetupStatus, settings: SystemSettings = FakeSystemSettings(), debug: Boolean = true) =
+        SettingsViewModel(isDebugEnabled = debug, setupStatus = status, systemSettings = settings)
 
     @Test
     fun theStateSaysWhetherDebuggingIsOn() {
-        assertEquals(true, SettingsViewModel(isDebugEnabled = true).uiState.value.isDebugEnabled)
-        assertEquals(false, SettingsViewModel(isDebugEnabled = false).uiState.value.isDebugEnabled)
+        assertEquals(true, viewModel(FakeSetupStatus(true, true), debug = true).uiState.value.isDebugEnabled)
+        assertEquals(false, viewModel(FakeSetupStatus(true, true), debug = false).uiState.value.isDebugEnabled)
+    }
+
+    @Test
+    fun theStateSaysWhichPermissionsAreGranted() {
+        val state = viewModel(FakeSetupStatus(accessibility = true, usage = false)).uiState.value
+        assertEquals(true, state.isAccessibilityOk)
+        assertEquals(false, state.isUsageAccessOk)
+    }
+
+    @Test
+    fun refreshReadsThePermissionsAgain() {
+        val status = FakeSetupStatus(accessibility = false, usage = false)
+        val viewModel = viewModel(status)
+        status.accessibility = true
+        status.usage = true
+        viewModel.refresh()
+        assertEquals(true, viewModel.uiState.value.isAccessibilityOk)
+        assertEquals(true, viewModel.uiState.value.isUsageAccessOk)
+    }
+
+    @Test
+    fun theButtonsOpenTheirSystemPages() {
+        val settings = FakeSystemSettings()
+        val viewModel = viewModel(FakeSetupStatus(false, false), settings)
+        viewModel.onOpenAccessibility()
+        viewModel.onOpenUsageAccess()
+        assertEquals(listOf("accessibility", "usage"), settings.opened)
     }
 }

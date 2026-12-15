@@ -1,9 +1,18 @@
 # The data of README.md: CI renders it in the standard layout (docs/readme.md in LukeNeedham/ci-workflows). Written by hand, only what is
-# specific to the app; never edit README.md. The text below is a placeholder: replace it, and keep it accurate.
+# specific to the app; never edit README.md.
 
-name: "Bar"
-tagline: "TODO: one line saying what the app does."
+name: Bar
+tagline: A navigation bar made of your recent apps.
 
 description: |
-  TODO: what the app is and who it is for, with a few highlights of what it can be used for. A paragraph or two,
-  and no feature list.
+  Bar replaces the system's 3-button navigation bar with one of its own: a Home button and a scrolling row of your
+  recent apps, so switching apps is one tap at the bottom of the screen. Tap an app to open it; tap Home to go home, or
+  long press it for the system's task switcher. Swipe in from either side edge to go Back, as gesture navigation does.
+
+  Bar only appears in portrait with 3-button navigation, and hides on the lock screen.
+
+user:
+  steps:
+    - "Open Bar once. It shows two permissions to grant: the **accessibility service** (to draw the bar over the navigation bar) and **usage access** (to know which apps you used recently)."
+    - "Switch both on, and the bar appears."
+    - "After every update, switch accessibility back on (Settings > Accessibility > Bar): Android turns it off on each install."

@@ -12,7 +12,7 @@ class App : Application() {
         initDebugKit(BuildConfig.DEBUG)
         startKoin {
             androidContext(this@App)
-            modules(KoinModules.modules)
+            modules(KoinModules.modules + AndroidKoinModules.modules)
         }
     }
 }
