@@ -15,6 +15,7 @@ class SettingsViewModelTest {
         val opened = mutableListOf<String>()
         override fun openAccessibility() { opened += "accessibility" }
         override fun openUsageAccess() { opened += "usage" }
+        override fun openAppInfo() { opened += "appInfo" }
     }
 
     private fun viewModel(status: SetupStatus, settings: SystemSettings = FakeSystemSettings(), debug: Boolean = true) =
@@ -50,6 +51,7 @@ class SettingsViewModelTest {
         val viewModel = viewModel(FakeSetupStatus(false, false), settings)
         viewModel.onOpenAccessibility()
         viewModel.onOpenUsageAccess()
-        assertEquals(listOf("accessibility", "usage"), settings.opened)
+        viewModel.onOpenAppInfo()
+        assertEquals(listOf("accessibility", "usage", "appInfo"), settings.opened)
     }
 }

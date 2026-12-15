@@ -7,4 +7,6 @@
     <string name="status_on">On</string>
     <string name="status_off">Off</string>
     <string name="status_open">Open settings</string>
+    <string name="restricted_hint">Accessibility switch greyed out? Open the app info, tap ⋮ and choose Allow restricted settings, then go back and try again.</string>
+    <string name="app_info_open">Open app info</string>
 </resources>

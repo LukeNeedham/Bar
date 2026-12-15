@@ -18,6 +18,7 @@ fun SettingsPage(onOpenDebug: () -> Unit) {
         state = state,
         onOpenAccessibility = viewModel::onOpenAccessibility,
         onOpenUsageAccess = viewModel::onOpenUsageAccess,
+        onOpenAppInfo = viewModel::onOpenAppInfo,
         onOpenDebug = onOpenDebug,
     )
 }

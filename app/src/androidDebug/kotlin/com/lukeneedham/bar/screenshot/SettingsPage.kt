@@ -12,6 +12,6 @@ import com.lukeneedham.bar.ui.theme.AppTheme
 private fun SettingsPageScreenshot() {
     val state = SettingsUiState(isDebugEnabled = true, isAccessibilityOk = true, isUsageAccessOk = false)
     AppTheme {
-        SettingsPageContent(state = state, onOpenAccessibility = {}, onOpenUsageAccess = {}, onOpenDebug = {})
+        SettingsPageContent(state = state, onOpenAccessibility = {}, onOpenUsageAccess = {}, onOpenAppInfo = {}, onOpenDebug = {})
     }
 }

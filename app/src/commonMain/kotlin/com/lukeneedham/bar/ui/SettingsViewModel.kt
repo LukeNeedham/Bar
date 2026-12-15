@@ -25,6 +25,8 @@ class SettingsViewModel(
 
     fun onOpenUsageAccess() = systemSettings.openUsageAccess()
 
+    fun onOpenAppInfo() = systemSettings.openAppInfo()
+
     private fun load() = SettingsUiState(
         isDebugEnabled = isDebugEnabled,
         isAccessibilityOk = setupStatus.isAccessibilityEnabled(),

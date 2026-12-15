@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.app_info_open
+import com.lukeneedham.bar.generated.resources.restricted_hint
 import com.lukeneedham.bar.generated.resources.settings_hint
 import com.lukeneedham.bar.generated.resources.settings_title
 import com.lukeneedham.bar.generated.resources.status_accessibility_title
@@ -36,6 +38,7 @@ internal fun SettingsPageContent(
     state: SettingsUiState,
     onOpenAccessibility: () -> Unit,
     onOpenUsageAccess: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onOpenDebug: () -> Unit,
 ) {
     val theme = AppTheme.current
@@ -66,6 +69,12 @@ internal fun SettingsPageContent(
             isOk = state.isAccessibilityOk,
             onOpen = onOpenAccessibility,
         )
+        // A sideloaded app's accessibility switch is greyed out until "Allow restricted settings" is chosen on its app info page
+        BasicText(
+            text = stringResource(Res.string.restricted_hint),
+            style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+        )
+        AppButton(text = stringResource(Res.string.app_info_open), onClick = onOpenAppInfo)
         PermissionRow(
             title = stringResource(Res.string.status_usage_title),
             isOk = state.isUsageAccessOk,
@@ -115,6 +124,7 @@ private fun Preview() {
             state = SettingsUiState(isDebugEnabled = true, isAccessibilityOk = true, isUsageAccessOk = false),
             onOpenAccessibility = {},
             onOpenUsageAccess = {},
+            onOpenAppInfo = {},
             onOpenDebug = {},
         )
     }

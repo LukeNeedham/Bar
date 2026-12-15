@@ -2,6 +2,7 @@ package com.lukeneedham.bar
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 
 class AndroidSystemSettings(private val context: Context) : SystemSettings {
@@ -10,7 +11,9 @@ class AndroidSystemSettings(private val context: Context) : SystemSettings {
 
     override fun openUsageAccess() = open(Settings.ACTION_USAGE_ACCESS_SETTINGS)
 
-    private fun open(action: String) {
-        context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    override fun openAppInfo() = open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+
+    private fun open(action: String, data: Uri? = null) {
+        context.startActivity(Intent(action, data).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
