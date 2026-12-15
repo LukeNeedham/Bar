@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bar</string>
+    <string name="accessibility_service_description">Draws the bar over the navigation bar, and goes Back on a swipe from the side edge.</string>
+    <string name="nav_home">Home</string>
 </resources>

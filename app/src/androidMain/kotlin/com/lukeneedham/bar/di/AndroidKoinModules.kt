@@ -1,0 +1,22 @@
+package com.lukeneedham.bar.di
+
+import com.lukeneedham.bar.AndroidSetupStatus
+import com.lukeneedham.bar.AndroidSystemSettings
+import com.lukeneedham.bar.SetupStatus
+import com.lukeneedham.bar.SystemSettings
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+/** The bindings of what only Android provides. */
+internal object AndroidKoinModules {
+
+    private val platform = module {
+        single<SetupStatus> { AndroidSetupStatus(androidContext()) }
+        single<SystemSettings> { AndroidSystemSettings(androidContext()) }
+    }
+
+    val modules: List<Module> = listOf(platform)
+}
+
+actual fun platformModules(): List<Module> = AndroidKoinModules.modules

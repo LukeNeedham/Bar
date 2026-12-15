@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
+    <string name="settings_hint">Bar covers the system navigation bar with your recent apps and a Home button, and a swipe in from either side edge goes Back. It needs both permissions below, only works in portrait with 3-button navigation, and hides on the lock screen. After every update, switch the accessibility service back on.</string>
+    <string name="status_accessibility_title">Accessibility service</string>
+    <string name="status_usage_title">Usage access</string>
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="status_open">Open settings</string>
+    <string name="restricted_hint">Accessibility switch greyed out? Open the app info, tap ⋮ and choose Allow restricted settings, then go back and try again.</string>
+    <string name="app_info_open">Open app info</string>
 </resources>

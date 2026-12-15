@@ -10,8 +10,8 @@ import org.koin.dsl.module
 object KoinModules {
 
     private val app = module {
-        viewModel { SettingsViewModel(isDebugEnabled = DebugKit.enabled) }
+        viewModel { SettingsViewModel(isDebugEnabled = DebugKit.enabled, setupStatus = get(), systemSettings = get()) }
     }
 
-    val modules: List<Module> = listOf(app)
+    val modules: List<Module> = listOf(app) + platformModules()
 }
