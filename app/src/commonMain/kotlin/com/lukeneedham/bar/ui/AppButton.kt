@@ -15,7 +15,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.status_open
 import com.lukeneedham.bar.ui.theme.AppTheme
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** The app's one button: [AppTheme]'s primary colour, and at least 48dp square to touch. */
@@ -47,5 +50,5 @@ fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
 @Preview
 @Composable
 private fun Preview() {
-    AppTheme { AppButton(text = "Open settings", onClick = {}) }
+    AppTheme { AppButton(text = stringResource(Res.string.status_open), onClick = {}) }
 }

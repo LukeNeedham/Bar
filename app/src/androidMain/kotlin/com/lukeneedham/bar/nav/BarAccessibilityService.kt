@@ -1,11 +1,7 @@
 package com.lukeneedham.bar.nav
 
 import android.accessibilityservice.AccessibilityService
-import android.app.KeyguardManager
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
@@ -30,11 +26,8 @@ class BarAccessibilityService : AccessibilityService() {
     private var navBar: NavBarView? = null
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var refreshQueued = false
-    private var screenReceiverRegistered = false
 
-    private val screenReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = updateVisibility()
-    }
+    private val lockScreen = LockScreenWatcher(this) { isLocked -> applyVisibility(isLocked) }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -43,17 +36,7 @@ class BarAccessibilityService : AccessibilityService() {
             "service connected sdk=${Build.VERSION.SDK_INT} device=${Build.MANUFACTURER} ${Build.MODEL} " +
                 "navigationMode=$navMode (0=3-button 1=2-button 2=gesture)",
         )
-        val screenEvents = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_USER_PRESENT)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(screenReceiver, screenEvents, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            registerReceiver(screenReceiver, screenEvents)
-        }
-        screenReceiverRegistered = true
+        lockScreen.start()
         isConnected = true
         sync()
     }
@@ -75,7 +58,7 @@ class BarAccessibilityService : AccessibilityService() {
         }
         if (navBar != null) return
         val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
-        val height = if (id != 0) resources.getDimensionPixelSize(id) else dpToPx(DEFAULT_BAR_DP)
+        val height = if (id != 0) resources.getDimensionPixelSize(id) else dpToPx(defaultBarDp)
         val bar = NavBarView(this).apply {
             onHome = { performGlobalAction(GLOBAL_ACTION_HOME) }
             onTaskSwitcher = { performGlobalAction(GLOBAL_ACTION_RECENTS) }
@@ -84,7 +67,7 @@ class BarAccessibilityService : AccessibilityService() {
         wm.addView(bar, overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM })
         navBar = bar
         addEdgeSwipes(wm, height)
-        updateVisibility()
+        applyVisibility(lockScreen.isLocked)
         Logger.i("navigation bar added, height=${height}px")
         refreshApps()
     }
@@ -118,7 +101,7 @@ class BarAccessibilityService : AccessibilityService() {
             val view = EdgeSwipeView(this, fromRight).apply {
                 onSwipe = { performGlobalAction(GLOBAL_ACTION_BACK) }
             }
-            val params = overlayParams(dpToPx(EdgeSwipeView.WIDTH_DP), screenHeight - barHeight).apply {
+            val params = overlayParams(dpToPx(EdgeSwipeView.widthDp), screenHeight - barHeight).apply {
                 gravity = Gravity.TOP or (if (fromRight) Gravity.RIGHT else Gravity.LEFT)
             }
             wm.addView(view, params)
@@ -127,9 +110,8 @@ class BarAccessibilityService : AccessibilityService() {
     }
 
     /** The bar and its edge swipes are hidden on the lock screen, where the system's own navigation bar is not the bar's to replace. */
-    private fun updateVisibility() {
-        val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        val visibility = if (locked) View.GONE else View.VISIBLE
+    private fun applyVisibility(isLocked: Boolean) {
+        val visibility = if (isLocked) View.GONE else View.VISIBLE
         navBar?.visibility = visibility
         edgeViews.forEach { it.visibility = visibility }
     }
@@ -150,14 +132,14 @@ class BarAccessibilityService : AccessibilityService() {
         handler.postDelayed({
             refreshQueued = false
             refreshApps()
-        }, REFRESH_MS)
+        }, refreshMs)
     }
 
     private fun refreshApps() {
         if (navBar == null) return
         Thread {
             val recents = try {
-                RecentApps.load(this, APPS_MAX)
+                RecentApps.load(this, appsMax)
             } catch (e: RuntimeException) {
                 Logger.w("could not load recent apps", e)
                 return@Thread
@@ -172,9 +154,7 @@ class BarAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            updateVisibility()
-            // The keyguard's state can lag behind the window that announces it.
-            handler.postDelayed(::updateVisibility, KEYGUARD_RECHECK_MS)
+            lockScreen.checkSoon()
             scheduleRefresh()
         }
     }
@@ -189,8 +169,7 @@ class BarAccessibilityService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         Logger.i("service unbound")
         isConnected = false
-        if (screenReceiverRegistered) unregisterReceiver(screenReceiver)
-        screenReceiverRegistered = false
+        lockScreen.stop()
         removeViews(getSystemService(WindowManager::class.java))
         return super.onUnbind(intent)
     }
@@ -200,9 +179,8 @@ class BarAccessibilityService : AccessibilityService() {
         @Volatile
         var isConnected = false
 
-        const val DEFAULT_BAR_DP = 48
-        const val REFRESH_MS = 400L
-        const val KEYGUARD_RECHECK_MS = 300L
-        const val APPS_MAX = 12
+        const val defaultBarDp = 48
+        const val refreshMs = 400L
+        const val appsMax = 12
     }
 }

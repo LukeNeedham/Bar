@@ -16,7 +16,7 @@ class EdgeSwipeView(context: Context, private val fromRight: Boolean) : View(con
 
     var onSwipe: (() -> Unit)? = null
 
-    private val threshold = SWIPE_DP * resources.displayMetrics.density
+    private val threshold = swipeDp * resources.displayMetrics.density
     private var downX = 0f
     private var downY = 0f
     private var fired = false
@@ -45,9 +45,9 @@ class EdgeSwipeView(context: Context, private val fromRight: Boolean) : View(con
 
     companion object {
         /** How wide the strip is, in dp. */
-        const val WIDTH_DP = 20
+        const val widthDp = 20
 
         /** How far the finger must travel inward, in dp. */
-        private const val SWIPE_DP = 48
+        private const val swipeDp = 48
     }
 }
