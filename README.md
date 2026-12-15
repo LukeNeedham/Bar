@@ -23,8 +23,9 @@ Bar only appears in portrait with 3-button navigation, and hides on the lock scr
 
 1. Install the latest build from the [AppHub](https://www.lukeneedham.com/apphub) app, or download the APK from the [Releases](https://github.com/LukeNeedham/Bar/releases) page.
 2. Open Bar once. It shows two permissions to grant: the **accessibility service** (to draw the bar over the navigation bar) and **usage access** (to know which apps you used recently).
-3. Switch both on, and the bar appears.
-4. After every update, switch accessibility back on (Settings > Accessibility > Bar): Android turns it off on each install.
+3. If the accessibility switch is greyed out, tap **Open app info**, then ⋮ and **Allow restricted settings**, and go back.
+4. Switch both on, and the bar appears.
+5. After every update, switch accessibility back on (Settings > Accessibility > Bar): Android turns it off on each install.
 
 Requires Android 6.0 (API 23) or newer.
 
