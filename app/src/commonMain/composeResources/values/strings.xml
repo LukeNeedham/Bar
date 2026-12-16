@@ -31,4 +31,140 @@
     <string name="speak_note_saved">Note saved.</string>
     <string name="speak_note_failed">I could not save the note.</string>
     <string name="speak_llm_failed">I could not reach the assistant. Check your connection.</string>
+
+    <string name="voice_settings_title">Bike Mode</string>
+
+    <string name="settings_commands">Voice commands</string>
+
+    <string name="settings_start">Start Bike Mode</string>
+
+    <string name="settings_headset_missing">Plug in your wired USB-C earphones first. Bike Mode ends as soon as they are unplugged.</string>
+
+    <string name="settings_permissions_title">Permissions</string>
+
+    <string name="settings_restricted_help">Android blocks the accessibility service of an app installed outside the Play Store until you allow restricted settings. Open the app info, tap the three dots at the top right and choose "Allow restricted settings", then grant the accessibility service below.</string>
+
+    <string name="settings_app_info">Open app info</string>
+
+    <string name="settings_spotify_title">Spotify</string>
+
+    <string name="settings_spotify_help">Playing a song by voice needs Spotify Premium and a free app from developer.spotify.com/dashboard. Add the redirect URI bikemode://spotify to it, paste its client ID here and connect. Spotify has to be open on this phone.</string>
+
+    <string name="settings_spotify_client_id">Spotify client ID</string>
+
+    <string name="settings_spotify_connect">Connect Spotify</string>
+
+    <string name="settings_spotify_connected">Spotify is connected.</string>
+
+    <string name="settings_aliases">Names and places</string>
+
+    <string name="settings_aliases_help">One per line: spoken names, Signal contact, address. For example: judith, judy = Judith Smith | 1 Example Road, Town</string>
+
+    <string name="settings_llm_endpoint">Language model endpoint (chat completions URL)</string>
+
+    <string name="settings_llm_model">Language model name</string>
+
+    <string name="settings_llm_api_key">Language model API key</string>
+
+
+    <string name="settings_notes">Notes</string>
+
+    <string name="notes_title">Notes</string>
+
+    <string name="notes_back">Back</string>
+
+    <string name="notes_help">Say "make a note" and then what to write while Bike Mode is listening.</string>
+
+    <string name="notes_empty">No notes yet.</string>
+
+    <string name="notes_copy">Copy</string>
+
+    <string name="notes_copied">Copied</string>
+
+    <string name="notes_delete">Delete</string>
+
+
+    <string name="permission_microphone">Microphone, to hear you</string>
+
+    <string name="permission_notification_access">Notification access, to control Spotify</string>
+
+    <string name="permission_accessibility">Accessibility service, to send Signal voice messages</string>
+
+    <string name="permission_overlay">Display over other apps, to block touches while Signal is open</string>
+
+    <string name="permission_battery">Unrestricted battery use, so Bike Mode is never stopped</string>
+
+    <string name="permission_grant">Grant</string>
+
+    <string name="permission_granted">Granted</string>
+
+    <string name="commands_title">Voice commands</string>
+
+    <string name="commands_intro">What you can say after holding the button on your earphones. Grey words are optional, the coloured part is yours to fill in.</string>
+
+    <string name="commands_polite">Say %1$s before or after any command.</string>
+
+    <string name="commands_variant">Add %1$s for a step size of %2$d instead of %3$d.</string>
+
+    <string name="commands_llm_fallback">Anything else is sent to your language model, and the answer is read aloud.</string>
+
+    <string name="commands_back">Back</string>
+
+    <string name="command_current_time_title">Time</string>
+
+    <string name="command_current_time_description">Says the time, like 1:22.</string>
+
+    <string name="command_current_date_title">Date</string>
+
+    <string name="command_current_date_description">Says the date, like 12th of November.</string>
+
+    <string name="command_current_weekday_title">Weekday</string>
+
+    <string name="command_current_weekday_description">Says the day of the week, like Monday.</string>
+
+    <string name="command_pause_title">Pause</string>
+
+    <string name="command_pause_description">Pauses the music.</string>
+
+    <string name="command_resume_title">Resume</string>
+
+    <string name="command_resume_description">Plays the music again.</string>
+
+    <string name="command_next_title">Next song</string>
+
+    <string name="command_next_description">Skips to the next song.</string>
+
+    <string name="command_previous_title">Previous song</string>
+
+    <string name="command_previous_description">Goes back to the previous song.</string>
+
+    <string name="command_restart_title">Restart song</string>
+
+    <string name="command_restart_description">Starts the current song from the beginning.</string>
+
+    <string name="command_volume_up_title">Volume up</string>
+
+    <string name="command_volume_up_description">Makes the music louder.</string>
+
+    <string name="command_volume_down_title">Volume down</string>
+
+    <string name="command_volume_down_description">Makes the music quieter.</string>
+
+    <string name="command_play_song_title">Play a song</string>
+
+    <string name="command_play_song_description">Plays what you say in Spotify.</string>
+
+    <string name="command_navigate_title">Navigate</string>
+
+    <string name="command_navigate_description">Starts bicycling directions in Google Maps to a place or a person from your list.</string>
+
+    <string name="command_send_signal_voice_title">Signal voice message</string>
+
+    <string name="command_send_signal_voice_description">Records a voice message, plays it back and sends it in Signal.</string>
+
+    <string name="command_make_note_title">Make a note</string>
+
+    <string name="command_make_note_description">Saves what you say after it as a note, to read and copy in the Notes page.</string>
+    <string name="settings_voice_hint">The mic button on the bar runs voice commands. Set up the names, the language model and Spotify, read the commands and notes, and start Bike Mode, where only the earphone button and your voice are used.</string>
+    <string name="settings_voice_open">Voice commands and Bike Mode</string>
 </resources>

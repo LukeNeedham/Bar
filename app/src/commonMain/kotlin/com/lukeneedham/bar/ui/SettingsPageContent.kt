@@ -22,6 +22,8 @@ import com.lukeneedham.bar.generated.resources.app_info_open
 import com.lukeneedham.bar.generated.resources.restricted_hint
 import com.lukeneedham.bar.generated.resources.settings_hint
 import com.lukeneedham.bar.generated.resources.settings_title
+import com.lukeneedham.bar.generated.resources.settings_voice_hint
+import com.lukeneedham.bar.generated.resources.settings_voice_open
 import com.lukeneedham.bar.generated.resources.status_accessibility_title
 import com.lukeneedham.bar.generated.resources.status_off
 import com.lukeneedham.bar.generated.resources.status_on
@@ -39,6 +41,7 @@ internal fun SettingsPageContent(
     onOpenAccessibility: () -> Unit,
     onOpenUsageAccess: () -> Unit,
     onOpenAppInfo: () -> Unit,
+    onOpenVoiceSettings: () -> Unit,
     onOpenDebug: () -> Unit,
 ) {
     val theme = AppTheme.current
@@ -80,6 +83,11 @@ internal fun SettingsPageContent(
             isOk = state.isUsageAccessOk,
             onOpen = onOpenUsageAccess,
         )
+        BasicText(
+            text = stringResource(Res.string.settings_voice_hint),
+            style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+        )
+        AppButton(text = stringResource(Res.string.settings_voice_open), onClick = onOpenVoiceSettings)
         // Draws nothing unless debugging is on, so it stays in the layout for release builds
         if (state.isDebugEnabled) DebugButton(onClick = onOpenDebug)
     }
@@ -125,6 +133,7 @@ private fun Preview() {
             onOpenAccessibility = {},
             onOpenUsageAccess = {},
             onOpenAppInfo = {},
+            onOpenVoiceSettings = {},
             onOpenDebug = {},
         )
     }

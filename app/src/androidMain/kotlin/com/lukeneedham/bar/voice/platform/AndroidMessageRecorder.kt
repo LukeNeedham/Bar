@@ -19,7 +19,7 @@ class AndroidMessageRecorder(private val context: Context) : MessageRecorder {
     override fun start(): Boolean {
         cancel()
         val directory = File(context.filesDir, "voice").apply { mkdirs() }
-        // Old messages that were never sent are not kept
+        // Old messages that were neither sent nor kept are not kept
         directory.listFiles()?.forEach { it.delete() }
         val target = File(directory, "message-${System.currentTimeMillis()}.m4a")
         val created = createRecorder()
@@ -79,6 +79,17 @@ class AndroidMessageRecorder(private val context: Context) : MessageRecorder {
 
     override fun discard(message: RecordedMessage) {
         File(message.path).delete()
+    }
+
+    override fun keep(message: RecordedMessage): RecordedMessage {
+        val directory = File(context.filesDir, "messages").apply { mkdirs() }
+        val source = File(message.path)
+        val target = File(directory, source.name)
+        if (!source.renameTo(target)) {
+            Logger.w("Could not keep the voice message", tag = "Voice")
+            return message
+        }
+        return message.copy(path = target.absolutePath)
     }
 
     @Suppress("DEPRECATION")

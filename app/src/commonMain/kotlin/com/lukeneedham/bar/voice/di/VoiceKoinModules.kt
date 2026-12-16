@@ -11,8 +11,14 @@ import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
 import com.lukeneedham.bar.voice.llm.KtorLlmClient
 import com.lukeneedham.bar.voice.llm.LlmClient
+import com.lukeneedham.bar.voice.bike.CommandSheetBuilder
+import com.lukeneedham.bar.voice.ui.BikeModeViewModel
+import com.lukeneedham.bar.voice.ui.CommandsViewModel
+import com.lukeneedham.bar.voice.ui.NotesViewModel
+import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 /** The platform independent bindings of the voice commands. The platform ones are in `AndroidVoiceModule`. */
@@ -30,5 +36,13 @@ object VoiceKoinModules {
         single<LlmClient> { KtorLlmClient(get(), get()) }
     }
 
-    val modules: List<Module> = listOf(voice)
+    private val pages = module {
+        viewModelOf(::VoiceSettingsViewModel)
+        viewModelOf(::BikeModeViewModel)
+        viewModelOf(::CommandsViewModel)
+        singleOf(::CommandSheetBuilder)
+        viewModelOf(::NotesViewModel)
+    }
+
+    val modules: List<Module> = listOf(voice, pages)
 }

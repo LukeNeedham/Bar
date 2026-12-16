@@ -47,17 +47,17 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val navigation = FakeNavigation()
     val settings = FakeSettings()
     val notes = FakeNotes()
+    val recorder = FakeRecorder()
 
     val controller: BikeModeController
     val session: VoiceSession
 
     init {
-        val recorder = FakeRecorder()
         val player = FakePlayer()
         val signal = FakeSignal()
         val contacts = ContactResolver(settings)
         val executor = CommandExecutor(music, navigation, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes)
-        session = VoiceSession(speech, speaker, focus, IntentParser(), executor, scope)
+        session = VoiceSession(speech, speaker, focus, recorder, contacts, IntentParser(), executor, scope)
         controller = BikeModeController(
             speech = speech,
             recorder = recorder,
@@ -210,11 +210,30 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         }
     }
 
-    private class FakeRecorder : MessageRecorder {
-        override fun start() = true
-        override fun stop(): RecordedMessage? = null
-        override fun cancel() = Unit
-        override fun discard(message: RecordedMessage) = Unit
+    class FakeRecorder : MessageRecorder {
+        var isRecording = false
+        var next: RecordedMessage? = null
+        val discarded = mutableListOf<RecordedMessage>()
+
+        override fun start(): Boolean {
+            isRecording = true
+            return true
+        }
+
+        override fun stop(): RecordedMessage? {
+            isRecording = false
+            return next
+        }
+
+        override fun cancel() {
+            isRecording = false
+        }
+
+        override fun discard(message: RecordedMessage) {
+            discarded += message
+        }
+
+        override fun keep(message: RecordedMessage) = message.copy(path = "kept/" + message.path)
     }
 
     private class FakePlayer : VoicePlayer {
