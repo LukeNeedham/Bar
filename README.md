@@ -18,6 +18,8 @@ A mic button at the end of the bar runs one voice command at a time: tap it, spe
 
 Bike Mode is Bar with only your voice: it keeps the screen awake, black and touch-proof in your pocket while you ride with wired earphones. Hold the earphone button to record and hold it again to stop; a short press still plays and pauses, two presses skip, three go back. Unplugging the earphones, or holding two fingers on the screen for three seconds, ends it. The microphone is asked for at the first tap.
 
+While a call is going on, in the phone app, WhatsApp or Signal, a green phone appears at the right of the bar (it needs notification access, the one the voice commands use for Spotify); tap it to return to the call in the app handling it.
+
 Bar only appears in portrait with 3-button navigation, and hides on the lock screen.
 
 ## Screenshots
