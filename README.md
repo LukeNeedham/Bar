@@ -37,6 +37,7 @@ Bar only appears in portrait with 3-button navigation, and hides on the lock scr
 3. If the accessibility switch is greyed out, tap **Open app info**, then ⋮ and **Allow restricted settings**, and go back.
 4. Switch both on, and the bar appears.
 5. After every update, switch accessibility back on (Settings > Accessibility > Bar): Android turns it off on each install.
+6. To skip that, grant Bar the permission to switch it back on itself, once, over adb (wireless debugging on the phone is enough, with an on-device client such as LADB or Termux): `pm grant com.lukeneedham.bar android.permission.WRITE_SECURE_SETTINGS`. After each update, Bar then turns both its accessibility services back on. The permission is lost if you uninstall Bar.
 
 Requires Android 6.0 (API 23) or newer.
 
