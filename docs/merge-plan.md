@@ -25,7 +25,7 @@ BikeMode's stored data (names, places, notes, keys) is not migrated: it is re-en
 3. **Mic button in the bar** (done; the microphone is asked for at the first tap, voice messages to Signal stay Bike Mode only): tap to record, run the command through the controller, speak the answer.
 4. **Bike Mode in Bar** (this PR; Bike Mode starts from the Voice commands and Bike Mode page, reached from Bar's settings): the pages (Bike Mode, Commands, Notes, voice settings), the foreground service, touch shield, exit gesture, and
    the Bar setting that turns it on.
-5. **Retire BikeMode**: README of BikeMode points to Bar, repo archived, wishlist items (`animate waking`, `test-record`) moved here.
+5. **Retire BikeMode** (done except archiving the repo and uninstalling the app, which are the owner's): the wishlist items (`animate waking`, `test-record`) are moved here, and the README of BikeMode points to Bar.
 
 ## Known details
 - The Spotify redirect URI is still `bikemode://spotify`, because the user's own Spotify developer app is registered with it. Changing
