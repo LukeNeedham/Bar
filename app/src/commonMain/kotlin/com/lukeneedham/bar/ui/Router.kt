@@ -3,9 +3,14 @@ package com.lukeneedham.bar.ui
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.lukeneedham.bar.voice.ui.BikeModePage
+import com.lukeneedham.bar.voice.ui.CommandsPage
+import com.lukeneedham.bar.voice.ui.NotesPage
+import com.lukeneedham.bar.voice.ui.VoiceSettingsPage
 import com.lukeneedham.common.ui.CrashesPage
 import com.lukeneedham.common.ui.DebugPage
 import com.lukeneedham.common.ui.LogsPage
+import com.lukeneedham.common.ui.NetworkPage
 
 /** Calls the page of [route], with the navigation as lambdas. The only place that calls a page. */
 @Composable
@@ -15,16 +20,34 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
     fun onBack() { backStack.removeLastOrNull() }
 
     when (route) { // exhaustive: no `else`
-        Route.Settings -> SettingsPage(onOpenDebug = { navigateTo(Route.Debug) })
+        Route.Settings -> SettingsPage(
+            onOpenDebug = { navigateTo(Route.Debug) },
+            onOpenVoiceSettings = { navigateTo(Route.VoiceSettings) },
+        )
+
+        Route.VoiceSettings -> VoiceSettingsPage(
+            onOpenCommands = { navigateTo(Route.Commands) },
+            onOpenNotes = { navigateTo(Route.Notes) },
+            onOpenBikeMode = { navigateTo(Route.BikeMode) },
+        )
+
+        Route.Commands -> CommandsPage(onBack = ::onBack)
+
+        Route.Notes -> NotesPage(onBack = ::onBack)
+
+        Route.BikeMode -> BikeModePage(onExit = ::onBack)
 
         Route.Debug -> DebugPage(
             onBack = ::onBack,
             onOpenLogs = { navigateTo(Route.Logs) },
             onOpenCrashes = { navigateTo(Route.Crashes) },
+            onOpenNetwork = { navigateTo(Route.Network) },
         )
 
         Route.Logs -> LogsPage(onBack = ::onBack)
 
         Route.Crashes -> CrashesPage(onBack = ::onBack)
+
+        Route.Network -> NetworkPage(onBack = ::onBack)
     }
 }

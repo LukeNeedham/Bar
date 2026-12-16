@@ -20,9 +20,14 @@ private val backStackConfig = SavedStateConfiguration {
     serializersModule = SerializersModule {
         polymorphic(NavKey::class) {
             subclass(Route.Settings::class, Route.Settings.serializer())
+            subclass(Route.VoiceSettings::class, Route.VoiceSettings.serializer())
+            subclass(Route.BikeMode::class, Route.BikeMode.serializer())
+            subclass(Route.Commands::class, Route.Commands.serializer())
+            subclass(Route.Notes::class, Route.Notes.serializer())
             subclass(Route.Debug::class, Route.Debug.serializer())
             subclass(Route.Logs::class, Route.Logs.serializer())
             subclass(Route.Crashes::class, Route.Crashes.serializer())
+            subclass(Route.Network::class, Route.Network.serializer())
         }
     }
 }

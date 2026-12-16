@@ -22,8 +22,8 @@ BikeMode's stored data (names, places, notes, keys) is not migrated: it is re-en
    Nothing is wired up yet, so Bar behaves exactly as before.
 2. **Android platform layer** (done; no UI; the Spotify sign-in intent filter comes with the pages in phase 4): speech to text, speaker, audio focus, music control, recorder, navigation launcher, headset monitor,
    data stores, Koin modules, and the manifest entries (all lazy).
-3. **Mic button in the bar** (this PR; the microphone is asked for at the first tap, voice messages to Signal stay Bike Mode only): tap to record, run the command through the controller, speak the answer.
-4. **Bike Mode in Bar**: the pages (Bike Mode, Commands, Notes, voice settings), the foreground service, touch shield, exit gesture, and
+3. **Mic button in the bar** (done; the microphone is asked for at the first tap, voice messages to Signal stay Bike Mode only): tap to record, run the command through the controller, speak the answer.
+4. **Bike Mode in Bar** (this PR; Bike Mode starts from the Voice commands and Bike Mode page, reached from Bar's settings): the pages (Bike Mode, Commands, Notes, voice settings), the foreground service, touch shield, exit gesture, and
    the Bar setting that turns it on.
 5. **Retire BikeMode**: README of BikeMode points to Bar, repo archived, wishlist items (`animate waking`, `test-record`) moved here.
 
