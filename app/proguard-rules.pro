@@ -19,3 +19,8 @@
 # The shared library's logs and crashes pages read these by serialization (docs/using-the-library.md in ci-workflows)
 -keep class com.lukeneedham.common.logger.LogEntry { *; }
 -keep class com.lukeneedham.common.crash.CrashEntry { *; }
+
+# Ktor and OkHttp reference optional logging and management classes that the app does not ship
+-dontwarn org.slf4j.**
+-dontwarn java.lang.management.**
+-dontwarn io.ktor.**
