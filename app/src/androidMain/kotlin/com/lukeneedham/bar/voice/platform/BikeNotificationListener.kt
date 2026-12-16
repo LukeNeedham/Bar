@@ -29,11 +29,17 @@ class BikeNotificationListener : NotificationListenerService() {
 
     private fun toCall(sbn: StatusBarNotification): OngoingCall? {
         val notification = sbn.notification
-        val isCall = notification.category == Notification.CATEGORY_CALL
-        val isOngoing = notification.flags and Notification.FLAG_ONGOING_EVENT != 0
-        val intent = notification.contentIntent ?: return null
-        if (!isCall || !isOngoing) return null
-        return OngoingCall(sbn.packageName, intent)
+        val extras = notification.extras
+        val isCall = notification.category == Notification.CATEGORY_CALL ||
+            extras?.getString(Notification.EXTRA_TEMPLATE)?.endsWith("CallStyle") == true
+        val keepsShowing = notification.flags and
+            (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0
+        if (!isCall || !keepsShowing) return null
+        // Some apps (Signal, while a call is being set up) post no tap action: open the app itself instead.
+        val intent = notification.contentIntent
+        val launch = packageManager.getLaunchIntentForPackage(sbn.packageName)
+            ?.let { PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE) }
+        return (intent ?: launch)?.let { OngoingCall(sbn.packageName, it) }
     }
 
     /** A call in progress, [open] being what the app's notification does when tapped. */
