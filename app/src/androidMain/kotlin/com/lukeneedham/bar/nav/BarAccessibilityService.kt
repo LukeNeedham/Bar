@@ -12,7 +12,10 @@ import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.graphics.Rect
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.FrameLayout
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.platform.MicPermissionActivity
 import com.lukeneedham.common.logger.Logger
@@ -40,7 +43,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val handler = Handler(Looper.getMainLooper())
     private var navBar: NavBarView? = null
+    private var searchRoot: FrameLayout? = null
     private var searchPanel: SearchPanelView? = null
+    private var keyboardSeen = false
     private var appSearch: AppSearch? = null
     private var recentApps: List<RecentApps.App> = emptyList()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
@@ -115,12 +120,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** Strips down both side edges, above the bar, whose inward swipe goes Back, as the system's gesture would. */
     private fun addEdgeSwipes(wm: WindowManager, barHeight: Int) {
-        val screenHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            wm.maximumWindowMetrics.bounds.height()
-        } else {
-            @Suppress("DEPRECATION")
-            DisplayMetrics().also { wm.defaultDisplay.getRealMetrics(it) }.heightPixels
-        }
+        val screenHeight = screenHeight(wm)
         listOf(false, true).forEach { fromRight ->
             val view = EdgeSwipeView(this, fromRight).apply {
                 onSwipe = { performGlobalAction(GLOBAL_ACTION_BACK) }
@@ -131,6 +131,13 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             wm.addView(view, params)
             edgeViews.add(view)
         }
+    }
+
+    private fun screenHeight(wm: WindowManager) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        wm.maximumWindowMetrics.bounds.height()
+    } else {
+        @Suppress("DEPRECATION")
+        DisplayMetrics().also { wm.defaultDisplay.getRealMetrics(it) }.heightPixels
     }
 
     /** The bar and its edge swipes are hidden on the lock screen, where the system's own navigation bar is not the bar's to replace. */
@@ -146,28 +153,29 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         if (MicPermissionActivity.hasMicPermission(this)) voice.onMicTap() else MicPermissionActivity.launch(this)
     }
 
-    /** Swaps the bar for the search above the keyboard, which needs a window that can take focus. */
+    /**
+     * Swaps the bar for the search above the keyboard, which needs a window that can take focus. The window covers the whole
+     * screen, so a tap above the panel closes the search. The keyboard is drawn over accessibility overlays and reports no
+     * height to them, so the panel is lifted to the top of the keyboard's window, found among the service's windows.
+     */
     private fun openSearch() {
         if (searchPanel != null) return
         val wm = getSystemService(WindowManager::class.java)
         val panel = SearchPanelView(this)
+        val root = FrameLayout(this).apply { setOnClickListener { closeSearch() } }
+        root.addView(
+            panel,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM),
+        )
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.BOTTOM
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-        }
-        // The keyboard is drawn under accessibility overlays, so the panel lifts itself above it.
-        panel.onKeyboardHeight = { keyboard ->
-            if (params.y != keyboard && searchPanel === panel) {
-                params.y = keyboard
-                wm.updateViewLayout(panel, params)
-            }
         }
         panel.onQuery = { query -> panel.setResults(appSearch?.find(query).orEmpty().take(searchMax), typed = query.isNotBlank()) }
         panel.onOpen = { app ->
@@ -176,20 +184,47 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }
         panel.onClose = ::closeSearch
         panel.setResults(recentApps.take(recentsMax), typed = false)
-        wm.addView(panel, params)
+        keyboardSeen = false
+        wm.addView(root, params)
+        searchRoot = root
         searchPanel = panel
         navBar?.visibility = View.GONE
         panel.focusField()
+        // If the keyboard never shows up among the windows, guess its height rather than leave the panel under it.
+        handler.postDelayed({ if (searchPanel === panel && !keyboardSeen) liftPanel(dpToPx(guessKeyboardDp)) }, keyboardWaitMs)
         Thread {
             if (appSearch == null) appSearch = AppSearch.load(this)
             handler.post { if (searchPanel === panel) panel.onQuery?.invoke(panel.query()) }
         }.start()
     }
 
-    private fun closeSearch() {
+    /** Moves the panel to sit on the keyboard, and closes the search once the keyboard has gone (Back hides it). */
+    private fun updateKeyboard() {
+        if (searchPanel == null) return
+        val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        if (keyboard == null) {
+            if (keyboardSeen) closeSearch()
+            return
+        }
+        keyboardSeen = true
+        val bounds = Rect()
+        keyboard.getBoundsInScreen(bounds)
+        liftPanel(screenHeight(getSystemService(WindowManager::class.java)) - bounds.top)
+    }
+
+    private fun liftPanel(bottom: Int) {
         val panel = searchPanel ?: return
+        val layout = panel.layoutParams as FrameLayout.LayoutParams
+        if (layout.bottomMargin == bottom) return
+        layout.bottomMargin = bottom
+        panel.layoutParams = layout
+    }
+
+    private fun closeSearch() {
+        val root = searchRoot ?: return
+        searchRoot = null
         searchPanel = null
-        getSystemService(WindowManager::class.java).removeView(panel)
+        getSystemService(WindowManager::class.java).removeView(root)
         navBar?.visibility = if (lockScreen.isLocked) View.GONE else View.VISIBLE
     }
 
@@ -232,7 +267,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) updateKeyboard()
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            updateKeyboard()
             lockScreen.checkSoon()
             scheduleRefresh()
         }
@@ -265,5 +302,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         const val recentsMax = 3
         const val appsMax = recentsMax
         const val searchMax = 12
+        const val keyboardWaitMs = 1500L
+        const val guessKeyboardDp = 300
     }
 }

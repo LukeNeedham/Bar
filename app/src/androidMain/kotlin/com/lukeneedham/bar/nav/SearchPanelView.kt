@@ -4,14 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.ViewGroup
-import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.HorizontalScrollView
@@ -29,9 +27,6 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     var onQuery: ((String) -> Unit)? = null
     var onOpen: ((RecentApps.App) -> Unit)? = null
     var onClose: (() -> Unit)? = null
-
-    /** Called with the height of the keyboard whenever it changes, so the window can be lifted above it. */
-    var onKeyboardHeight: ((Int) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
     private var matches: List<RecentApps.App> = emptyList()
@@ -53,6 +48,8 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
 
     init {
         orientation = VERTICAL
+        // A tap on the panel itself is not a tap outside it, which closes the search.
+        isClickable = true
         setPadding(dp(8), dp(10), dp(8), dp(10))
         background = GradientDrawable().apply {
             setColor(context.getColor(R.color.nav_bar_background))
@@ -136,17 +133,6 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             val imm = context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
             imm.showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
         }
-    }
-
-    @Suppress("DEPRECATION")
-    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        val keyboard = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            insets.getInsets(WindowInsets.Type.ime()).bottom
-        } else {
-            insets.systemWindowInsetBottom
-        }
-        onKeyboardHeight?.invoke(keyboard)
-        return super.onApplyWindowInsets(insets)
     }
 
     private fun ring() = GradientDrawable().apply {
