@@ -43,6 +43,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val handler = Handler(Looper.getMainLooper())
     private var navBar: NavBarView? = null
+    private var barParams: WindowManager.LayoutParams? = null
     private var searchRoot: FrameLayout? = null
     private var searchPanel: SearchPanelView? = null
     private var keyboardSeen = false
@@ -88,9 +89,15 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             onTaskSwitcher = { performGlobalAction(GLOBAL_ACTION_RECENTS) }
             onPreviousApp = { recentApps.firstOrNull()?.let(::openApp) }
             onApp = ::openApp
+            onResult = { app ->
+                closeSearch()
+                openApp(app)
+            }
             onMic = ::onMic
         }
-        wm.addView(bar, overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM })
+        val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM }
+        wm.addView(bar, params)
+        barParams = params
         navBar = bar
         voiceStateJob?.cancel()
         voiceStateJob = voice.state.onEach { bar.setVoiceState(it) }.launchIn(uiScope)
@@ -179,25 +186,38 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or
                 WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
         }
-        panel.onQuery = { query -> panel.setResults(appSearch?.find(query).orEmpty().take(searchMax), typed = query.isNotBlank()) }
+        panel.onQuery = ::showMatches
         panel.onOpen = { app ->
             closeSearch()
             openApp(app)
         }
         panel.onClose = ::closeSearch
-        panel.setResults(recentApps.take(recentsMax), typed = false)
+        showMatches("")
         keyboardSeen = false
         wm.addView(root, params)
         searchRoot = root
         searchPanel = panel
-        navBar?.visibility = View.GONE
+        // The keyboard is drawn just above the window that asked for it, so the bar, which shows the matches under the keys,
+        // goes on again after the search window to stay above the keyboard.
+        navBar?.let { bar ->
+            wm.removeView(bar)
+            wm.addView(bar, barParams)
+        }
         panel.focusField()
         // If the keyboard never shows up among the windows, guess its height rather than leave the panel under it.
         handler.postDelayed({ if (searchPanel === panel && !keyboardSeen) liftPanel(dpToPx(guessKeyboardDp)) }, keyboardWaitMs)
         Thread {
             if (appSearch == null) appSearch = AppSearch.load(this)
-            handler.post { if (searchPanel === panel) panel.onQuery?.invoke(panel.query()) }
+            handler.post { if (searchPanel === panel) showMatches(panel.query()) }
         }.start()
+    }
+
+    /** Shows the apps that match [query] along the bar: the recents, in order, while nothing is typed. */
+    private fun showMatches(query: String) {
+        val typed = query.isNotBlank()
+        val apps = if (typed) appSearch?.find(query).orEmpty() else recentApps
+        searchPanel?.firstMatch = if (typed) apps.firstOrNull() else null
+        navBar?.showResults(apps, markFirst = typed)
     }
 
     /** Moves the panel to sit on the keyboard, and closes the search once the keyboard has gone (Back hides it). */
@@ -227,7 +247,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         searchRoot = null
         searchPanel = null
         getSystemService(WindowManager::class.java).removeView(root)
-        navBar?.visibility = if (lockScreen.isLocked) View.GONE else View.VISIBLE
+        navBar?.hideResults()
     }
 
     private fun openApp(app: RecentApps.App) {
@@ -302,8 +322,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         const val refreshMs = 400L
         /** Only the three most recent apps other than the one on screen are on the bar. */
         const val recentsMax = 3
-        const val appsMax = recentsMax
-        const val searchMax = 12
+        /** How many recent apps are kept: the bar shows the first [recentsMax], the search the rest too. */
+        const val appsMax = 12
         const val keyboardWaitMs = 1500L
         const val guessKeyboardDp = 300
     }

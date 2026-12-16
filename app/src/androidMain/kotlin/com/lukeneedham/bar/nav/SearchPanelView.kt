@@ -9,17 +9,15 @@ import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.lukeneedham.bar.R
 
 /**
- * The search, shown in place of the bar while the system keyboard is up: a text field over a row of the apps that match it.
- * The first match has a ring round it, and the keyboard's action key opens it. Sits directly above the keyboard.
+ * The search field, shown just above the system keyboard. The apps that match it are shown in the bar below the keyboard;
+ * the keyboard's action key opens the first of them.
  */
 @SuppressLint("ViewConstructor")
 class SearchPanelView(context: Context) : LinearLayout(context) {
@@ -29,11 +27,6 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     var onClose: (() -> Unit)? = null
 
     private val density = resources.displayMetrics.density
-    private var matches: List<RecentApps.App> = emptyList()
-    private val resultRow = LinearLayout(context).apply {
-        orientation = HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-    }
 
     /** Back closes the search even while the keyboard is up, which is when the view would not otherwise see the key. */
     private val field = object : EditText(context) {
@@ -76,7 +69,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
                 }
             })
             setOnEditorActionListener { _, _, _ ->
-                matches.firstOrNull()?.let { onOpen?.invoke(it) }
+                firstMatch?.let { onOpen?.invoke(it) }
                 true
             }
         }
@@ -95,33 +88,10 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             )
         }
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        addView(
-            HorizontalScrollView(context).apply {
-                isHorizontalScrollBarEnabled = false
-                overScrollMode = OVER_SCROLL_NEVER
-                addView(resultRow, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            },
-            LayoutParams(LayoutParams.MATCH_PARENT, dp(RESULT_ROW_DP)),
-        )
     }
 
-    /** Shows [apps], the first one ringed when [typed] (it is what the action key opens); otherwise they are just the recents. */
-    fun setResults(apps: List<RecentApps.App>, typed: Boolean) {
-        matches = if (typed) apps else emptyList()
-        resultRow.removeAllViews()
-        apps.forEachIndexed { index, app ->
-            resultRow.addView(
-                ImageView(context).apply {
-                    setImageDrawable(app.icon)
-                    contentDescription = app.label
-                    setPadding(dp(8), dp(8), dp(8), dp(8))
-                    if (typed && index == 0) background = ring()
-                    setOnClickListener { Haptics.tap(it); onOpen?.invoke(app) }
-                },
-                LayoutParams(dp(RESULT_DP), dp(RESULT_DP)),
-            )
-        }
-    }
+    /** The app the keyboard's action key opens: the best match, or none while nothing is typed. */
+    var firstMatch: RecentApps.App? = null
 
     /** What has been typed so far. */
     fun query() = field.text.toString()
@@ -135,16 +105,5 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         }
     }
 
-    private fun ring() = GradientDrawable().apply {
-        shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(12).toFloat()
-        setStroke(dp(2), Color.WHITE)
-    }
-
     private fun dp(value: Int) = (value * density).toInt()
-
-    private companion object {
-        const val RESULT_DP = 52
-        const val RESULT_ROW_DP = 56
-    }
 }

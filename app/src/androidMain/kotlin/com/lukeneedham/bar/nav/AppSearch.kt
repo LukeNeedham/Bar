@@ -2,28 +2,27 @@ package com.lukeneedham.bar.nav
 
 import android.content.Context
 import android.content.Intent
-import java.util.Locale
+import java.text.Normalizer
 
-/** Finds an installed app by the name typed so far. */
-class AppSearch(private val apps: List<RecentApps.App>) {
+/**
+ * Finds an installed app by the name typed so far, the way the KISS launcher does: both are normalised (accents and dashes
+ * dropped), each app name is scored with [FuzzyScore], apps that do not match are left out, and the best score comes first.
+ */
+class AppSearch(apps: List<RecentApps.App>) {
 
-    /** The apps whose name starts with [query] first, then those with a word starting with it, then those containing it. */
+    private class Entry(val app: RecentApps.App, val name: IntArray)
+
+    private val entries = apps.map { Entry(it, normalize(it.label)) }
+
+    /** The apps that match [query], best match first, ties by name. Nothing for a query that normalises to nothing. */
     fun find(query: String): List<RecentApps.App> {
-        val q = query.trim().lowercase(Locale.getDefault())
-        if (q.isEmpty()) return emptyList()
-        return apps
-            .mapNotNull { app ->
-                val name = app.label.lowercase(Locale.getDefault())
-                val rank = when {
-                    name.startsWith(q) -> 0
-                    name.split(' ', '-', '.').any { it.startsWith(q) } -> 1
-                    name.contains(q) -> 2
-                    else -> return@mapNotNull null
-                }
-                rank to app
-            }
-            .sortedWith(compareBy({ it.first }, { it.second.label.lowercase(Locale.getDefault()) }))
-            .map { it.second }
+        val pattern = normalize(query)
+        if (pattern.isEmpty()) return emptyList()
+        val fuzzy = FuzzyScore(pattern)
+        return entries
+            .mapNotNull { entry -> fuzzy.match(entry.name)?.let { entry to it } }
+            .sortedWith(compareByDescending<Pair<Entry, Int>> { it.second }.thenBy { it.first.app.label.lowercase() })
+            .map { it.first.app }
     }
 
     companion object {
@@ -37,6 +36,34 @@ class AppSearch(private val apps: List<RecentApps.App>) {
                 .distinctBy { it.first }
                 .map { (pkg, info) -> RecentApps.App(pkg, info.loadLabel(packages).toString(), info.loadIcon(packages)) }
             return AppSearch(apps)
+        }
+
+        /** KISS's `StringNormalizer.normalizeWithResult(input, false)`: accents, other combining marks and dashes are dropped. */
+        private fun normalize(input: CharSequence): IntArray {
+            val out = ArrayList<Int>(input.length)
+            var i = 0
+            while (i < input.length) {
+                val codePoint = Character.codePointAt(input, i)
+                if (codePoint <= 'z'.code) {
+                    if (codePoint != '-'.code) out.add(codePoint)
+                } else {
+                    val decomposed = Normalizer.normalize(String(Character.toChars(codePoint)), Normalizer.Form.NFKD)
+                    var offset = 0
+                    while (offset < decomposed.length) {
+                        val part = decomposed.codePointAt(offset)
+                        when (Character.getType(part)) {
+                            Character.NON_SPACING_MARK.toInt(),
+                            Character.COMBINING_SPACING_MARK.toInt(),
+                            Character.DASH_PUNCTUATION.toInt(),
+                            -> Unit
+                            else -> out.add(part)
+                        }
+                        offset += Character.charCount(part)
+                    }
+                }
+                i += Character.charCount(codePoint)
+            }
+            return out.toIntArray()
         }
     }
 }

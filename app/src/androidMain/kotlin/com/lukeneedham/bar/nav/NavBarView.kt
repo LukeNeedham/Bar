@@ -12,6 +12,7 @@ import android.view.ViewConfiguration
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.lukeneedham.bar.R
@@ -30,9 +31,24 @@ class NavBarView(context: Context) : FrameLayout(context) {
     var onPreviousApp: (() -> Unit)? = null
     var onMic: (() -> Unit)? = null
     var onApp: ((RecentApps.App) -> Unit)? = null
+    var onResult: ((RecentApps.App) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
     private val micButton: ImageView
+    private val row = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    private val resultRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    private val resultScroll = HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false
+        overScrollMode = OVER_SCROLL_NEVER
+        visibility = GONE
+        addView(resultRow, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
     private val appRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER
@@ -40,10 +56,6 @@ class NavBarView(context: Context) : FrameLayout(context) {
 
     init {
         setBackgroundColor(context.getColor(R.color.nav_bar_background))
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
         micButton = button(R.drawable.ic_nav_mic, R.string.nav_voice).apply {
             setOnClickListener { Haptics.tap(it); onMic?.invoke() }
         }
@@ -59,6 +71,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
             },
         )
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(resultScroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
     private val tapHandler = Handler(Looper.getMainLooper())
@@ -82,6 +95,33 @@ class NavBarView(context: Context) : FrameLayout(context) {
     private fun cancelPendingTap() {
         pendingSearch?.let { tapHandler.removeCallbacks(it) }
         pendingSearch = null
+    }
+
+    /**
+     * While searching, the whole bar is one scrolling line of the apps that match: [apps], the best match (the one the
+     * keyboard's action key opens) on a lighter plate if [markFirst]. [hideResults] brings the usual bar back.
+     */
+    fun showResults(apps: List<RecentApps.App>, markFirst: Boolean) {
+        row.visibility = GONE
+        resultScroll.visibility = VISIBLE
+        resultRow.removeAllViews()
+        apps.forEachIndexed { index, app ->
+            resultRow.addView(
+                button(null, null).apply {
+                    setImageDrawable(app.icon)
+                    contentDescription = app.label
+                    setPadding(dp(8), dp(8), dp(8), dp(8))
+                    if (markFirst && index == 0) background = currentBackground()
+                    setOnClickListener { Haptics.tap(it); onResult?.invoke(app) }
+                },
+            )
+        }
+        resultScroll.scrollTo(0, 0)
+    }
+
+    fun hideResults() {
+        resultScroll.visibility = GONE
+        row.visibility = VISIBLE
     }
 
     /** The mic is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
@@ -113,6 +153,15 @@ class NavBarView(context: Context) : FrameLayout(context) {
         description?.let { contentDescription = context.getString(it) }
         background = ripple(null)
     }
+
+    /** The best match sits on a slightly lighter grey plate. */
+    private fun currentBackground() = ripple(
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(12).toFloat()
+            setColor(Color.argb(45, 255, 255, 255))
+        },
+    )
 
     private fun ripple(content: GradientDrawable?) = RippleDrawable(
         ColorStateList.valueOf(Color.argb(64, 255, 255, 255)),
