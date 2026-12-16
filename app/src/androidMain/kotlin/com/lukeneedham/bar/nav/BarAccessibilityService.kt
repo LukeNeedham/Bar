@@ -16,6 +16,7 @@ import android.graphics.Rect
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.FrameLayout
+import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.platform.MicPermissionActivity
 import com.lukeneedham.common.logger.Logger
@@ -38,6 +39,7 @@ import org.koin.core.component.inject
 class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val voice: VoiceSession by inject()
+    private val nicknameRepository: NicknameRepository by inject()
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var voiceStateJob: Job? = null
 
@@ -49,6 +51,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var keyboardSeen = false
     private var appSearch: AppSearch? = null
     private var recentApps: List<RecentApps.App> = emptyList()
+    private var nicknames: Map<String, String> = emptyMap()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var refreshQueued = false
 
@@ -61,6 +64,12 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             "service connected sdk=${Build.VERSION.SDK_INT} device=${Build.MANUFACTURER} ${Build.MODEL} " +
                 "navigationMode=$navMode (0=3-button 1=2-button 2=gesture)",
         )
+        nicknameRepository.nicknames
+            .onEach {
+                nicknames = it
+                searchPanel?.let { panel -> showMatches(panel.query()) }
+            }
+            .launchIn(uiScope)
         lockScreen.start()
         isConnected = true
         sync()
@@ -215,7 +224,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     /** Shows the apps that match [query] along the bar: the recents, in order, while nothing is typed. */
     private fun showMatches(query: String) {
         val typed = query.isNotBlank()
-        val apps = if (typed) appSearch?.find(query).orEmpty() else recentApps
+        val apps = if (typed) appSearch?.find(query, nicknames).orEmpty() else recentApps
         searchPanel?.firstMatch = if (typed) apps.firstOrNull() else null
         navBar?.showResults(apps, markFirst = typed)
     }

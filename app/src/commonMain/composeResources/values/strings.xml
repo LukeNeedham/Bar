@@ -167,4 +167,9 @@
     <string name="command_make_note_description">Saves what you say after it as a note, to read and copy in the Notes page.</string>
     <string name="settings_voice_hint">The mic button on the bar runs voice commands. Set up the names, the language model and Spotify, read the commands and notes, and start Bike Mode, where only the earphone button and your voice are used.</string>
     <string name="settings_voice_open">Voice commands and Bike Mode</string>
+    <string name="settings_nicknames_hint">Give apps nicknames: searching for a nickname finds the app, as well as searching for its name.</string>
+    <string name="settings_nicknames_open">App nicknames</string>
+    <string name="nicknames_title">App nicknames</string>
+    <string name="nicknames_help">Type other names for an app, separated by commas, and the search finds the app by any of them as well as by its name.</string>
+    <string name="nicknames_back">Back</string>
 </resources>

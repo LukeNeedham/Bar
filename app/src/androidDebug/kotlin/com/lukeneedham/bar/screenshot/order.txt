@@ -2,3 +2,4 @@ SettingsPage
 VoiceSettingsPage
 CommandsPage
 NotesPage
+NicknamesPage
