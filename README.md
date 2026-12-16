@@ -11,7 +11,7 @@ A navigation bar made of your recent apps, with app search.
 
 Bar replaces the system's 3-button navigation bar with one of its own: your three most recent apps (not the one on
 screen), so switching apps is one tap at the bottom of the screen, with a mic on the left and a search circle on the
-right. Tap the circle, type part of an app's name with the system keyboard, and the matching apps appear above it; tap
+right. Double tap the circle to jump back to the app you were in before, or long press it for the system's task switcher. Tap the circle, type part of an app's name with the system keyboard, and the matching apps appear above it; tap
 one, or press the keyboard's action key to open the first. Swipe in from either side edge to go Back, as gesture
 navigation does.
 
