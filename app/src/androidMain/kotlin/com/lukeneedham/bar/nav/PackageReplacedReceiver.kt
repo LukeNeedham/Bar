@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import com.lukeneedham.common.logger.Logger
 
 /**
  * After an update, switches the accessibility services back on. The system can still be switching them off while this runs, so it
@@ -14,6 +15,7 @@ class PackageReplacedReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        Logger.i("updated; can restore accessibility: ${AccessibilityRestorer.canRestore(context)}", tag = "Accessibility")
         if (!AccessibilityRestorer.canRestore(context)) return
         AccessibilityRestorer.restore(context)
         val pending = goAsync()
