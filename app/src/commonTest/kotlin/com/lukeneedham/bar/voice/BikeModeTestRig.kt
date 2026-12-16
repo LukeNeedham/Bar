@@ -48,16 +48,17 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val settings = FakeSettings()
     val notes = FakeNotes()
     val recorder = FakeRecorder()
+    val signal = FakeSignal()
 
     val controller: BikeModeController
     val session: VoiceSession
 
     init {
         val player = FakePlayer()
-        val signal = FakeSignal()
         val contacts = ContactResolver(settings)
         val executor = CommandExecutor(music, navigation, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes)
-        session = VoiceSession(speech, speaker, focus, recorder, contacts, IntentParser(), executor, scope)
+        val messages = VoiceMessageFlow(recorder, speaker, player, signal)
+        session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), executor, scope)
         controller = BikeModeController(
             speech = speech,
             recorder = recorder,
@@ -71,7 +72,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
             confirmationParser = ConfirmationParser(),
             executor = executor,
             contacts = contacts,
-            messages = VoiceMessageFlow(recorder, speaker, player, signal),
+            messages = messages,
             scope = scope,
         )
     }
@@ -232,8 +233,6 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         override fun discard(message: RecordedMessage) {
             discarded += message
         }
-
-        override fun keep(message: RecordedMessage) = message.copy(path = "kept/" + message.path)
     }
 
     private class FakePlayer : VoicePlayer {
@@ -241,8 +240,14 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         override fun stop() = Unit
     }
 
-    private class FakeSignal : SignalSender {
-        override suspend fun send(contact: String, filePath: String) = true
+    class FakeSignal : SignalSender {
+        val sent = mutableListOf<Pair<String, String>>()
+
+        override suspend fun send(contact: String, filePath: String): Boolean {
+            sent += contact to filePath
+            return true
+        }
+
         override fun cancel() = Unit
     }
 

@@ -33,7 +33,8 @@ BikeMode's stored data (names, places, notes, keys) is not migrated: it is re-en
 - BikeMode's install keeps its own package; the two can run side by side until phase 5.
 
 ## Decided later
-- BikeMode is to be removed completely. For that the mic button must do what Bike Mode does best, so voice messages from the mic are recorded
-  to an audio file first (kept in the app's `messages` folder, `VoiceSession.lastMessage`); how the file reaches Signal is still open.
-  Signal has no public API for sending messages, and the only route today is the accessibility handoff that Bike Mode uses.
+- Only the separate BikeMode app is to be removed. Bike Mode inside Bar stays.
+- Voice messages from the mic button use Bike Mode's flow (`VoiceMessageFlow`): record until the next tap, then hear, send, record again or
+  cancel by voice. Signal has no public API for sending, so the send is the accessibility handoff that Bike Mode uses (share the file to
+  Signal, the accessibility service picks the contact and taps send). Other routes: `signal-cli` as a linked device, or a manual share.
 - The Spotify redirect stays `bikemode://spotify`.

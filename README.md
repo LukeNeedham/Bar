@@ -13,7 +13,7 @@ Bar replaces the system's 3-button navigation bar with one of its own: a Home bu
 recent apps, so switching apps is one tap at the bottom of the screen. Tap an app to open it; tap Home to go home, or
 long press it for the system's task switcher. Swipe in from either side edge to go Back, as gesture navigation does.
 
-A mic button at the end of the bar runs one voice command at a time: tap it, speak, and tap it again to stop. It understands the music, volume, time and date commands of BikeMode and reads the answer aloud; the names for maps, the language model, Spotify, notes and the phrase list are set up on the Voice commands and Bike Mode page of the settings.
+A mic button at the end of the bar runs one voice command at a time: tap it, speak, and tap it again to stop. It understands the music, volume, time and date commands of BikeMode and reads the answer aloud. "Send a voice message to Judith" records until the next tap; tap again and say "send it", "hear it", "record again" or "cancel", and the message goes to Signal through the accessibility service (it needs the overlay and accessibility permissions of the Voice commands page); the names for maps, the language model, Spotify, notes and the phrase list are set up on the Voice commands and Bike Mode page of the settings.
 
 Bike Mode is Bar with only your voice: it keeps the screen awake, black and touch-proof in your pocket while you ride with wired earphones. Hold the earphone button to record and hold it again to stop; a short press still plays and pauses, two presses skip, three go back. Unplugging the earphones, or holding two fingers on the screen for three seconds, ends it. The microphone is asked for at the first tap.
 
@@ -22,6 +22,9 @@ Bar only appears in portrait with 3-button navigation, and hides on the lock scr
 ## Screenshots
 
 <img src="docs/screenshots/01-SettingsPage.png" width="240" alt="Settings Page">
+<img src="docs/screenshots/02-VoiceSettingsPage.png" width="240" alt="Voice Settings Page">
+<img src="docs/screenshots/03-CommandsPage.png" width="240" alt="Commands Page">
+<img src="docs/screenshots/04-NotesPage.png" width="240" alt="Notes Page">
 
 ## Getting started as a user
 

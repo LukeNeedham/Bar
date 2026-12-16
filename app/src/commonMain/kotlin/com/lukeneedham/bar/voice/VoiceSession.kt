@@ -2,14 +2,15 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.AudioFocus
 import com.lukeneedham.bar.voice.bike.CommandExecutor
+import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.MessageRecorder
 import com.lukeneedham.bar.voice.bike.Phrase
-import com.lukeneedham.bar.voice.bike.RecordedMessage
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.bar.voice.bike.VoiceCommand
+import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +24,7 @@ import kotlinx.coroutines.launch
 enum class VoiceSessionState {
     Idle,
 
-    /** Listening to a command. */
+    /** Listening to a command, or to what to do with a recorded voice message. */
     Listening,
 
     /** Recording a voice message: the next tap ends it. */
@@ -35,8 +36,8 @@ enum class VoiceSessionState {
  * One voice command at a time, for the mic button: tap to listen, tap again to stop listening, and the command is run and its answer
  * spoken. A tap while it is working cuts it short.
  *
- * "Send a voice message to Judith" starts recording instead: the next tap ends the recording, and the audio file is kept in
- * [lastMessage]. Sending it on is not done yet.
+ * "Send a voice message to Judith" records instead, until the next tap. The next listening is then for what to do with the message
+ * (hear it, send it, record it again, cancel it), as in Bike Mode, which this shares [VoiceMessageFlow] with.
  *
  * Everything runs on the main thread: [scope] must be a main scope.
  */
@@ -46,17 +47,14 @@ class VoiceSession(
     private val focus: AudioFocus,
     private val recorder: MessageRecorder,
     private val contacts: ContactResolver,
+    private val messages: VoiceMessageFlow,
+    private val confirmationParser: ConfirmationParser,
     private val intentParser: IntentParser,
     private val executor: CommandExecutor,
     private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow(VoiceSessionState.Idle)
     val state: StateFlow<VoiceSessionState> = _state.asStateFlow()
-
-    private val _lastMessage = MutableStateFlow<RecordedMessage?>(null)
-
-    /** The last voice message that was recorded and kept: an .m4a file in the app's storage. */
-    val lastMessage: StateFlow<RecordedMessage?> = _lastMessage.asStateFlow()
 
     private var job: Job? = null
 
@@ -69,18 +67,20 @@ class VoiceSession(
         }
     }
 
-    /** Ends whatever is going on. Safe to call again. */
+    /** Ends whatever is going on, and drops a voice message that waits for an answer. Safe to call again. */
     fun cancel() {
         job?.cancel()
         job = null
         speech.cancel()
         recorder.cancel()
         speaker.stop()
+        messages.discard()
         focus.abandon()
         _state.value = VoiceSessionState.Idle
     }
 
     private fun start() {
+        val isConfirmation = messages.hasPending
         focus.requestTransient()
         _state.value = VoiceSessionState.Listening
         speech.start()
@@ -89,7 +89,7 @@ class VoiceSession(
             try {
                 val text = speech.awaitResult()
                 _state.value = VoiceSessionState.Working
-                isRecording = run(text)
+                isRecording = if (isConfirmation) confirm(text) else run(text)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -113,13 +113,25 @@ class VoiceSession(
         }
         Logger.d("Heard: $text", tag = "Voice")
         val command = intentParser.parse(text)
-        if (command is VoiceCommand.SendSignalVoice) return startRecording(contacts.contactName(command.contact))
+        if (command is VoiceCommand.SendSignalVoice) {
+            messages.begin(contacts.contactName(command.contact))
+            return startRecording()
+        }
         executor.execute(command)
         return false
     }
 
-    private suspend fun startRecording(contactName: String): Boolean {
-        speaker.say(Phrase.RecordingFor, contactName)
+    /** What to do with the voice message that was recorded. True when it is to be recorded again. */
+    private suspend fun confirm(text: String?): Boolean {
+        if (text.isNullOrBlank()) {
+            speaker.say(Phrase.NotUnderstood)
+            return false
+        }
+        Logger.d("Heard: $text", tag = "Voice")
+        return messages.handle(confirmationParser.parse(text)) && startRecording()
+    }
+
+    private suspend fun startRecording(): Boolean {
         if (recorder.start()) return true
         speaker.say(Phrase.RecordFailed)
         return false
@@ -129,16 +141,7 @@ class VoiceSession(
         _state.value = VoiceSessionState.Working
         job = scope.launch {
             try {
-                val recorded = recorder.stop()
-                if (recorded == null || recorded.durationMs < minMessageMs) {
-                    recorded?.let(recorder::discard)
-                    speaker.say(Phrase.MessageTooShort)
-                } else {
-                    val kept = recorder.keep(recorded)
-                    _lastMessage.value = kept
-                    Logger.i("Voice message kept: ${kept.path} (${kept.durationMs} ms)", tag = "Voice")
-                    speaker.say(Phrase.MessageRecorded, (kept.durationMs / 1000).toInt())
-                }
+                messages.finishRecording()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -148,9 +151,5 @@ class VoiceSession(
                 _state.value = VoiceSessionState.Idle
             }
         }
-    }
-
-    private companion object {
-        const val minMessageMs = 1000L
     }
 }
