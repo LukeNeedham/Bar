@@ -1,5 +1,10 @@
 # Instructions for Claude
 
+- **⛔ Do NOT try to switch the accessibility services back on after an update.** Android turns them off on every install, and it
+  **cannot be fixed from the app**: it was tried with the `WRITE_SECURE_SETTINGS` adb grant, an update receiver, retries and an
+  app-start restore, and the system undid every write (on a Pixel 5, Android 14; the same in Android-Dock). Do not add the permission, a
+  receiver, retries or a warning about it, and do not suggest it again. Details, with exactly what was tried: `docs/known-limitations.md`.
+  If the user says accessibility is off after an update, that is expected: tell them to switch it back on.
 <!-- ci-workflows:begin (managed by LukeNeedham/ci-workflows, do not edit) -->
 - `.claude/skills/` (`lukeneedham-conventions` and the optional ones, such as `networking-setup`) and the callers `trigger_on_pull_request.yml`, `build_main.yml`, `delete_prereleases.yml`, `release.yml` in `.github/workflows/` are kept in sync from
   `LukeNeedham/ci-workflows` by CI, which keeps one PR titled "Sync from ci-workflows" open when they

@@ -6,8 +6,7 @@ import kotlin.test.assertEquals
 
 class SettingsViewModelTest {
 
-    private class FakeSetupStatus(var accessibility: Boolean, var usage: Boolean, var autoRestore: Boolean = true) : SetupStatus {
-        override fun isAutoRestoreGranted() = autoRestore
+    private class FakeSetupStatus(var accessibility: Boolean, var usage: Boolean) : SetupStatus {
         override fun isAccessibilityEnabled() = accessibility
         override fun isUsageAccessGranted() = usage
     }
@@ -33,12 +32,6 @@ class SettingsViewModelTest {
         val state = viewModel(FakeSetupStatus(accessibility = true, usage = false)).uiState.value
         assertEquals(true, state.isAccessibilityOk)
         assertEquals(false, state.isUsageAccessOk)
-    }
-
-    @Test
-    fun theStateSaysWhetherAccessibilityCanBeSwitchedBackOnAfterAnUpdate() {
-        assertEquals(true, viewModel(FakeSetupStatus(true, true, autoRestore = true)).uiState.value.isAutoRestoreOk)
-        assertEquals(false, viewModel(FakeSetupStatus(true, true, autoRestore = false)).uiState.value.isAutoRestoreOk)
     }
 
     @Test

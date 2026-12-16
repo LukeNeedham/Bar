@@ -10,7 +10,7 @@ import com.lukeneedham.bar.ui.theme.AppTheme
 @Preview
 @Composable
 private fun SettingsPageScreenshot() {
-    val state = SettingsUiState(isDebugEnabled = true, isAccessibilityOk = true, isUsageAccessOk = false, isAutoRestoreOk = false)
+    val state = SettingsUiState(isDebugEnabled = true, isAccessibilityOk = true, isUsageAccessOk = false)
     AppTheme {
         SettingsPageContent(state = state, onOpenAccessibility = {}, onOpenUsageAccess = {}, onOpenAppInfo = {}, onOpenVoiceSettings = {}, onOpenNicknames = {}, onOpenDebug = {})
     }
