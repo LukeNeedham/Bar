@@ -31,5 +31,6 @@ class SettingsViewModel(
         isDebugEnabled = isDebugEnabled,
         isAccessibilityOk = setupStatus.isAccessibilityEnabled(),
         isUsageAccessOk = setupStatus.isUsageAccessGranted(),
+        isAutoRestoreOk = setupStatus.isAutoRestoreGranted(),
     )
 }

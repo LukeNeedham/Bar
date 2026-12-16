@@ -7,4 +7,7 @@ interface SetupStatus {
 
     /** Usage access, which tells the bar which apps were used recently. */
     fun isUsageAccessGranted(): Boolean
+
+    /** The permission to write secure settings, given over adb, which lets the bar switch accessibility back on after an update. */
+    fun isAutoRestoreGranted(): Boolean
 }

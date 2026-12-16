@@ -8,6 +8,8 @@
     <string name="status_off">Off</string>
     <string name="status_open">Open settings</string>
     <string name="restricted_hint">Accessibility switch greyed out? Open the app info, tap ⋮ and choose Allow restricted settings, then go back and try again.</string>
+    <string name="auto_restore_warning_title">Accessibility will switch off on every update</string>
+    <string name="auto_restore_warning">To let Bar switch it back on by itself, give it the permission once over adb (wireless debugging on this phone is enough, with an app such as LADB or Termux): pm grant com.lukeneedham.bar android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="app_info_open">Open app info</string>
     <string name="speak_not_understood">Sorry, I did not catch that.</string>
     <string name="speak_record_failed">I could not start recording.</string>

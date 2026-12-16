@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.app_info_open
+import com.lukeneedham.bar.generated.resources.auto_restore_warning
+import com.lukeneedham.bar.generated.resources.auto_restore_warning_title
 import com.lukeneedham.bar.generated.resources.restricted_hint
 import com.lukeneedham.bar.generated.resources.settings_hint
 import com.lukeneedham.bar.generated.resources.settings_nicknames_hint
@@ -84,6 +86,21 @@ internal fun SettingsPageContent(
             style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
         )
         AppButton(text = stringResource(Res.string.app_info_open), onClick = onOpenAppInfo)
+        if (!state.isAutoRestoreOk) {
+            Column(
+                modifier = Modifier.fillMaxWidth().background(theme.error.copy(alpha = 0.15f)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                BasicText(
+                    text = stringResource(Res.string.auto_restore_warning_title),
+                    style = TextStyle(color = theme.error, fontFamily = theme.fontFamily, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
+                )
+                BasicText(
+                    text = stringResource(Res.string.auto_restore_warning),
+                    style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+                )
+            }
+        }
         PermissionRow(
             title = stringResource(Res.string.status_usage_title),
             isOk = state.isUsageAccessOk,
@@ -140,7 +157,7 @@ private fun PermissionRow(title: String, isOk: Boolean, onOpen: () -> Unit) {
 private fun Preview() {
     AppTheme {
         SettingsPageContent(
-            state = SettingsUiState(isDebugEnabled = true, isAccessibilityOk = true, isUsageAccessOk = false),
+            state = SettingsUiState(isDebugEnabled = true, isAccessibilityOk = true, isUsageAccessOk = false, isAutoRestoreOk = false),
             onOpenAccessibility = {},
             onOpenUsageAccess = {},
             onOpenAppInfo = {},
