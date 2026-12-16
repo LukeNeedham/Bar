@@ -11,7 +11,9 @@ import com.lukeneedham.bar.generated.resources.speak_llm_failed
 import com.lukeneedham.bar.generated.resources.speak_llm_not_configured
 import com.lukeneedham.bar.generated.resources.speak_message_recorded
 import com.lukeneedham.bar.generated.resources.speak_message_too_short
+import com.lukeneedham.bar.generated.resources.speak_app_not_found
 import com.lukeneedham.bar.generated.resources.speak_navigating
+import com.lukeneedham.bar.generated.resources.speak_opening_app
 import com.lukeneedham.bar.generated.resources.speak_navigation_failed
 import com.lukeneedham.bar.generated.resources.speak_note_failed
 import com.lukeneedham.bar.generated.resources.speak_note_saved
