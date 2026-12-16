@@ -4,6 +4,8 @@ import com.lukeneedham.bar.AndroidSetupStatus
 import com.lukeneedham.bar.AndroidSystemSettings
 import com.lukeneedham.bar.SetupStatus
 import com.lukeneedham.bar.SystemSettings
+import com.lukeneedham.bar.voice.di.AndroidVoiceModule
+import com.lukeneedham.bar.voice.di.NetworkModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -16,7 +18,7 @@ internal object AndroidKoinModules {
         single<SystemSettings> { AndroidSystemSettings(androidContext()) }
     }
 
-    val modules: List<Module> = listOf(platform)
+    val modules: List<Module> = listOf(platform, AndroidVoiceModule.bindings, NetworkModule.bindings)
 }
 
 actual fun platformModules(): List<Module> = AndroidKoinModules.modules

@@ -3,4 +3,5 @@
     <string name="app_name">Bar</string>
     <string name="accessibility_service_description">Draws the bar over the navigation bar, and goes Back on a swipe from the side edge.</string>
     <string name="nav_home">Home</string>
+    <string name="signal_accessibility_service_description">Only while a Bar voice message is being sent: picks the contact in Signal and taps send. It does nothing in any other app.</string>
 </resources>

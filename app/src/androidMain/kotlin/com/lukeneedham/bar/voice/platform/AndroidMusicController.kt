@@ -1,0 +1,103 @@
+package com.lukeneedham.bar.voice.platform
+
+import android.content.ComponentName
+import android.content.Context
+import android.media.AudioManager
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.view.KeyEvent
+import com.lukeneedham.bar.voice.bike.MusicController
+import com.lukeneedham.bar.voice.bike.PlayResult
+import com.lukeneedham.bar.voice.spotify.SpotifyWebApi
+import com.lukeneedham.common.logger.Logger
+import kotlinx.coroutines.delay
+
+/** Controls the active media session (Spotify first), which needs notification access. Without a session it sends the media keys. */
+class AndroidMusicController(
+    private val context: Context,
+    private val spotify: SpotifyWebApi,
+) : MusicController {
+
+    private val audioManager = context.getSystemService(AudioManager::class.java)
+
+    override fun pause() {
+        val controller = activeController()
+        if (controller != null) controller.transportControls.pause() else sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+    }
+
+    override fun resume() {
+        val controller = activeController()
+        if (controller != null) controller.transportControls.play() else sendKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+    }
+
+    override fun skipToNext() {
+        val controller = activeController()
+        if (controller != null) controller.transportControls.skipToNext() else sendKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+    }
+
+    /**
+     * Players go back to the start of the current song when it has played for a few seconds, and only go to the song before when it is near
+     * its start. So the song is first moved to its start, which makes the previous-song call mean the song before.
+     */
+    override suspend fun skipToPrevious() {
+        val controller = activeController()
+        if (controller == null) {
+            sendKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            return
+        }
+        controller.transportControls.seekTo(0)
+        delay(seekSettleMs)
+        controller.transportControls.skipToPrevious()
+    }
+
+    override fun restartTrack() {
+        val controller = activeController()
+        if (controller != null) controller.transportControls.seekTo(0) else Logger.w("No media session: cannot restart the song", tag = "BikeMode")
+    }
+
+    override fun volumeUp(steps: Int) = adjustVolume(AudioManager.ADJUST_RAISE, steps)
+
+    override fun volumeDown(steps: Int) = adjustVolume(AudioManager.ADJUST_LOWER, steps)
+
+    private fun adjustVolume(direction: Int, steps: Int) {
+        // No volume panel: the screen is black
+        repeat(steps) { audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0) }
+    }
+
+    override fun togglePlayPause() {
+        val controller = activeController()
+        if (controller == null) {
+            sendKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+        } else if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
+            controller.transportControls.pause()
+        } else {
+            controller.transportControls.play()
+        }
+    }
+
+    /** Spotify plays the search in the background (Web API): its screens never open and Bike Mode stays in front. */
+    override suspend fun playFromSearch(query: String): PlayResult = spotify.playSearch(query)
+
+    private fun activeController(): MediaController? {
+        val sessions = context.getSystemService(MediaSessionManager::class.java)
+        val listener = ComponentName(context, BikeNotificationListener::class.java)
+        val controllers = try {
+            sessions.getActiveSessions(listener)
+        } catch (e: SecurityException) {
+            Logger.w("No notification access: cannot find the media session", e, tag = "BikeMode")
+            return null
+        }
+        return controllers.firstOrNull { it.packageName == spotifyPackage } ?: controllers.firstOrNull()
+    }
+
+    private fun sendKey(keyCode: Int) {
+        audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+        audioManager.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+    }
+
+    private companion object {
+        const val spotifyPackage = "com.spotify.music"
+        const val seekSettleMs = 400L
+    }
+}
