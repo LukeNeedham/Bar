@@ -9,4 +9,26 @@
     <string name="status_open">Open settings</string>
     <string name="restricted_hint">Accessibility switch greyed out? Open the app info, tap ⋮ and choose Allow restricted settings, then go back and try again.</string>
     <string name="app_info_open">Open app info</string>
+    <string name="speak_not_understood">Sorry, I did not catch that.</string>
+    <string name="speak_record_failed">I could not start recording.</string>
+    <string name="speak_recording_for">Recording a message for %1$s. Hold the button to stop.</string>
+    <string name="speak_message_too_short">That message was too short, so I dropped it.</string>
+    <string name="speak_message_recorded">Message recorded, %1$d seconds. Hold the button, then say hear it, send it, record again, or cancel.</string>
+    <string name="speak_after_preview">Hold the button, then say send it, record again, or cancel.</string>
+    <string name="speak_confirm_help">Hold the button, then say hear it, send it, record again, or cancel.</string>
+    <string name="speak_sending">Sending to %1$s.</string>
+    <string name="speak_sent">Sent to %1$s.</string>
+    <string name="speak_send_failed">I could not send it through Signal. The message is kept. Hold the button and say send it to try again.</string>
+    <string name="speak_cancelled">Cancelled.</string>
+    <string name="speak_navigating">Navigating to %1$s.</string>
+    <string name="speak_navigation_failed">I could not open Google Maps.</string>
+    <string name="speak_spotify_not_connected">Spotify is not connected. Connect it in the Bike Mode settings.</string>
+    <string name="speak_play_failed">I could not play that. Check that Spotify is open and try again.</string>
+    <string name="speak_current_time">%1$s</string>
+    <string name="speak_current_date">%1$s</string>
+    <string name="speak_current_weekday">%1$s</string>
+    <string name="speak_llm_not_configured">The assistant is not set up yet. Add a language model in the settings.</string>
+    <string name="speak_note_saved">Note saved.</string>
+    <string name="speak_note_failed">I could not save the note.</string>
+    <string name="speak_llm_failed">I could not reach the assistant. Check your connection.</string>
 </resources>

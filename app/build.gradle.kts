@@ -44,6 +44,10 @@ kotlin {
             implementation(libs.kotlinx.datetime)
 
             implementation(libs.common)
+
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
         }
         // What has no version for every target stays here, and moves to the source set of the targets that have it
         androidMain.dependencies {
@@ -55,6 +59,7 @@ kotlin {
             implementation(libs.room.ktx)
             implementation(libs.datastore.preferences)
             implementation(libs.media3.exoplayer)
+            implementation(libs.ktor.client.okhttp)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

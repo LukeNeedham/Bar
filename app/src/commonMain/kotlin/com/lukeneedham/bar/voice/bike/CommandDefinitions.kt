@@ -1,0 +1,87 @@
+package com.lukeneedham.bar.voice.bike
+
+/**
+ * The phrase book: every command that is understood without the language model. Add a phrase here, nothing else.
+ * Syntax: `word`, `[optional]`, `(a|b choice)`, `{slot}` for the rest of the words. Lower case, no punctuation.
+ * `politeWords` may be said before or after any command, so no phrase needs them.
+ * The first command with a matching phrase wins, so put the specific ones before the general ones.
+ */
+object CommandDefinitions {
+    const val json = """
+{
+  "politeWords": ["please"],
+  "commands": [
+    { "action": "currentTime",
+      "say": [
+        "(what is|whats|what's|tell me|say|give me) the [current] time [now|right now]",
+        "what time is it [now|right now]",
+        "what time do you have",
+        "(the time|time)"
+      ] },
+    { "action": "currentDate",
+      "say": [
+        "(what is|whats|what's|tell me|say|give me) [the] [current|todays|today's] date [today]",
+        "what date is it [today]",
+        "what is the date [of] today",
+        "[the|todays|today's] [current] date"
+      ] },
+    { "action": "currentWeekday",
+      "say": [
+        "(what is|whats|what's|tell me|say|give me) the [current] (day|weekday|day of the week) [today]",
+        "(what|which) day [of the week] is it [today]",
+        "(what|which) day [of the week] is today",
+        "(what is|whats|what's) today",
+        "[the|todays|today's] weekday"
+      ] },
+    { "action": "pause",
+      "say": ["(pause|stop) [the] [music|song|playback]"] },
+    { "action": "restart",
+      "say": [
+        "restart [the|this|that] [current] [song|track|one]",
+        "(start|play) [the|this|that] (song|track|one) (again|over)",
+        "(start|play) [it] (again|over)",
+        "start over",
+        "(from|back to) the (start|beginning)"
+      ] },
+    { "action": "resume",
+      "say": ["(resume|unpause|continue|play) [the] [music|song|playback]"] },
+    { "action": "next",
+      "say": [
+        "[play|go to] [the] next (song|track|one)",
+        "skip [this|the|that] [song|track|one]",
+        "next"
+      ] },
+    { "action": "previous",
+      "say": [
+        "[play|go to] [the] (previous|last) (song|track|one)",
+        "(previous|go back|back)"
+      ] },
+    { "action": "volumeUp",
+      "say": [
+        "[turn] [the] volume [way] up [a lot]",
+        "turn [it] up [a lot]",
+        "[much|a lot|way|a bit|a little] louder"
+      ],
+      "steps": 1,
+      "variants": [ { "words": ["much", "a lot", "way"], "steps": 5 } ] },
+    { "action": "volumeDown",
+      "say": [
+        "[turn] [the] volume [way] down [a lot]",
+        "turn [it] down [a lot]",
+        "[much|a lot|way|a bit|a little] (quieter|softer)"
+      ],
+      "steps": 1,
+      "variants": [ { "words": ["much", "a lot", "way"], "steps": 5 } ] },
+    { "action": "sendSignalVoice",
+      "say": ["(send|record) [a|an] [signal] voice (message|note) (to|for) {contact}"] },
+    { "action": "makeNote",
+      "say": ["(make|take|write|add|create) [me] [a|another|new] note [that|saying|says|to] {text}"] },
+    { "action": "navigate",
+      "say": ["(navigate|take me|directions|route|cycle|go) to {destination}"] },
+    { "action": "playSong",
+      "say": ["play {query}"],
+      "dropSuffix": ["on spotify"] }
+  ]
+}
+"""
+}
