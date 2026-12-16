@@ -13,14 +13,29 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import com.lukeneedham.bar.voice.VoiceSession
+import com.lukeneedham.bar.voice.platform.MicPermissionActivity
 import com.lukeneedham.common.logger.Logger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /**
  * Covers the system's 3-button navigation bar with a [NavBarView] of recent apps and Home, and puts a thin [EdgeSwipeView]
  * down each side edge whose inward swipe goes Back. All of it only in portrait, only with 3-button navigation, and not on the
- * lock screen.
+ * lock screen. A mic button on the bar runs one voice command at a time.
  */
-class BarAccessibilityService : AccessibilityService() {
+class BarAccessibilityService : AccessibilityService(), KoinComponent {
+
+    private val voice: VoiceSession by inject()
+    private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var voiceStateJob: Job? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private var navBar: NavBarView? = null
@@ -63,9 +78,12 @@ class BarAccessibilityService : AccessibilityService() {
             onHome = { performGlobalAction(GLOBAL_ACTION_HOME) }
             onTaskSwitcher = { performGlobalAction(GLOBAL_ACTION_RECENTS) }
             onApp = ::openApp
+            onMic = ::onMic
         }
         wm.addView(bar, overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM })
         navBar = bar
+        voiceStateJob?.cancel()
+        voiceStateJob = voice.state.onEach { bar.setVoiceState(it) }.launchIn(uiScope)
         addEdgeSwipes(wm, height)
         applyVisibility(lockScreen.isLocked)
         Logger.i("navigation bar added, height=${height}px")
@@ -73,6 +91,8 @@ class BarAccessibilityService : AccessibilityService() {
     }
 
     private fun removeViews(wm: WindowManager) {
+        voiceStateJob?.cancel()
+        voice.cancel()
         navBar?.let { wm.removeView(it) }
         navBar = null
         edgeViews.forEach { wm.removeView(it) }
@@ -114,6 +134,11 @@ class BarAccessibilityService : AccessibilityService() {
         val visibility = if (isLocked) View.GONE else View.VISIBLE
         navBar?.visibility = visibility
         edgeViews.forEach { it.visibility = visibility }
+    }
+
+    /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
+    private fun onMic() {
+        if (MicPermissionActivity.hasMicPermission(this)) voice.onMicTap() else MicPermissionActivity.launch(this)
     }
 
     private fun openApp(app: RecentApps.App) {
@@ -171,6 +196,7 @@ class BarAccessibilityService : AccessibilityService() {
         isConnected = false
         lockScreen.stop()
         removeViews(getSystemService(WindowManager::class.java))
+        uiScope.cancel()
         return super.onUnbind(intent)
     }
 

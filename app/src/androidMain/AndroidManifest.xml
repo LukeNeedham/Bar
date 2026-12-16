@@ -54,6 +54,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Asks for the microphone at the first tap on the mic button of the bar, then closes -->
+        <activity
+            android:name=".voice.platform.MicPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Draws the bar over the navigation bar. The user switches it on in the accessibility settings. -->
         <service
             android:name=".nav.BarAccessibilityService"
