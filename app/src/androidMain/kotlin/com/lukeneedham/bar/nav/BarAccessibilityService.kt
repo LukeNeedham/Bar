@@ -18,6 +18,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.FrameLayout
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
+import com.lukeneedham.bar.voice.platform.BikeNotificationListener
 import com.lukeneedham.bar.voice.platform.MicPermissionActivity
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val nicknameRepository: NicknameRepository by inject()
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var voiceStateJob: Job? = null
+    private var callJob: Job? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private var navBar: NavBarView? = null
@@ -103,6 +105,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 openApp(app)
             }
             onMic = ::onMic
+            onCall = ::returnToCall
         }
         val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM }
         wm.addView(bar, params)
@@ -110,6 +113,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         navBar = bar
         voiceStateJob?.cancel()
         voiceStateJob = voice.state.onEach { bar.setVoiceState(it) }.launchIn(uiScope)
+        callJob?.cancel()
+        callJob = BikeNotificationListener.call.onEach { bar.setCallOngoing(it != null) }.launchIn(uiScope)
         addEdgeSwipes(wm, height)
         applyVisibility(lockScreen.isLocked)
         Logger.i("navigation bar added, height=${height}px")
@@ -119,6 +124,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private fun removeViews(wm: WindowManager) {
         closeSearch()
         voiceStateJob?.cancel()
+        callJob?.cancel()
         voice.cancel()
         navBar?.let { wm.removeView(it) }
         navBar = null
@@ -164,6 +170,12 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val visibility = if (isLocked) View.GONE else View.VISIBLE
         navBar?.visibility = visibility
         edgeViews.forEach { it.visibility = visibility }
+    }
+
+    /** Brings the call back on screen in the app handling it, by what that app's call notification does when tapped. */
+    private fun returnToCall() {
+        val call = BikeNotificationListener.call.value ?: return
+        runCatching { call.open.send() }.onFailure { Logger.e("could not return to the call", it) }
     }
 
     /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
