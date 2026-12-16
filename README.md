@@ -13,6 +13,8 @@ Bar replaces the system's 3-button navigation bar with one of its own: a Home bu
 recent apps, so switching apps is one tap at the bottom of the screen. Tap an app to open it; tap Home to go home, or
 long press it for the system's task switcher. Swipe in from either side edge to go Back, as gesture navigation does.
 
+A mic button at the end of the bar runs one voice command at a time: tap it, speak, and tap it again to stop. It understands the music, volume, time and date commands of BikeMode and reads the answer aloud; the rest of them come with the settings pages. The microphone is asked for at the first tap.
+
 Bar only appears in portrait with 3-button navigation, and hides on the lock screen.
 
 ## Screenshots
