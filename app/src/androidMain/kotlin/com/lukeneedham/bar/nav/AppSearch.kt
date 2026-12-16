@@ -5,8 +5,8 @@ import android.content.Intent
 import java.text.Normalizer
 
 /**
- * Finds an installed app by the name typed so far, the way the KISS launcher does: both are normalised (accents and dashes
- * dropped), each app name is scored with [FuzzyScore], apps that do not match are left out, and the best score comes first.
+ * Finds an installed app by the name typed so far, in the way of the KISS launcher: both are normalised (accents and dashes
+ * dropped), each app name is scored with [NameMatch], apps that do not match are left out, and the best score comes first.
  */
 class AppSearch(apps: List<RecentApps.App>) {
 
@@ -18,9 +18,9 @@ class AppSearch(apps: List<RecentApps.App>) {
     fun find(query: String): List<RecentApps.App> {
         val pattern = normalize(query)
         if (pattern.isEmpty()) return emptyList()
-        val fuzzy = FuzzyScore(pattern)
+        val matcher = NameMatch(pattern)
         return entries
-            .mapNotNull { entry -> fuzzy.match(entry.name)?.let { entry to it } }
+            .mapNotNull { entry -> matcher.score(entry.name)?.let { entry to it } }
             .sortedWith(compareByDescending<Pair<Entry, Int>> { it.second }.thenBy { it.first.app.label.lowercase() })
             .map { it.first.app }
     }
@@ -38,30 +38,21 @@ class AppSearch(apps: List<RecentApps.App>) {
             return AppSearch(apps)
         }
 
-        /** KISS's `StringNormalizer.normalizeWithResult(input, false)`: accents, other combining marks and dashes are dropped. */
+        /** The name or query as plain letters: accents, other combining marks and dashes are dropped. */
         private fun normalize(input: CharSequence): IntArray {
             val out = ArrayList<Int>(input.length)
+            val decomposed = Normalizer.normalize(input, Normalizer.Form.NFKD)
             var i = 0
-            while (i < input.length) {
-                val codePoint = Character.codePointAt(input, i)
-                if (codePoint <= 'z'.code) {
-                    if (codePoint != '-'.code) out.add(codePoint)
-                } else {
-                    val decomposed = Normalizer.normalize(String(Character.toChars(codePoint)), Normalizer.Form.NFKD)
-                    var offset = 0
-                    while (offset < decomposed.length) {
-                        val part = decomposed.codePointAt(offset)
-                        when (Character.getType(part)) {
-                            Character.NON_SPACING_MARK.toInt(),
-                            Character.COMBINING_SPACING_MARK.toInt(),
-                            Character.DASH_PUNCTUATION.toInt(),
-                            -> Unit
-                            else -> out.add(part)
-                        }
-                        offset += Character.charCount(part)
-                    }
-                }
+            while (i < decomposed.length) {
+                val codePoint = decomposed.codePointAt(i)
                 i += Character.charCount(codePoint)
+                when (Character.getType(codePoint)) {
+                    Character.NON_SPACING_MARK.toInt(),
+                    Character.COMBINING_SPACING_MARK.toInt(),
+                    Character.DASH_PUNCTUATION.toInt(),
+                    -> Unit
+                    else -> out.add(codePoint)
+                }
             }
             return out.toIntArray()
         }
