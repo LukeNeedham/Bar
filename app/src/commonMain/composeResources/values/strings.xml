@@ -22,6 +22,8 @@
     <string name="speak_cancelled">Cancelled.</string>
     <string name="speak_navigating">Navigating to %1$s.</string>
     <string name="speak_navigation_failed">I could not open Google Maps.</string>
+    <string name="speak_opening_app">Opening %1$s.</string>
+    <string name="speak_app_not_found">I could not find an app called %1$s.</string>
     <string name="speak_spotify_not_connected">Spotify is not connected. Connect it in the Bike Mode settings.</string>
     <string name="speak_play_failed">I could not play that. Check that Spotify is open and try again.</string>
     <string name="speak_current_time">%1$s</string>
@@ -157,6 +159,10 @@
     <string name="command_navigate_title">Navigate</string>
 
     <string name="command_navigate_description">Starts bicycling directions in Google Maps to a place or a person from your list.</string>
+
+    <string name="command_open_app_title">Open an app</string>
+
+    <string name="command_open_app_description">Opens an installed app by name, like open Spotify.</string>
 
     <string name="command_send_signal_voice_title">Signal voice message</string>
 

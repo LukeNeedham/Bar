@@ -14,6 +14,8 @@ import com.lukeneedham.bar.generated.resources.command_navigate_description
 import com.lukeneedham.bar.generated.resources.command_navigate_title
 import com.lukeneedham.bar.generated.resources.command_next_description
 import com.lukeneedham.bar.generated.resources.command_next_title
+import com.lukeneedham.bar.generated.resources.command_open_app_description
+import com.lukeneedham.bar.generated.resources.command_open_app_title
 import com.lukeneedham.bar.generated.resources.command_pause_description
 import com.lukeneedham.bar.generated.resources.command_pause_title
 import com.lukeneedham.bar.generated.resources.command_play_song_description
@@ -46,6 +48,7 @@ internal fun CommandAction.titleResource(): StringResource = when (this) {
     CommandAction.volumeDown -> Res.string.command_volume_down_title
     CommandAction.playSong -> Res.string.command_play_song_title
     CommandAction.navigate -> Res.string.command_navigate_title
+    CommandAction.openApp -> Res.string.command_open_app_title
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_title
     CommandAction.makeNote -> Res.string.command_make_note_title
 }
@@ -64,6 +67,7 @@ internal fun CommandAction.descriptionResource(): StringResource = when (this) {
     CommandAction.volumeDown -> Res.string.command_volume_down_description
     CommandAction.playSong -> Res.string.command_play_song_description
     CommandAction.navigate -> Res.string.command_navigate_description
+    CommandAction.openApp -> Res.string.command_open_app_description
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_description
     CommandAction.makeNote -> Res.string.command_make_note_description
 }

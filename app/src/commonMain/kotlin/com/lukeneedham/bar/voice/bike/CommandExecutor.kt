@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 class CommandExecutor(
     private val music: MusicController,
     private val navigation: NavigationLauncher,
+    private val apps: AppLauncher,
     private val foreground: BikeModeForeground,
     private val llm: LlmClient,
     private val speaker: Speaker,
@@ -75,6 +76,7 @@ class CommandExecutor(
             is VoiceCommand.MakeNote -> makeNote(command.text)
 
             is VoiceCommand.Navigate -> navigate(command.destination)
+            is VoiceCommand.OpenApp -> openApp(command.appName)
             is VoiceCommand.LlmFallback -> answer(command.transcript)
             is VoiceCommand.SendSignalVoice -> Unit // The controller records the message itself
         }
@@ -98,6 +100,17 @@ class CommandExecutor(
         } else {
             focus.requestTransient()
             speaker.say(Phrase.NavigationFailed)
+        }
+    }
+
+    private suspend fun openApp(spoken: String) {
+        focus.abandon()
+        val name = apps.open(spoken)
+        if (name != null) {
+            speaker.say(Phrase.OpeningApp, name)
+        } else {
+            focus.requestTransient()
+            speaker.say(Phrase.AppNotFound, spoken)
         }
     }
 

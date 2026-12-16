@@ -14,6 +14,7 @@ sealed interface VoiceCommand {
     data object CurrentWeekday : VoiceCommand
     data class PlaySong(val query: String) : VoiceCommand
     data class Navigate(val destination: String) : VoiceCommand
+    data class OpenApp(val appName: String) : VoiceCommand
     data class SendSignalVoice(val contact: String) : VoiceCommand
     data class MakeNote(val text: String) : VoiceCommand
     data class LlmFallback(val transcript: String) : VoiceCommand

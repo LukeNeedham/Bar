@@ -97,6 +97,12 @@ class IntentParserTest {
     }
 
     @Test
+    fun openAnApp() {
+        assertEquals(VoiceCommand.OpenApp("spotify"), parser.parse("Open Spotify"))
+        assertEquals(VoiceCommand.OpenApp("google maps"), parser.parse("please launch the app Google Maps"))
+    }
+
+    @Test
     fun aSignalVoiceMessage() {
         assertEquals(VoiceCommand.SendSignalVoice("judith"), parser.parse("Send a voice message to Judith"))
         assertEquals(VoiceCommand.SendSignalVoice("judith"), parser.parse("send voice note to judith"))
