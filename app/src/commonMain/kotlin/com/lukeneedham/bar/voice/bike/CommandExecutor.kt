@@ -1,0 +1,128 @@
+package com.lukeneedham.bar.voice.bike
+
+import com.lukeneedham.bar.voice.llm.LlmAnswer
+import com.lukeneedham.bar.voice.llm.LlmClient
+import com.lukeneedham.bar.voice.notes.NoteRepository
+import com.lukeneedham.common.logger.Logger
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+
+/** Carries out a [VoiceCommand] other than the Signal voice message. The caller holds audio focus while it runs. */
+class CommandExecutor(
+    private val music: MusicController,
+    private val navigation: NavigationLauncher,
+    private val foreground: BikeModeForeground,
+    private val llm: LlmClient,
+    private val speaker: Speaker,
+    private val focus: AudioFocus,
+    private val contacts: ContactResolver,
+    private val time: CurrentTime,
+    private val notes: NoteRepository,
+) {
+
+    suspend fun execute(command: VoiceCommand) {
+        when (command) {
+            VoiceCommand.PauseMusic -> {
+                // Pause while the focus is still ours, so that the player does not start again when we let go of it
+                music.pause()
+                delay(focusSettleMs)
+                focus.abandon()
+            }
+
+            VoiceCommand.ResumeMusic -> {
+                focus.abandon()
+                delay(focusSettleMs)
+                music.resume()
+            }
+
+            VoiceCommand.NextTrack -> afterFocus { music.skipToNext() }
+            VoiceCommand.PreviousTrack -> afterFocus { music.skipToPrevious() }
+            VoiceCommand.RestartTrack -> afterFocus { music.restartTrack() }
+            is VoiceCommand.VolumeUp -> afterFocus { music.volumeUp(command.steps) }
+            is VoiceCommand.VolumeDown -> afterFocus { music.volumeDown(command.steps) }
+
+            is VoiceCommand.PlaySong -> {
+                focus.abandon()
+                delay(focusSettleMs)
+                when (music.playFromSearch(command.query)) {
+                    PlayResult.Playing -> Unit
+                    PlayResult.NotConnected -> {
+                        focus.requestTransient()
+                        speaker.say(Phrase.SpotifyNotConnected)
+                    }
+                    PlayResult.Failed -> {
+                        focus.requestTransient()
+                        speaker.say(Phrase.PlayFailed)
+                    }
+                }
+            }
+
+            VoiceCommand.CurrentTime -> {
+                focus.requestTransient()
+                speaker.say(Phrase.CurrentTime, time.now().time.spoken())
+            }
+
+            VoiceCommand.CurrentDate -> {
+                focus.requestTransient()
+                speaker.say(Phrase.CurrentDate, time.now().date.spoken())
+            }
+
+            VoiceCommand.CurrentWeekday -> {
+                focus.requestTransient()
+                speaker.say(Phrase.CurrentWeekday, time.now().date.dayOfWeek.spoken())
+            }
+
+            is VoiceCommand.MakeNote -> makeNote(command.text)
+
+            is VoiceCommand.Navigate -> navigate(command.destination)
+            is VoiceCommand.LlmFallback -> answer(command.transcript)
+            is VoiceCommand.SendSignalVoice -> Unit // The controller records the message itself
+        }
+    }
+
+    /** Lets the music come back first (it resumes when the focus is given back), then acts on it. */
+    private suspend fun afterFocus(action: suspend () -> Unit) {
+        focus.abandon()
+        delay(focusSettleMs)
+        action()
+    }
+
+    private suspend fun navigate(spoken: String) {
+        val destination = contacts.destination(spoken)
+        speaker.say(Phrase.Navigating, spoken)
+        focus.abandon()
+        if (navigation.navigate(destination)) {
+            // Maps keeps guiding by voice from the background: the black screen comes back in front of it
+            delay(mapsStartMs)
+            foreground.bringToFront()
+        } else {
+            focus.requestTransient()
+            speaker.say(Phrase.NavigationFailed)
+        }
+    }
+
+    private suspend fun makeNote(text: String) {
+        try {
+            notes.add(text)
+            speaker.say(Phrase.NoteSaved)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Could not save the note", e, tag = "BikeMode")
+            speaker.say(Phrase.NoteFailed)
+        }
+    }
+
+    private suspend fun answer(transcript: String) {
+        when (val answer = llm.ask(transcript)) {
+            is LlmAnswer.Reply -> speaker.speakText(answer.text)
+            LlmAnswer.NotConfigured -> speaker.say(Phrase.LlmNotConfigured)
+            LlmAnswer.Failed -> speaker.say(Phrase.LlmFailed)
+        }
+    }
+
+    private companion object {
+        const val focusSettleMs = 300L
+        const val mapsStartMs = 4000L
+    }
+}

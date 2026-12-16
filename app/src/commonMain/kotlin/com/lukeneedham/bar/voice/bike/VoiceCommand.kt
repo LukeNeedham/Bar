@@ -1,0 +1,20 @@
+package com.lukeneedham.bar.voice.bike
+
+/** What a transcript asks for. */
+sealed interface VoiceCommand {
+    data object PauseMusic : VoiceCommand
+    data object ResumeMusic : VoiceCommand
+    data object NextTrack : VoiceCommand
+    data object PreviousTrack : VoiceCommand
+    data object RestartTrack : VoiceCommand
+    data class VolumeUp(val steps: Int) : VoiceCommand
+    data class VolumeDown(val steps: Int) : VoiceCommand
+    data object CurrentTime : VoiceCommand
+    data object CurrentDate : VoiceCommand
+    data object CurrentWeekday : VoiceCommand
+    data class PlaySong(val query: String) : VoiceCommand
+    data class Navigate(val destination: String) : VoiceCommand
+    data class SendSignalVoice(val contact: String) : VoiceCommand
+    data class MakeNote(val text: String) : VoiceCommand
+    data class LlmFallback(val transcript: String) : VoiceCommand
+}

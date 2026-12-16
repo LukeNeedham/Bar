@@ -1,0 +1,22 @@
+package com.lukeneedham.bar.voice.bike
+
+import kotlinx.serialization.Serializable
+
+/** What a command in the phrase book does. The phrases live in data, the actions in code. */
+@Serializable
+enum class CommandAction {
+    pause,
+    resume,
+    next,
+    previous,
+    restart,
+    volumeUp,
+    volumeDown,
+    playSong,
+    navigate,
+    sendSignalVoice,
+    currentTime,
+    currentDate,
+    currentWeekday,
+    makeNote,
+}

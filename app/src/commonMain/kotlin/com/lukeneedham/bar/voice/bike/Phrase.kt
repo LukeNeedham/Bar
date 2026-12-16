@@ -1,0 +1,52 @@
+package com.lukeneedham.bar.voice.bike
+
+import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.speak_after_preview
+import com.lukeneedham.bar.generated.resources.speak_cancelled
+import com.lukeneedham.bar.generated.resources.speak_confirm_help
+import com.lukeneedham.bar.generated.resources.speak_current_date
+import com.lukeneedham.bar.generated.resources.speak_current_time
+import com.lukeneedham.bar.generated.resources.speak_current_weekday
+import com.lukeneedham.bar.generated.resources.speak_llm_failed
+import com.lukeneedham.bar.generated.resources.speak_llm_not_configured
+import com.lukeneedham.bar.generated.resources.speak_message_recorded
+import com.lukeneedham.bar.generated.resources.speak_message_too_short
+import com.lukeneedham.bar.generated.resources.speak_navigating
+import com.lukeneedham.bar.generated.resources.speak_navigation_failed
+import com.lukeneedham.bar.generated.resources.speak_note_failed
+import com.lukeneedham.bar.generated.resources.speak_note_saved
+import com.lukeneedham.bar.generated.resources.speak_not_understood
+import com.lukeneedham.bar.generated.resources.speak_play_failed
+import com.lukeneedham.bar.generated.resources.speak_record_failed
+import com.lukeneedham.bar.generated.resources.speak_recording_for
+import com.lukeneedham.bar.generated.resources.speak_send_failed
+import com.lukeneedham.bar.generated.resources.speak_sending
+import com.lukeneedham.bar.generated.resources.speak_sent
+import com.lukeneedham.bar.generated.resources.speak_spotify_not_connected
+import org.jetbrains.compose.resources.StringResource
+
+/** Everything Bike Mode says by itself. The text is in the string resources. */
+enum class Phrase(val resource: StringResource) {
+    NotUnderstood(Res.string.speak_not_understood),
+    RecordFailed(Res.string.speak_record_failed),
+    RecordingFor(Res.string.speak_recording_for),
+    MessageTooShort(Res.string.speak_message_too_short),
+    MessageRecorded(Res.string.speak_message_recorded),
+    AfterPreview(Res.string.speak_after_preview),
+    ConfirmHelp(Res.string.speak_confirm_help),
+    Sending(Res.string.speak_sending),
+    Sent(Res.string.speak_sent),
+    SendFailed(Res.string.speak_send_failed),
+    Cancelled(Res.string.speak_cancelled),
+    Navigating(Res.string.speak_navigating),
+    NavigationFailed(Res.string.speak_navigation_failed),
+    SpotifyNotConnected(Res.string.speak_spotify_not_connected),
+    PlayFailed(Res.string.speak_play_failed),
+    CurrentTime(Res.string.speak_current_time),
+    CurrentDate(Res.string.speak_current_date),
+    CurrentWeekday(Res.string.speak_current_weekday),
+    LlmNotConfigured(Res.string.speak_llm_not_configured),
+    NoteSaved(Res.string.speak_note_saved),
+    NoteFailed(Res.string.speak_note_failed),
+    LlmFailed(Res.string.speak_llm_failed),
+}

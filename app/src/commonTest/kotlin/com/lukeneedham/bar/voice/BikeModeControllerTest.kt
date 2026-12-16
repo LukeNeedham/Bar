@@ -1,0 +1,239 @@
+package com.lukeneedham.bar.voice
+
+import com.lukeneedham.bar.voice.bike.BikeModeState
+import com.lukeneedham.bar.voice.bike.Phrase
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+
+class BikeModeControllerTest {
+
+    @Test
+    fun itDoesNotStartWithoutAWiredHeadset() = runTest {
+        val rig = BikeModeTestRig(backgroundScope, isHeadsetConnected = false)
+        assertFalse(rig.controller.enter())
+        assertEquals(BikeModeState.Inactive, rig.controller.state.value)
+    }
+
+    @Test
+    fun theButtonRecordsThenPausesTheMusic() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
+
+        rig.controller.onTrigger()
+        assertEquals(BikeModeState.Recording, rig.controller.state.value)
+        assertTrue(rig.focus.isHeld)
+
+        rig.controller.onTrigger()
+        assertTrue(rig.speech.stopRequested)
+        rig.speech.result.complete("Pause the music")
+        advanceUntilIdle()
+
+        assertEquals(listOf("pause"), rig.music.calls)
+        assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
+        assertFalse(rig.focus.isHeld)
+    }
+
+    @Test
+    fun aShortPressOnlyTogglesTheMusicAndDoesNotRecord() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onShortPress()
+        advanceUntilIdle()
+        assertEquals(listOf("toggle"), rig.music.calls)
+        assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
+    }
+
+    @Test
+    fun theExitProgressIsKeptWhileBikeModeRunsAndClearedWhenItEnds() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.onExitProgress(0.5f)
+        assertEquals(0f, rig.controller.exitProgress.value)
+        rig.controller.enter()
+        rig.controller.onExitProgress(0.5f)
+        assertEquals(0.5f, rig.controller.exitProgress.value)
+        rig.controller.exit()
+        assertEquals(0f, rig.controller.exitProgress.value)
+    }
+
+    @Test
+    fun twoQuickPressesSkipToTheNextSong() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onShortPress()
+        advanceTimeBy(100)
+        rig.controller.onShortPress()
+        advanceUntilIdle()
+        assertEquals(listOf("next"), rig.music.calls)
+    }
+
+    @Test
+    fun threeQuickPressesGoToThePreviousSong() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        repeat(3) {
+            rig.controller.onShortPress()
+            advanceTimeBy(100)
+        }
+        advanceUntilIdle()
+        assertEquals(listOf("previous"), rig.music.calls)
+    }
+
+    @Test
+    fun slowPressesAreSeparateTaps() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onShortPress()
+        advanceTimeBy(1000)
+        rig.controller.onShortPress()
+        advanceUntilIdle()
+        assertEquals(listOf("toggle", "toggle"), rig.music.calls)
+    }
+
+    @Test
+    fun restartingTheSongIsItsOwnCommand() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        for (phrase in listOf("restart the song", "restart current song", "play this song again")) {
+            rig.controller.onTrigger()
+            rig.speech.result.complete(phrase)
+            advanceUntilIdle()
+        }
+        assertEquals(listOf("restart", "restart", "restart"), rig.music.calls)
+    }
+
+    @Test
+    fun aShortPressWhileRecordingChangesNothing() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.controller.onShortPress()
+        assertEquals(BikeModeState.Recording, rig.controller.state.value)
+        assertEquals(emptyList(), rig.music.calls)
+    }
+
+    @Test
+    fun skippingAndVolumeAreDoneAfterTheMusicComesBack() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        for (phrase in listOf("skip song", "previous song", "volume up", "turn it down", "much louder", "a lot quieter")) {
+            rig.controller.onTrigger()
+            rig.speech.result.complete(phrase)
+            advanceUntilIdle()
+        }
+        assertEquals(listOf("next", "previous", "volume up 1", "volume down 1", "volume up 5", "volume down 5"), rig.music.calls)
+    }
+
+    @Test
+    fun aPlayRequestAsksTheMusicApp() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("play Daft Punk")
+        advanceUntilIdle()
+        assertEquals(listOf("play daft punk"), rig.music.calls)
+    }
+
+    @Test
+    fun aNavigationRequestOpensBicycleDirectionsToTheAddressOfTheAlias() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.settings.value = rig.settings.value.copy(aliasesText = "judith = Judith Smith | 1 Example Road")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("navigate to Judith's house")
+        advanceUntilIdle()
+        assertEquals(listOf("1 Example Road"), rig.navigation.destinations)
+        assertEquals(listOf(Phrase.Navigating), rig.speaker.said)
+    }
+
+    @Test
+    fun theCurrentTimeIsReadOnATwelveHourClockWithoutAmOrPm() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("what's the current time")
+        advanceUntilIdle()
+        assertEquals(listOf(Phrase.CurrentTime), rig.speaker.said)
+        assertEquals(listOf<List<Any>>(listOf("1:22")), rig.speaker.args)
+    }
+
+    @Test
+    fun theCurrentDateAndWeekdayAreRead() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        for (question in listOf("what's the date today", "what day is it")) {
+            rig.controller.onTrigger()
+            rig.speech.result.complete(question)
+            advanceUntilIdle()
+        }
+        assertEquals(listOf(Phrase.CurrentDate, Phrase.CurrentWeekday), rig.speaker.said)
+        assertEquals(listOf<List<Any>>(listOf("12th of November"), listOf("Thursday")), rig.speaker.args)
+    }
+
+    @Test
+    fun aNoteIsSavedAndConfirmed() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("make a note buy an inner tube")
+        advanceUntilIdle()
+        assertEquals(listOf("buy an inner tube"), rig.notes.added)
+        assertEquals(listOf(Phrase.NoteSaved), rig.speaker.said)
+    }
+
+    @Test
+    fun anythingElseIsAnsweredByTheLanguageModel() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("what is the weather like")
+        advanceUntilIdle()
+        assertEquals(listOf("It is sunny."), rig.speaker.texts)
+    }
+
+    @Test
+    fun holdingTheButtonWhileItSpeaksCutsItOffAndRecordsAgain() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.speaker.speaking = kotlinx.coroutines.CompletableDeferred()
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("what's the current time")
+        advanceUntilIdle()
+        assertEquals(BikeModeState.ExecutingAction, rig.controller.state.value)
+
+        rig.controller.onTrigger()
+
+        assertEquals(1, rig.speaker.stopCount)
+        assertEquals(BikeModeState.Recording, rig.controller.state.value)
+        assertTrue(rig.focus.isHeld)
+        // The new recording is a fresh one, not the finished one
+        assertFalse(rig.speech.result.isCompleted)
+
+        rig.speaker.speaking = null
+        rig.speech.result.complete("pause the music")
+        advanceUntilIdle()
+        assertEquals(listOf("pause"), rig.music.calls)
+        assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
+    }
+
+    @Test
+    fun unpluggingTheHeadsetEndsBikeModeFromAnyState() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        assertEquals(BikeModeState.Recording, rig.controller.state.value)
+
+        rig.headset.onUnplugged?.invoke()
+
+        assertEquals(BikeModeState.Inactive, rig.controller.state.value)
+        assertFalse(rig.focus.isHeld)
+        // A second unplug changes nothing
+        rig.controller.exit()
+        assertEquals(BikeModeState.Inactive, rig.controller.state.value)
+    }
+}
