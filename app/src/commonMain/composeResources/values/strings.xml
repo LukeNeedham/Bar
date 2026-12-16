@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_hint">Bar covers the system navigation bar with your recent apps and a Home button, and a swipe in from either side edge goes Back. It needs both permissions below, only works in portrait with 3-button navigation, and hides on the lock screen. After every update, switch the accessibility service back on.</string>
+    <string name="settings_hint">Bar covers the system navigation bar with a mic, your recent apps and a search circle, and a swipe in from either side edge goes Back. It needs both permissions below, only works in portrait with 3-button navigation, and hides on the lock screen. After every update, switch the accessibility service back on.</string>
     <string name="status_accessibility_title">Accessibility service</string>
     <string name="status_usage_title">Usage access</string>
     <string name="status_on">On</string>
