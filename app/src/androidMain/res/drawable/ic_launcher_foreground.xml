@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A placeholder: a white diamond inside the safe zone. Replace it with the app's own icon. app-icon.png at the repo root
-     is rendered from this by CI (docs/app-icon.md in ci-workflows). -->
+<!-- Bar's icon: a white pill with a Home circle and three recent-app circles, cut out so the monochrome icon works too.
+     The circles are evenly spaced (6 units between each). app-icon.png at the repo root is rendered from this by CI. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -8,5 +8,6 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,30L78,54L54,78L30,54Z" />
+        android:fillType="evenOdd"
+        android:pathData="M33,42H75A12,12 0 0 1 75,66H33A12,12 0 0 1 33,42Z M26,54a7,7 0 1,0 14,0a7,7 0 1,0 -14,0Z M46,54a4,4 0 1,0 8,0a4,4 0 1,0 -8,0Z M60,54a4,4 0 1,0 8,0a4,4 0 1,0 -8,0Z M74,54a4,4 0 1,0 8,0a4,4 0 1,0 -8,0Z" />
 </vector>
