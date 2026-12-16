@@ -10,7 +10,4 @@ interface MessageRecorder {
     fun cancel()
 
     fun discard(message: RecordedMessage)
-
-    /** Moves the message to where it stays: the recorder deletes what it recorded earlier and did not keep. */
-    fun keep(message: RecordedMessage): RecordedMessage
 }

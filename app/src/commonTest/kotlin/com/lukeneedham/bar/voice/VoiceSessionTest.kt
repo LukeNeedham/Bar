@@ -55,7 +55,7 @@ class VoiceSessionTest {
     }
 
     @Test
-    fun aVoiceMessageIsRecordedUntilTheNextTapAndKept() = runTest {
+    fun aVoiceMessageIsRecordedUntilTheNextTap() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.recorder.next = RecordedMessage(path = "message.m4a", durationMs = 4_000)
         rig.session.onMicTap()
@@ -71,10 +71,49 @@ class VoiceSessionTest {
         advanceUntilIdle()
 
         assertFalse(rig.recorder.isRecording)
-        assertEquals(RecordedMessage(path = "kept/message.m4a", durationMs = 4_000), rig.session.lastMessage.value)
         assertEquals(listOf(Phrase.RecordingFor, Phrase.MessageRecorded), rig.speaker.said)
         assertEquals(VoiceSessionState.Idle, rig.session.state.value)
         assertFalse(rig.focus.isHeld)
+    }
+
+    @Test
+    fun theRecordedMessageIsSentWhenTheAnswerIsSend() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.recorder.next = RecordedMessage(path = "message.m4a", durationMs = 4_000)
+        rig.session.onMicTap()
+        rig.speech.result.complete("Send a voice message to Judith")
+        advanceUntilIdle()
+        rig.session.onMicTap()
+        advanceUntilIdle()
+
+        // The next listening is for the answer, not for a command
+        rig.session.onMicTap()
+        assertEquals(VoiceSessionState.Listening, rig.session.state.value)
+        rig.speech.result.complete("send it")
+        advanceUntilIdle()
+
+        assertEquals(listOf("judith" to "message.m4a"), rig.signal.sent)
+        assertEquals(listOf(Phrase.RecordingFor, Phrase.MessageRecorded, Phrase.Sending, Phrase.Sent), rig.speaker.said)
+        assertEquals(VoiceSessionState.Idle, rig.session.state.value)
+    }
+
+    @Test
+    fun theRecordedMessageIsDroppedWhenTheAnswerIsCancel() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        val message = RecordedMessage(path = "message.m4a", durationMs = 4_000)
+        rig.recorder.next = message
+        rig.session.onMicTap()
+        rig.speech.result.complete("Send a voice message to Judith")
+        advanceUntilIdle()
+        rig.session.onMicTap()
+        advanceUntilIdle()
+        rig.session.onMicTap()
+        rig.speech.result.complete("cancel")
+        advanceUntilIdle()
+
+        assertTrue(rig.signal.sent.isEmpty())
+        assertEquals(listOf(message), rig.recorder.discarded)
+        assertEquals(Phrase.Cancelled, rig.speaker.said.last())
     }
 
     @Test
@@ -88,8 +127,12 @@ class VoiceSessionTest {
         rig.session.onMicTap()
         advanceUntilIdle()
 
-        assertEquals(null, rig.session.lastMessage.value)
         assertEquals(listOf(tooShort), rig.recorder.discarded)
         assertEquals(Phrase.MessageTooShort, rig.speaker.said.last())
+        // Nothing waits for an answer: the next tap listens for a command again
+        rig.session.onMicTap()
+        rig.speech.result.complete("Pause the music")
+        advanceUntilIdle()
+        assertEquals(listOf("pause"), rig.music.calls)
     }
 }
