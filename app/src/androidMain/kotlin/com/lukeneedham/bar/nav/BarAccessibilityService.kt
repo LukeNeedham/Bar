@@ -27,9 +27,10 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 /**
- * Covers the system's 3-button navigation bar with a [NavBarView] of recent apps and Home, and puts a thin [EdgeSwipeView]
+ * Covers the system's 3-button navigation bar with a [NavBarView] of the mic, recent apps and search, and puts a thin [EdgeSwipeView]
  * down each side edge whose inward swipe goes Back. All of it only in portrait, only with 3-button navigation, and not on the
- * lock screen. A mic button on the bar runs one voice command at a time.
+ * lock screen. A mic button on the bar runs one voice command at a time. The search button swaps the bar for a
+ * [SearchPanelView] above the system keyboard, to open any installed app by name.
  */
 class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
@@ -39,6 +40,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val handler = Handler(Looper.getMainLooper())
     private var navBar: NavBarView? = null
+    private var searchPanel: SearchPanelView? = null
+    private var appSearch: AppSearch? = null
+    private var recentApps: List<RecentApps.App> = emptyList()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var refreshQueued = false
 
@@ -75,8 +79,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
         val height = if (id != 0) resources.getDimensionPixelSize(id) else dpToPx(defaultBarDp)
         val bar = NavBarView(this).apply {
-            onHome = { performGlobalAction(GLOBAL_ACTION_HOME) }
-            onTaskSwitcher = { performGlobalAction(GLOBAL_ACTION_RECENTS) }
+            onSearch = ::openSearch
             onApp = ::openApp
             onMic = ::onMic
         }
@@ -91,6 +94,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     }
 
     private fun removeViews(wm: WindowManager) {
+        closeSearch()
         voiceStateJob?.cancel()
         voice.cancel()
         navBar?.let { wm.removeView(it) }
@@ -131,6 +135,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** The bar and its edge swipes are hidden on the lock screen, where the system's own navigation bar is not the bar's to replace. */
     private fun applyVisibility(isLocked: Boolean) {
+        if (isLocked) closeSearch()
         val visibility = if (isLocked) View.GONE else View.VISIBLE
         navBar?.visibility = visibility
         edgeViews.forEach { it.visibility = visibility }
@@ -139,6 +144,53 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
     private fun onMic() {
         if (MicPermissionActivity.hasMicPermission(this)) voice.onMicTap() else MicPermissionActivity.launch(this)
+    }
+
+    /** Swaps the bar for the search above the keyboard, which needs a window that can take focus. */
+    private fun openSearch() {
+        if (searchPanel != null) return
+        val wm = getSystemService(WindowManager::class.java)
+        val panel = SearchPanelView(this)
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.BOTTOM
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+        }
+        // The keyboard is drawn under accessibility overlays, so the panel lifts itself above it.
+        panel.onKeyboardHeight = { keyboard ->
+            if (params.y != keyboard && searchPanel === panel) {
+                params.y = keyboard
+                wm.updateViewLayout(panel, params)
+            }
+        }
+        panel.onQuery = { query -> panel.setResults(appSearch?.find(query).orEmpty().take(searchMax), typed = query.isNotBlank()) }
+        panel.onOpen = { app ->
+            closeSearch()
+            openApp(app)
+        }
+        panel.onClose = ::closeSearch
+        panel.setResults(recentApps.take(recentsMax), typed = false)
+        wm.addView(panel, params)
+        searchPanel = panel
+        navBar?.visibility = View.GONE
+        panel.focusField()
+        Thread {
+            if (appSearch == null) appSearch = AppSearch.load(this)
+            handler.post { if (searchPanel === panel) panel.onQuery?.invoke(panel.query()) }
+        }.start()
+    }
+
+    private fun closeSearch() {
+        val panel = searchPanel ?: return
+        searchPanel = null
+        getSystemService(WindowManager::class.java).removeView(panel)
+        navBar?.visibility = if (lockScreen.isLocked) View.GONE else View.VISIBLE
     }
 
     private fun openApp(app: RecentApps.App) {
@@ -169,8 +221,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 Logger.w("could not load recent apps", e)
                 return@Thread
             }
-            val apps = listOfNotNull(recents.current) + recents.others
-            handler.post { navBar?.setApps(apps, recents.current?.packageName) }
+            handler.post {
+                recentApps = recents.others
+                navBar?.setApps(recents.others.take(recentsMax))
+            }
         }.start()
     }
 
@@ -207,6 +261,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
         const val defaultBarDp = 48
         const val refreshMs = 400L
-        const val appsMax = 12
+        /** Only the three most recent apps other than the one on screen are on the bar. */
+        const val recentsMax = 3
+        const val appsMax = recentsMax
+        const val searchMax = 12
     }
 }
