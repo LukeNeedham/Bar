@@ -33,6 +33,24 @@ object CommandDefinitions {
         "(what is|whats|what's) today",
         "[the|todays|today's] weekday"
       ] },
+    { "action": "setTimer",
+      "say": [
+        "(set|start|create|make) [me] [a|an|the] timer [for|of] {duration}",
+        "(set|start|create|make) [me] [a|an] {duration} timer",
+        "timer [for|of] {duration}",
+        "{duration} timer"
+      ] },
+    { "action": "setAlarm",
+      "say": [
+        "(set|create|make) [me] [a|an|the] alarm (for|at) {time}",
+        "(set|create|make) [me] [a|an] {time} alarm",
+        "wake me [up] (at|for) {time}",
+        "alarm (for|at) {time}"
+      ] },
+    { "action": "cancelTimer",
+      "say": ["(cancel|stop|delete|dismiss|clear|remove) [the|my|that|this] [current|running] timer"] },
+    { "action": "cancelAlarm",
+      "say": ["(cancel|stop|delete|dismiss|clear|remove|turn off) [the|my|that|this] [next] alarm"] },
     { "action": "pause",
       "say": ["(pause|stop) [the] [music|song|playback]"] },
     { "action": "restart",

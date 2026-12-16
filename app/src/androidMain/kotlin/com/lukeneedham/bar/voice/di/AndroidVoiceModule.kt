@@ -3,6 +3,7 @@ package com.lukeneedham.bar.voice.di
 import com.lukeneedham.bar.voice.bike.AppLauncher
 import com.lukeneedham.bar.voice.bike.AudioFocus
 import com.lukeneedham.bar.voice.bike.BikeModeForeground
+import com.lukeneedham.bar.voice.bike.ClockLauncher
 import com.lukeneedham.bar.voice.bike.HeadsetMonitor
 import com.lukeneedham.bar.voice.bike.MessageRecorder
 import com.lukeneedham.bar.voice.bike.MusicController
@@ -19,6 +20,7 @@ import com.lukeneedham.bar.voice.platform.AndroidAppLauncher
 import com.lukeneedham.bar.voice.platform.AndroidAudioFocus
 import com.lukeneedham.bar.voice.platform.AndroidBikeModeForeground
 import com.lukeneedham.bar.voice.platform.AndroidClipboardGateway
+import com.lukeneedham.bar.voice.platform.AndroidClockLauncher
 import com.lukeneedham.bar.voice.platform.AndroidHeadsetMonitor
 import com.lukeneedham.bar.voice.platform.AndroidMessageRecorder
 import com.lukeneedham.bar.voice.platform.AndroidMusicController
@@ -65,6 +67,7 @@ object AndroidVoiceModule {
         single<SpotifyAccount> { get<AndroidSpotifyAccount>() }
         single<MusicController> { AndroidMusicController(androidContext(), get()) }
         single<AppLauncher> { AndroidAppLauncher(androidContext()) }
+        single<ClockLauncher> { AndroidClockLauncher(androidContext()) }
         single<NavigationLauncher> { AndroidNavigationLauncher(androidContext()) }
         single<PermissionsGateway> { AndroidPermissionsGateway(androidContext()) }
         singleOf(::SignalHandoff)

@@ -25,6 +25,17 @@ internal fun LocalTime.spoken(): String {
     return "$hour:${minute.toString().padStart(2, '0')}"
 }
 
+/** The time as it is said out loud with am or pm: 7:30 AM. */
+internal fun LocalTime.spokenWithPeriod(): String = "${spoken()} ${if (hour < 12) "AM" else "PM"}"
+
+/** A length of time as it is said out loud: 5 minutes, 1 hour and 30 minutes. */
+internal fun Int.spokenDuration(): String {
+    val parts = listOf(this / 3600 to "hour", this % 3600 / 60 to "minute", this % 60 to "second")
+        .filter { it.first > 0 }
+        .map { (count, unit) -> "$count $unit${if (count == 1) "" else "s"}" }
+    return if (parts.size <= 1) parts.joinToString() else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+}
+
 /** The date as it is said out loud: 12th of November. */
 internal fun LocalDate.spoken(): String = "${day.ordinal()} of ${month.name.capitalised()}"
 

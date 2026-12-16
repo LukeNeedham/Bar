@@ -20,4 +20,8 @@ enum class CommandAction {
     currentDate,
     currentWeekday,
     makeNote,
+    setTimer,
+    setAlarm,
+    cancelTimer,
+    cancelAlarm,
 }

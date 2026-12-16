@@ -32,6 +32,11 @@
     <string name="speak_llm_not_configured">The assistant is not set up yet. Add a language model in the settings.</string>
     <string name="speak_note_saved">Note saved.</string>
     <string name="speak_note_failed">I could not save the note.</string>
+    <string name="speak_timer_set">Timer set for %1$s.</string>
+    <string name="speak_alarm_set">Alarm set for %1$s.</string>
+    <string name="speak_timer_cancelled">Timer cancelled.</string>
+    <string name="speak_alarm_cancelled">Alarm cancelled.</string>
+    <string name="speak_clock_failed">I could not reach the clock app.</string>
     <string name="speak_llm_failed">I could not reach the assistant. Check your connection.</string>
 
     <string name="voice_settings_title">Bike Mode</string>
@@ -171,6 +176,22 @@
     <string name="command_make_note_title">Make a note</string>
 
     <string name="command_make_note_description">Saves what you say after it as a note, to read and copy in the Notes page.</string>
+
+    <string name="command_set_timer_title">Set a timer</string>
+
+    <string name="command_set_timer_description">Starts a timer in the clock app, like 5 minutes, 90 seconds or an hour and a half.</string>
+
+    <string name="command_set_alarm_title">Set an alarm</string>
+
+    <string name="command_set_alarm_description">Sets an alarm in the clock app, like 7:30, half past seven or 6 pm. Without am or pm it is the next time that comes round.</string>
+
+    <string name="command_cancel_timer_title">Cancel the timer</string>
+
+    <string name="command_cancel_timer_description">Cancels the timer in the clock app.</string>
+
+    <string name="command_cancel_alarm_title">Cancel the alarm</string>
+
+    <string name="command_cancel_alarm_description">Cancels the next alarm in the clock app.</string>
     <string name="settings_voice_hint">The mic button on the bar runs voice commands. Set up the names, the language model and Spotify, read the commands and notes, and start Bike Mode, where only the earphone button and your voice are used.</string>
     <string name="settings_voice_open">Voice commands and Bike Mode</string>
     <string name="settings_nicknames_hint">Give apps nicknames: searching for a nickname finds the app, as well as searching for its name.</string>

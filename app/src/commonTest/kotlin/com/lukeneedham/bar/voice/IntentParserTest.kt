@@ -3,6 +3,7 @@ package com.lukeneedham.bar.voice
 import com.lukeneedham.bar.voice.bike.ConfirmationAnswer
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.SpokenTime
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,6 +18,35 @@ class IntentParserTest {
         assertEquals(VoiceCommand.MakeNote("buy milk"), parser.parse("make a note to buy milk."))
         assertEquals(VoiceCommand.MakeNote("the lights are broken"), parser.parse("take a note that the lights are broken"))
         assertEquals(VoiceCommand.MakeNote("call judith"), parser.parse("please make me a note saying call judith"))
+    }
+
+    @Test
+    fun setTimer() {
+        for (phrase in listOf("set a timer for 5 minutes", "Set a timer for five minutes.", "start a timer for 5 minutes", "set me a 5 minute timer", "set a five-minute timer", "timer for 5 minutes", "5 minutes timer", "please set a timer of 5 minutes")) {
+            assertEquals(VoiceCommand.SetTimer(300), parser.parse(phrase), phrase)
+        }
+        assertEquals(VoiceCommand.SetTimer(5400), parser.parse("set a timer for an hour and a half"))
+        assertEquals(VoiceCommand.LlmFallback("set a timer for banana"), parser.parse("set a timer for banana"))
+    }
+
+    @Test
+    fun setAlarm() {
+        val sevenThirty = VoiceCommand.SetAlarm(SpokenTime(7, 30, isAmbiguous = true))
+        for (phrase in listOf("set an alarm for 7:30", "Set an alarm for seven thirty.", "set an alarm at half past seven", "set me a 7:30 alarm", "wake me up at 7:30", "alarm for 7:30")) {
+            assertEquals(sevenThirty, parser.parse(phrase), phrase)
+        }
+        assertEquals(VoiceCommand.SetAlarm(SpokenTime(18, 0, false)), parser.parse("set an alarm for 6 pm"))
+        assertEquals(VoiceCommand.LlmFallback("set an alarm for banana"), parser.parse("set an alarm for banana"))
+    }
+
+    @Test
+    fun cancelTimerAndAlarm() {
+        for (phrase in listOf("cancel the timer", "stop the timer", "delete my timer", "dismiss timer")) {
+            assertEquals(VoiceCommand.CancelTimer, parser.parse(phrase), phrase)
+        }
+        for (phrase in listOf("cancel the alarm", "turn off the alarm", "delete the next alarm", "stop alarm")) {
+            assertEquals(VoiceCommand.CancelAlarm, parser.parse(phrase), phrase)
+        }
     }
 
     @Test
