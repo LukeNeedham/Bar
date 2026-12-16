@@ -5,13 +5,15 @@
 
 # Bar
 
-A navigation bar made of your recent apps.
+A navigation bar made of your recent apps, with app search.
 
 ## Description
 
-Bar replaces the system's 3-button navigation bar with one of its own: a Home button and a scrolling row of your
-recent apps, so switching apps is one tap at the bottom of the screen. Tap an app to open it; tap Home to go home, or
-long press it for the system's task switcher. Swipe in from either side edge to go Back, as gesture navigation does.
+Bar replaces the system's 3-button navigation bar with one of its own: your three most recent apps (not the one on
+screen), so switching apps is one tap at the bottom of the screen, with a mic on the left and a search circle on the
+right. Tap the circle, type part of an app's name with the system keyboard, and the matching apps appear above it; tap
+one, or press the keyboard's action key to open the first. Swipe in from either side edge to go Back, as gesture
+navigation does.
 
 A mic button at the end of the bar runs one voice command at a time: tap it, speak, and tap it again to stop. It understands the music, volume, time and date commands of BikeMode and reads the answer aloud. "Send a voice message to Judith" records until the next tap; tap again and say "send it", "hear it", "record again" or "cancel", and the message goes to Signal through the accessibility service (it needs the overlay and accessibility permissions of the Voice commands page); the names for maps, the language model, Spotify, notes and the phrase list are set up on the Voice commands and Bike Mode page of the settings.
 
