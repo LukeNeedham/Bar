@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A bicycle without a top tube: two rings, a "V" frame that meets the back wheel's rim, a fork that runs to the front hub and a level
+     chainstay from the back hub to the rim. Also the monochrome icon. app-icon.png at the repo root is rendered from this by CI. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.84"
+        android:scaleY="0.84"
+        android:translateY="-1">
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M23.5,63a12.5,12.5 0 1,0 25,0a12.5,12.5 0 1,0 -25,0M60.5,63a12.5,12.5 0 1,0 25,0a12.5,12.5 0 1,0 -25,0M36,63H48.5M42.375,42L47.9,59.17L63,39L73,63M36.375,42H48.375M57,36H69" />
+    </group>
+</vector>
