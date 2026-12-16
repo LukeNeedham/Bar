@@ -31,3 +31,9 @@ BikeMode's stored data (names, places, notes, keys) is not migrated: it is re-en
 - The Spotify redirect URI is still `bikemode://spotify`, because the user's own Spotify developer app is registered with it. Changing
   it means re-registering; do it with phase 4 if wanted.
 - BikeMode's install keeps its own package; the two can run side by side until phase 5.
+
+## Decided later
+- BikeMode is to be removed completely. For that the mic button must do what Bike Mode does best, so voice messages from the mic are recorded
+  to an audio file first (kept in the app's `messages` folder, `VoiceSession.lastMessage`); how the file reaches Signal is still open.
+  Signal has no public API for sending messages, and the only route today is the accessibility handoff that Bike Mode uses.
+- The Spotify redirect stays `bikemode://spotify`.
