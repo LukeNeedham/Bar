@@ -59,10 +59,10 @@ class NavBarView(context: Context) : FrameLayout(context) {
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    /** The mic is lit while the phone is listening, and dimmed while it works out and speaks the answer. */
+    /** The mic is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
     fun setVoiceState(state: VoiceSessionState) {
         micButton.alpha = if (state == VoiceSessionState.Working) 0.5f else 1f
-        micButton.setColorFilter(if (state == VoiceSessionState.Listening) Color.RED else Color.WHITE)
+        micButton.setColorFilter(if (state == VoiceSessionState.Listening || state == VoiceSessionState.Recording) Color.RED else Color.WHITE)
     }
 
     /** Shows [apps], marking [currentPackage] (the app on screen) if it is among them. */
