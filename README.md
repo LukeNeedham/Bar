@@ -11,7 +11,7 @@ A navigation bar made of your recent apps, with app search.
 
 Bar replaces the system's 3-button navigation bar with one of its own: your three most recent apps (not the one on
 screen), so switching apps is one tap at the bottom of the screen, with a mic on the left and a search circle on the
-right. Double tap the circle to jump back to the app you were in before, or long press it for the system's task switcher. Tap the circle and type part of an app's name with the system keyboard: the apps that match, ranked much as the KISS launcher ranks them (letters in order, with a bonus for word starts and letters together), scroll along the bar in place of the usual icons (your recent apps, in order, while nothing is typed). Tap one, or press the keyboard's action key to open the best match. Swipe in from either side edge to go Back, as gesture
+right. Double tap the circle to jump back to the app you were in before, or long press it for the system's task switcher. Tap the circle and type part of an app's name with the system keyboard: the apps that match, ranked much as the KISS launcher ranks them (letters in order, with a bonus for word starts and letters together), scroll along the bar in place of the usual icons (your recent apps, in order, while nothing is typed). Tap one, or press the keyboard's action key to open the best match. Each app can be given nicknames on the App nicknames page of the settings, and searching for a nickname finds the app too. Swipe in from either side edge to go Back, as gesture
 navigation does.
 
 A mic button at the end of the bar runs one voice command at a time: tap it, speak, and tap it again to stop. It understands the music, volume, time and date commands of BikeMode and reads the answer aloud. "Send a voice message to Judith" records until the next tap; tap again and say "send it", "hear it", "record again" or "cancel", and the message goes to Signal through the accessibility service (it needs the overlay and accessibility permissions of the Voice commands page); the names for maps, the language model, Spotify, notes and the phrase list are set up on the Voice commands and Bike Mode page of the settings.
@@ -26,6 +26,7 @@ Bar only appears in portrait with 3-button navigation, and hides on the lock scr
 <img src="docs/screenshots/02-VoiceSettingsPage.png" width="240" alt="Voice Settings Page">
 <img src="docs/screenshots/03-CommandsPage.png" width="240" alt="Commands Page">
 <img src="docs/screenshots/04-NotesPage.png" width="240" alt="Notes Page">
+<img src="docs/screenshots/05-NicknamesPage.png" width="240" alt="Nicknames Page">
 
 ## Getting started as a user
 
