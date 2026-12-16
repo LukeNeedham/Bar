@@ -49,6 +49,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val notes = FakeNotes()
 
     val controller: BikeModeController
+    val session: VoiceSession
 
     init {
         val recorder = FakeRecorder()
@@ -56,6 +57,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         val signal = FakeSignal()
         val contacts = ContactResolver(settings)
         val executor = CommandExecutor(music, navigation, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes)
+        session = VoiceSession(speech, speaker, focus, IntentParser(), executor, scope)
         controller = BikeModeController(
             speech = speech,
             recorder = recorder,

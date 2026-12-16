@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.di
 
+import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.bike.BikeModeController
 import com.lukeneedham.bar.voice.bike.CommandExecutor
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
@@ -25,6 +26,7 @@ object VoiceKoinModules {
         singleOf(::CommandExecutor)
         singleOf(::VoiceMessageFlow)
         singleOf(::BikeModeController)
+        singleOf(::VoiceSession)
         single<LlmClient> { KtorLlmClient(get(), get()) }
     }
 

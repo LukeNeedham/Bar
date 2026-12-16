@@ -13,6 +13,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.lukeneedham.bar.R
+import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
  * The bar drawn over the system's navigation bar: a Home button (long press: the system task switcher) and a scrolling row of
@@ -23,10 +24,12 @@ import com.lukeneedham.bar.R
 class NavBarView(context: Context) : FrameLayout(context) {
 
     var onHome: (() -> Unit)? = null
+    var onMic: (() -> Unit)? = null
     var onTaskSwitcher: (() -> Unit)? = null
     var onApp: ((RecentApps.App) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
+    private val micButton: ImageView
     private val appRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
 
     init {
@@ -49,7 +52,17 @@ class NavBarView(context: Context) : FrameLayout(context) {
             },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f),
         )
+        micButton = button(R.drawable.ic_nav_mic, R.string.nav_voice).apply {
+            setOnClickListener { Haptics.tap(it); onMic?.invoke() }
+        }
+        row.addView(micButton)
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    /** The mic is lit while the phone is listening, and dimmed while it works out and speaks the answer. */
+    fun setVoiceState(state: VoiceSessionState) {
+        micButton.alpha = if (state == VoiceSessionState.Working) 0.5f else 1f
+        micButton.setColorFilter(if (state == VoiceSessionState.Listening) Color.RED else Color.WHITE)
     }
 
     /** Shows [apps], marking [currentPackage] (the app on screen) if it is among them. */
