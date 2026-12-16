@@ -88,7 +88,7 @@
 
     <string name="permission_microphone">Microphone, to hear you</string>
 
-    <string name="permission_notification_access">Notification access, to control Spotify</string>
+    <string name="permission_notification_access">Notification access, to control Spotify and show calls in the bar</string>
 
     <string name="permission_accessibility">Accessibility service, to send Signal voice messages</string>
 

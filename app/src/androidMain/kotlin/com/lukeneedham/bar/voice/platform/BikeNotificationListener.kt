@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -13,7 +14,10 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class BikeNotificationListener : NotificationListenerService() {
 
-    override fun onListenerConnected() = refreshCall()
+    override fun onListenerConnected() {
+        Logger.i("notification listener connected", tag = "Call")
+        refreshCall()
+    }
 
     override fun onListenerDisconnected() {
         mutableCall.value = null
@@ -24,7 +28,16 @@ class BikeNotificationListener : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification?) = refreshCall()
 
     private fun refreshCall() {
-        mutableCall.value = runCatching { activeNotifications.orEmpty().firstNotNullOfOrNull(::toCall) }.getOrNull()
+        val all = runCatching { activeNotifications.orEmpty() }.getOrElse {
+            Logger.w("cannot read notifications", it, tag = "Call")
+            return
+        }
+        val call = all.firstNotNullOfOrNull(::toCall)
+        if (call?.packageName != mutableCall.value?.packageName) {
+            val seen = all.joinToString { "${it.packageName}[${it.notification.category},${it.notification.flags}]" }
+            Logger.i("call=${call?.packageName} notifications=$seen", tag = "Call")
+        }
+        mutableCall.value = call
     }
 
     private fun toCall(sbn: StatusBarNotification): OngoingCall? {
