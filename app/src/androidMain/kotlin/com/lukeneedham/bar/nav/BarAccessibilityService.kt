@@ -95,6 +95,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val height = if (id != 0) resources.getDimensionPixelSize(id) else dpToPx(defaultBarDp)
         val bar = NavBarView(this).apply {
             onSearch = ::openSearch
+            onCloseSearch = ::closeSearch
             onTaskSwitcher = { performGlobalAction(GLOBAL_ACTION_RECENTS) }
             onPreviousApp = { recentApps.firstOrNull()?.let(::openApp) }
             onApp = ::openApp

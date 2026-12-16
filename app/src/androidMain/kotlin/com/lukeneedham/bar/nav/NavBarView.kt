@@ -27,6 +27,7 @@ import com.lukeneedham.bar.voice.VoiceSessionState
 class NavBarView(context: Context) : FrameLayout(context) {
 
     var onSearch: (() -> Unit)? = null
+    var onCloseSearch: (() -> Unit)? = null
     var onTaskSwitcher: (() -> Unit)? = null
     var onPreviousApp: (() -> Unit)? = null
     var onMic: (() -> Unit)? = null
@@ -65,20 +66,28 @@ class NavBarView(context: Context) : FrameLayout(context) {
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f),
         )
         row.addView(
+            resultScroll,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f),
+        )
+        row.addView(
             button(R.drawable.ic_nav_search, R.string.nav_search).apply {
                 setOnClickListener { Haptics.tap(it); onSearchTap() }
                 setOnLongClickListener { Haptics.longPress(it); cancelPendingTap(); onTaskSwitcher?.invoke(); true }
             },
         )
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(resultScroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
     private val tapHandler = Handler(Looper.getMainLooper())
     private var pendingSearch: Runnable? = null
+    private var searching = false
 
     /** One tap opens the search, but only once it is clear no second tap follows: two taps go back to the previous app. */
     private fun onSearchTap() {
+        if (searching) {
+            onCloseSearch?.invoke()
+            return
+        }
         if (pendingSearch != null) {
             cancelPendingTap()
             onPreviousApp?.invoke()
@@ -102,7 +111,9 @@ class NavBarView(context: Context) : FrameLayout(context) {
      * keyboard's action key opens) on a lighter plate if [markFirst]. [hideResults] brings the usual bar back.
      */
     fun showResults(apps: List<RecentApps.App>, markFirst: Boolean) {
-        row.visibility = GONE
+        searching = true
+        micButton.visibility = GONE
+        appRow.visibility = GONE
         resultScroll.visibility = VISIBLE
         resultRow.removeAllViews()
         apps.forEachIndexed { index, app ->
@@ -120,8 +131,10 @@ class NavBarView(context: Context) : FrameLayout(context) {
     }
 
     fun hideResults() {
+        searching = false
         resultScroll.visibility = GONE
-        row.visibility = VISIBLE
+        micButton.visibility = VISIBLE
+        appRow.visibility = VISIBLE
     }
 
     /** The mic is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
