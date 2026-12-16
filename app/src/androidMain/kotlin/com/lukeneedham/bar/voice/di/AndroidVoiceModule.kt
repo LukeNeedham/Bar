@@ -1,0 +1,71 @@
+package com.lukeneedham.bar.voice.di
+
+import com.lukeneedham.bar.voice.bike.AudioFocus
+import com.lukeneedham.bar.voice.bike.BikeModeForeground
+import com.lukeneedham.bar.voice.bike.HeadsetMonitor
+import com.lukeneedham.bar.voice.bike.MessageRecorder
+import com.lukeneedham.bar.voice.bike.MusicController
+import com.lukeneedham.bar.voice.bike.NavigationLauncher
+import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.bike.SignalSender
+import com.lukeneedham.bar.voice.bike.Speaker
+import com.lukeneedham.bar.voice.bike.SpeechToText
+import com.lukeneedham.bar.voice.bike.VoicePlayer
+import com.lukeneedham.bar.voice.notes.ClipboardGateway
+import com.lukeneedham.bar.voice.notes.NoteRepository
+import com.lukeneedham.bar.voice.permission.PermissionsGateway
+import com.lukeneedham.bar.voice.platform.AndroidAudioFocus
+import com.lukeneedham.bar.voice.platform.AndroidBikeModeForeground
+import com.lukeneedham.bar.voice.platform.AndroidClipboardGateway
+import com.lukeneedham.bar.voice.platform.AndroidHeadsetMonitor
+import com.lukeneedham.bar.voice.platform.AndroidMessageRecorder
+import com.lukeneedham.bar.voice.platform.AndroidMusicController
+import com.lukeneedham.bar.voice.platform.AndroidNavigationLauncher
+import com.lukeneedham.bar.voice.platform.AndroidPermissionsGateway
+import com.lukeneedham.bar.voice.platform.AndroidSignalSender
+import com.lukeneedham.bar.voice.platform.AndroidSpeaker
+import com.lukeneedham.bar.voice.platform.AndroidSpotifyAccount
+import com.lukeneedham.bar.voice.platform.AndroidSpeechToText
+import com.lukeneedham.bar.voice.platform.AndroidVoicePlayer
+import com.lukeneedham.bar.voice.platform.AppScopeFactory
+import com.lukeneedham.bar.voice.platform.DataStoreNoteRepository
+import com.lukeneedham.bar.voice.platform.DataStoreSettingsRepository
+import com.lukeneedham.bar.voice.platform.DataStoreSpotifyAuthStore
+import com.lukeneedham.bar.voice.platform.ListeningCue
+import com.lukeneedham.bar.voice.platform.SignalHandoff
+import com.lukeneedham.bar.voice.platform.SpotifyWebApiFactory
+import com.lukeneedham.bar.voice.platform.TouchShieldOverlay
+import com.lukeneedham.bar.voice.spotify.SpotifyAccount
+import com.lukeneedham.bar.voice.spotify.SpotifyAuthStore
+import kotlinx.coroutines.CoroutineScope
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
+
+/** The Android side of the ports that the voice commands are written against. */
+object AndroidVoiceModule {
+    val bindings = module {
+        single<CoroutineScope> { AppScopeFactory.create() }
+        single<SettingsRepository> { DataStoreSettingsRepository(androidContext()) }
+        single<NoteRepository> { DataStoreNoteRepository(androidContext()) }
+        single<ClipboardGateway> { AndroidClipboardGateway(androidContext()) }
+        single { ListeningCue(androidContext()) }
+        single<SpeechToText> { AndroidSpeechToText(androidContext(), get()) }
+        single<MessageRecorder> { AndroidMessageRecorder(androidContext()) }
+        single<Speaker> { AndroidSpeaker(androidContext(), get()) }
+        single<AudioFocus> { AndroidAudioFocus(androidContext()) }
+        single<HeadsetMonitor> { AndroidHeadsetMonitor(androidContext()) }
+        single<VoicePlayer> { AndroidVoicePlayer() }
+        single<BikeModeForeground> { AndroidBikeModeForeground(androidContext()) }
+        single<SpotifyAuthStore> { DataStoreSpotifyAuthStore(androidContext()) }
+        single { SpotifyWebApiFactory.create(get(), get(), get()) }
+        single { AndroidSpotifyAccount(androidContext(), get(), get()) }
+        single<SpotifyAccount> { get<AndroidSpotifyAccount>() }
+        single<MusicController> { AndroidMusicController(androidContext(), get()) }
+        single<NavigationLauncher> { AndroidNavigationLauncher(androidContext()) }
+        single<PermissionsGateway> { AndroidPermissionsGateway(androidContext()) }
+        singleOf(::SignalHandoff)
+        single { TouchShieldOverlay(androidContext(), get()) }
+        single<SignalSender> { AndroidSignalSender(androidContext(), get(), get(), get(), get()) }
+    }
+}

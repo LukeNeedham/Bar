@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.di
 
 import com.lukeneedham.bar.ui.SettingsViewModel
+import com.lukeneedham.bar.voice.di.VoiceKoinModules
 import com.lukeneedham.common.DebugKit
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -13,5 +14,5 @@ object KoinModules {
         viewModel { SettingsViewModel(isDebugEnabled = DebugKit.enabled, setupStatus = get(), systemSettings = get()) }
     }
 
-    val modules: List<Module> = listOf(app) + platformModules()
+    val modules: List<Module> = listOf(app) + VoiceKoinModules.modules + platformModules()
 }

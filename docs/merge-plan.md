@@ -17,10 +17,10 @@ BikeMode's stored data (names, places, notes, keys) is not migrated: it is re-en
 - Package `com.lukeneedham.bar.voice.*`. Every page keeps the `XPage` / `XPageContent` / `XViewModel` / `XUiState` shape.
 
 ## Phases
-1. **Voice core into Bar** (this PR): the platform-independent code of BikeMode (commands, phrase compiler, intent parser, controller,
+1. **Voice core into Bar** (done): the platform-independent code of BikeMode (commands, phrase compiler, intent parser, controller,
    LLM client, notes, Spotify web API) and its tests, in `commonMain/.../bar/voice`, plus the speech strings and Ktor dependencies.
    Nothing is wired up yet, so Bar behaves exactly as before.
-2. **Android platform layer**: speech to text, speaker, audio focus, music control, recorder, navigation launcher, headset monitor,
+2. **Android platform layer** (no UI yet; the Spotify sign-in intent filter comes with the pages in phase 4): speech to text, speaker, audio focus, music control, recorder, navigation launcher, headset monitor,
    data stores, Koin modules, and the manifest entries (all lazy).
 3. **Mic button in the bar**: tap to record, run the command through the controller, speak the answer.
 4. **Bike Mode in Bar**: the pages (Bike Mode, Commands, Notes, voice settings), the foreground service, touch shield, exit gesture, and
