@@ -11,6 +11,8 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import com.lukeneedham.common.ui.navBackTransition
+import com.lukeneedham.common.ui.navForwardTransition
 
 /**
  * Saving the back stack needs every route registered: iOS and the web have no reflection to find them. A new [Route] member is
@@ -44,6 +46,9 @@ fun AppNavigation() {
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
+        transitionSpec = navForwardTransition(),
+        popTransitionSpec = navBackTransition(),
+        predictivePopTransitionSpec = navBackTransition(),
         entryProvider = { key -> routeEntryProvider(backStack, key) },
     )
 }
