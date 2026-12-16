@@ -6,6 +6,9 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Handler
+import android.os.Looper
+import android.view.ViewConfiguration
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -23,6 +26,8 @@ import com.lukeneedham.bar.voice.VoiceSessionState
 class NavBarView(context: Context) : FrameLayout(context) {
 
     var onSearch: (() -> Unit)? = null
+    var onTaskSwitcher: (() -> Unit)? = null
+    var onPreviousApp: (() -> Unit)? = null
     var onMic: (() -> Unit)? = null
     var onApp: ((RecentApps.App) -> Unit)? = null
 
@@ -49,10 +54,34 @@ class NavBarView(context: Context) : FrameLayout(context) {
         )
         row.addView(
             button(R.drawable.ic_nav_search, R.string.nav_search).apply {
-                setOnClickListener { Haptics.tap(it); onSearch?.invoke() }
+                setOnClickListener { Haptics.tap(it); onSearchTap() }
+                setOnLongClickListener { Haptics.longPress(it); cancelPendingTap(); onTaskSwitcher?.invoke(); true }
             },
         )
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    private val tapHandler = Handler(Looper.getMainLooper())
+    private var pendingSearch: Runnable? = null
+
+    /** One tap opens the search, but only once it is clear no second tap follows: two taps go back to the previous app. */
+    private fun onSearchTap() {
+        if (pendingSearch != null) {
+            cancelPendingTap()
+            onPreviousApp?.invoke()
+            return
+        }
+        val search = Runnable {
+            pendingSearch = null
+            onSearch?.invoke()
+        }
+        pendingSearch = search
+        tapHandler.postDelayed(search, ViewConfiguration.getDoubleTapTimeout().toLong())
+    }
+
+    private fun cancelPendingTap() {
+        pendingSearch?.let { tapHandler.removeCallbacks(it) }
+        pendingSearch = null
     }
 
     /** The mic is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
