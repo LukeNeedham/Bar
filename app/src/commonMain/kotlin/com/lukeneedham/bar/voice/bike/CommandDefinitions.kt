@@ -78,6 +78,8 @@ object CommandDefinitions {
       "say": ["(make|take|write|add|create) [me] [a|another|new] note [that|saying|says|to] {text}"] },
     { "action": "navigate",
       "say": ["(navigate|take me|directions|route|cycle|go) to {destination}"] },
+    { "action": "openApp",
+      "say": ["(open|launch) [the] [app] {app}"] },
     { "action": "playSong",
       "say": ["play {query}"],
       "dropSuffix": ["on spotify"] }

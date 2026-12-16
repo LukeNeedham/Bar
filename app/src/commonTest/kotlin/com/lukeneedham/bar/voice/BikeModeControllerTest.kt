@@ -152,6 +152,17 @@ class BikeModeControllerTest {
     }
 
     @Test
+    fun anOpenAppRequestOpensTheApp() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("open Spotify")
+        advanceUntilIdle()
+        assertEquals(listOf("spotify"), rig.apps.opened)
+        assertEquals(listOf(Phrase.OpeningApp), rig.speaker.said)
+    }
+
+    @Test
     fun theCurrentTimeIsReadOnATwelveHourClockWithoutAmOrPm() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()

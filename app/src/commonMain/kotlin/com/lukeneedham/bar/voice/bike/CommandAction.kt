@@ -14,6 +14,7 @@ enum class CommandAction {
     volumeDown,
     playSong,
     navigate,
+    openApp,
     sendSignalVoice,
     currentTime,
     currentDate,

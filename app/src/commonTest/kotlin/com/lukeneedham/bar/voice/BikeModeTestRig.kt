@@ -14,6 +14,7 @@ import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.MessageRecorder
 import com.lukeneedham.bar.voice.bike.MusicController
 import com.lukeneedham.bar.voice.bike.PlayResult
+import com.lukeneedham.bar.voice.bike.AppLauncher
 import com.lukeneedham.bar.voice.bike.NavigationLauncher
 import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.bike.RecordedMessage
@@ -45,6 +46,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val headset = FakeHeadset(isHeadsetConnected)
     val music = FakeMusic()
     val navigation = FakeNavigation()
+    val apps = FakeAppLauncher()
     val settings = FakeSettings()
     val notes = FakeNotes()
     val recorder = FakeRecorder()
@@ -56,7 +58,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     init {
         val player = FakePlayer()
         val contacts = ContactResolver(settings)
-        val executor = CommandExecutor(music, navigation, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes)
+        val executor = CommandExecutor(music, navigation, apps, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
         session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), executor, scope)
         controller = BikeModeController(
@@ -179,6 +181,14 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         override suspend fun playFromSearch(query: String): PlayResult {
             calls += "play $query"
             return PlayResult.Playing
+        }
+    }
+
+    class FakeAppLauncher : AppLauncher {
+        val opened = mutableListOf<String>()
+        override fun open(name: String): String? {
+            opened += name
+            return name.takeIf { it == "spotify" }
         }
     }
 

@@ -40,6 +40,8 @@ enum class Phrase(val resource: StringResource) {
     Cancelled(Res.string.speak_cancelled),
     Navigating(Res.string.speak_navigating),
     NavigationFailed(Res.string.speak_navigation_failed),
+    OpeningApp(Res.string.speak_opening_app),
+    AppNotFound(Res.string.speak_app_not_found),
     SpotifyNotConnected(Res.string.speak_spotify_not_connected),
     PlayFailed(Res.string.speak_play_failed),
     CurrentTime(Res.string.speak_current_time),
