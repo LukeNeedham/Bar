@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,6 +23,8 @@ import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.app_info_open
 import com.lukeneedham.bar.generated.resources.restricted_hint
 import com.lukeneedham.bar.generated.resources.settings_hint
+import com.lukeneedham.bar.generated.resources.settings_nicknames_hint
+import com.lukeneedham.bar.generated.resources.settings_nicknames_open
 import com.lukeneedham.bar.generated.resources.settings_title
 import com.lukeneedham.bar.generated.resources.settings_voice_hint
 import com.lukeneedham.bar.generated.resources.settings_voice_open
@@ -42,6 +46,7 @@ internal fun SettingsPageContent(
     onOpenUsageAccess: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onOpenVoiceSettings: () -> Unit,
+    onOpenNicknames: () -> Unit,
     onOpenDebug: () -> Unit,
 ) {
     val theme = AppTheme.current
@@ -50,6 +55,7 @@ internal fun SettingsPageContent(
             .fillMaxSize()
             .background(theme.background)
             .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -88,6 +94,11 @@ internal fun SettingsPageContent(
             style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
         )
         AppButton(text = stringResource(Res.string.settings_voice_open), onClick = onOpenVoiceSettings)
+        BasicText(
+            text = stringResource(Res.string.settings_nicknames_hint),
+            style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+        )
+        AppButton(text = stringResource(Res.string.settings_nicknames_open), onClick = onOpenNicknames)
         // Draws nothing unless debugging is on, so it stays in the layout for release builds
         if (state.isDebugEnabled) DebugButton(onClick = onOpenDebug)
     }
@@ -134,6 +145,7 @@ private fun Preview() {
             onOpenUsageAccess = {},
             onOpenAppInfo = {},
             onOpenVoiceSettings = {},
+            onOpenNicknames = {},
             onOpenDebug = {},
         )
     }

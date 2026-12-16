@@ -4,6 +4,10 @@ import com.lukeneedham.bar.AndroidSetupStatus
 import com.lukeneedham.bar.AndroidSystemSettings
 import com.lukeneedham.bar.SetupStatus
 import com.lukeneedham.bar.SystemSettings
+import com.lukeneedham.bar.nicknames.AndroidInstalledApps
+import com.lukeneedham.bar.nicknames.DataStoreNicknameRepository
+import com.lukeneedham.bar.nicknames.InstalledAppsGateway
+import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.di.AndroidVoiceModule
 import com.lukeneedham.bar.voice.di.NetworkModule
 import org.koin.android.ext.koin.androidContext
@@ -16,6 +20,8 @@ internal object AndroidKoinModules {
     private val platform = module {
         single<SetupStatus> { AndroidSetupStatus(androidContext()) }
         single<SystemSettings> { AndroidSystemSettings(androidContext()) }
+        single<NicknameRepository> { DataStoreNicknameRepository(androidContext()) }
+        single<InstalledAppsGateway> { AndroidInstalledApps(androidContext()) }
     }
 
     val modules: List<Module> = listOf(platform, AndroidVoiceModule.bindings, NetworkModule.bindings)

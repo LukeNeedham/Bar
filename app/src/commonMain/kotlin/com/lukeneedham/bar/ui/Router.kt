@@ -3,6 +3,7 @@ package com.lukeneedham.bar.ui
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.lukeneedham.bar.nicknames.ui.NicknamesPage
 import com.lukeneedham.bar.voice.ui.BikeModePage
 import com.lukeneedham.bar.voice.ui.CommandsPage
 import com.lukeneedham.bar.voice.ui.NotesPage
@@ -23,7 +24,10 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
         Route.Settings -> SettingsPage(
             onOpenDebug = { navigateTo(Route.Debug) },
             onOpenVoiceSettings = { navigateTo(Route.VoiceSettings) },
+            onOpenNicknames = { navigateTo(Route.Nicknames) },
         )
+
+        Route.Nicknames -> NicknamesPage(onBack = ::onBack)
 
         Route.VoiceSettings -> VoiceSettingsPage(
             onOpenCommands = { navigateTo(Route.Commands) },

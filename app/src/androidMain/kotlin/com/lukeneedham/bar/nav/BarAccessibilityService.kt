@@ -12,7 +12,11 @@ import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.graphics.Rect
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.FrameLayout
+import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.platform.MicPermissionActivity
 import com.lukeneedham.common.logger.Logger
@@ -27,18 +31,27 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 /**
- * Covers the system's 3-button navigation bar with a [NavBarView] of recent apps and Home, and puts a thin [EdgeSwipeView]
+ * Covers the system's 3-button navigation bar with a [NavBarView] of the mic, recent apps and search, and puts a thin [EdgeSwipeView]
  * down each side edge whose inward swipe goes Back. All of it only in portrait, only with 3-button navigation, and not on the
- * lock screen. A mic button on the bar runs one voice command at a time.
+ * lock screen. A mic button on the bar runs one voice command at a time. The search button swaps the bar for a
+ * [SearchPanelView] above the system keyboard, to open any installed app by name.
  */
 class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val voice: VoiceSession by inject()
+    private val nicknameRepository: NicknameRepository by inject()
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var voiceStateJob: Job? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private var navBar: NavBarView? = null
+    private var barParams: WindowManager.LayoutParams? = null
+    private var searchRoot: FrameLayout? = null
+    private var searchPanel: SearchPanelView? = null
+    private var keyboardSeen = false
+    private var appSearch: AppSearch? = null
+    private var recentApps: List<RecentApps.App> = emptyList()
+    private var nicknames: Map<String, String> = emptyMap()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var refreshQueued = false
 
@@ -51,6 +64,12 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             "service connected sdk=${Build.VERSION.SDK_INT} device=${Build.MANUFACTURER} ${Build.MODEL} " +
                 "navigationMode=$navMode (0=3-button 1=2-button 2=gesture)",
         )
+        nicknameRepository.nicknames
+            .onEach {
+                nicknames = it
+                searchPanel?.let { panel -> showMatches(panel.query()) }
+            }
+            .launchIn(uiScope)
         lockScreen.start()
         isConnected = true
         sync()
@@ -75,12 +94,19 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
         val height = if (id != 0) resources.getDimensionPixelSize(id) else dpToPx(defaultBarDp)
         val bar = NavBarView(this).apply {
-            onHome = { performGlobalAction(GLOBAL_ACTION_HOME) }
+            onSearch = ::openSearch
             onTaskSwitcher = { performGlobalAction(GLOBAL_ACTION_RECENTS) }
+            onPreviousApp = { recentApps.firstOrNull()?.let(::openApp) }
             onApp = ::openApp
+            onResult = { app ->
+                closeSearch()
+                openApp(app)
+            }
             onMic = ::onMic
         }
-        wm.addView(bar, overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM })
+        val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM }
+        wm.addView(bar, params)
+        barParams = params
         navBar = bar
         voiceStateJob?.cancel()
         voiceStateJob = voice.state.onEach { bar.setVoiceState(it) }.launchIn(uiScope)
@@ -91,6 +117,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     }
 
     private fun removeViews(wm: WindowManager) {
+        closeSearch()
         voiceStateJob?.cancel()
         voice.cancel()
         navBar?.let { wm.removeView(it) }
@@ -111,12 +138,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** Strips down both side edges, above the bar, whose inward swipe goes Back, as the system's gesture would. */
     private fun addEdgeSwipes(wm: WindowManager, barHeight: Int) {
-        val screenHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            wm.maximumWindowMetrics.bounds.height()
-        } else {
-            @Suppress("DEPRECATION")
-            DisplayMetrics().also { wm.defaultDisplay.getRealMetrics(it) }.heightPixels
-        }
+        val screenHeight = screenHeight(wm)
         listOf(false, true).forEach { fromRight ->
             val view = EdgeSwipeView(this, fromRight).apply {
                 onSwipe = { performGlobalAction(GLOBAL_ACTION_BACK) }
@@ -129,8 +151,16 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }
     }
 
+    private fun screenHeight(wm: WindowManager) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        wm.maximumWindowMetrics.bounds.height()
+    } else {
+        @Suppress("DEPRECATION")
+        DisplayMetrics().also { wm.defaultDisplay.getRealMetrics(it) }.heightPixels
+    }
+
     /** The bar and its edge swipes are hidden on the lock screen, where the system's own navigation bar is not the bar's to replace. */
     private fun applyVisibility(isLocked: Boolean) {
+        if (isLocked) closeSearch()
         val visibility = if (isLocked) View.GONE else View.VISIBLE
         navBar?.visibility = visibility
         edgeViews.forEach { it.visibility = visibility }
@@ -139,6 +169,94 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
     private fun onMic() {
         if (MicPermissionActivity.hasMicPermission(this)) voice.onMicTap() else MicPermissionActivity.launch(this)
+    }
+
+    /**
+     * Swaps the bar for the search above the keyboard, which needs a window that can take focus. The window covers the whole
+     * screen, so a tap above the panel closes the search. The keyboard is drawn over accessibility overlays and reports no
+     * height to them, so the panel is lifted to the top of the keyboard's window, found among the service's windows.
+     */
+    private fun openSearch() {
+        if (searchPanel != null) return
+        val wm = getSystemService(WindowManager::class.java)
+        val panel = SearchPanelView(this)
+        val root = FrameLayout(this).apply { setOnClickListener { closeSearch() } }
+        root.addView(
+            panel,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM),
+        )
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+        }
+        panel.onQuery = ::showMatches
+        panel.onOpen = { app ->
+            closeSearch()
+            openApp(app)
+        }
+        panel.onClose = ::closeSearch
+        showMatches("")
+        keyboardSeen = false
+        wm.addView(root, params)
+        searchRoot = root
+        searchPanel = panel
+        // The keyboard is drawn just above the window that asked for it, so the bar, which shows the matches under the keys,
+        // goes on again after the search window to stay above the keyboard.
+        navBar?.let { bar ->
+            wm.removeView(bar)
+            wm.addView(bar, barParams)
+        }
+        panel.focusField()
+        // If the keyboard never shows up among the windows, guess its height rather than leave the panel under it.
+        handler.postDelayed({ if (searchPanel === panel && !keyboardSeen) liftPanel(dpToPx(guessKeyboardDp)) }, keyboardWaitMs)
+        Thread {
+            if (appSearch == null) appSearch = AppSearch.load(this)
+            handler.post { if (searchPanel === panel) showMatches(panel.query()) }
+        }.start()
+    }
+
+    /** Shows the apps that match [query] along the bar: the recents, in order, while nothing is typed. */
+    private fun showMatches(query: String) {
+        val typed = query.isNotBlank()
+        val apps = if (typed) appSearch?.find(query, nicknames).orEmpty() else recentApps
+        searchPanel?.firstMatch = if (typed) apps.firstOrNull() else null
+        navBar?.showResults(apps, markFirst = typed)
+    }
+
+    /** Moves the panel to sit on the keyboard, and closes the search once the keyboard has gone (Back hides it). */
+    private fun updateKeyboard() {
+        if (searchPanel == null) return
+        val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        if (keyboard == null) {
+            if (keyboardSeen) closeSearch()
+            return
+        }
+        keyboardSeen = true
+        val bounds = Rect()
+        keyboard.getBoundsInScreen(bounds)
+        liftPanel(screenHeight(getSystemService(WindowManager::class.java)) - bounds.top)
+    }
+
+    private fun liftPanel(bottom: Int) {
+        val panel = searchPanel ?: return
+        val layout = panel.layoutParams as FrameLayout.LayoutParams
+        if (layout.bottomMargin == bottom) return
+        layout.bottomMargin = bottom
+        panel.layoutParams = layout
+    }
+
+    private fun closeSearch() {
+        val root = searchRoot ?: return
+        searchRoot = null
+        searchPanel = null
+        getSystemService(WindowManager::class.java).removeView(root)
+        navBar?.hideResults()
     }
 
     private fun openApp(app: RecentApps.App) {
@@ -169,8 +287,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 Logger.w("could not load recent apps", e)
                 return@Thread
             }
-            val apps = listOfNotNull(recents.current) + recents.others
-            handler.post { navBar?.setApps(apps, recents.current?.packageName) }
+            handler.post {
+                recentApps = recents.others
+                navBar?.setApps(recents.others.take(recentsMax))
+            }
         }.start()
     }
 
@@ -178,7 +298,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) updateKeyboard()
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            updateKeyboard()
             lockScreen.checkSoon()
             scheduleRefresh()
         }
@@ -207,6 +329,11 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
         const val defaultBarDp = 48
         const val refreshMs = 400L
+        /** Only the three most recent apps other than the one on screen are on the bar. */
+        const val recentsMax = 3
+        /** How many recent apps are kept: the bar shows the first [recentsMax], the search the rest too. */
         const val appsMax = 12
+        const val keyboardWaitMs = 1500L
+        const val guessKeyboardDp = 300
     }
 }

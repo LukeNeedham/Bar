@@ -1,4 +1,4 @@
-<!-- A white outline of a circle, for the Home button of the bar. -->
+<!-- A white cross, to close the search. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,5 +7,6 @@
     <path
         android:strokeColor="@android:color/white"
         android:strokeWidth="2"
-        android:pathData="M12,12m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+        android:strokeLineCap="round"
+        android:pathData="M6,6L18,18M18,6L6,18" />
 </vector>
