@@ -15,12 +15,13 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import com.lukeneedham.bar.R
 import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
- * The bar drawn over the system's navigation bar: the mic, the three most recent apps other than the one on screen, and the
- * search button (the circle). Plain views, since it lives in a window of the accessibility service, which has no
+ * The bar drawn over the system's navigation bar: the most recent apps other than the one on screen, from the left edge, and
+ * the search button (the circle) on the right. Long press the circle for a menu with Speak and Tasks. Plain views, since it lives in a window of the accessibility service, which has no
  * Compose host.
  */
 @SuppressLint("ViewConstructor")
@@ -36,7 +37,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
     var onResult: ((RecentApps.App) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
-    private val micButton: ImageView
+    private val circleButton: ImageView
     private val callButton: ImageView
     private val row = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -54,15 +55,11 @@ class NavBarView(context: Context) : FrameLayout(context) {
     }
     private val appRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER
+        gravity = Gravity.CENTER_VERTICAL or Gravity.START
     }
 
     init {
         setBackgroundColor(context.getColor(R.color.nav_bar_background))
-        micButton = button(R.drawable.ic_nav_mic, R.string.nav_voice).apply {
-            setOnClickListener { Haptics.tap(it); onMic?.invoke() }
-        }
-        row.addView(micButton)
         row.addView(
             appRow,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f),
@@ -77,21 +74,25 @@ class NavBarView(context: Context) : FrameLayout(context) {
             resultScroll,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f),
         )
-        row.addView(
-            button(R.drawable.ic_nav_search, R.string.nav_search).apply {
-                setOnClickListener { Haptics.tap(it); onSearchTap() }
-                setOnLongClickListener { Haptics.longPress(it); cancelPendingTap(); onTaskSwitcher?.invoke(); true }
-            },
-        )
+        circleButton = button(R.drawable.ic_nav_search, R.string.nav_search).apply {
+            setOnClickListener { Haptics.tap(it); onSearchTap() }
+            setOnLongClickListener { Haptics.longPress(it); cancelPendingTap(); showMenu(it); true }
+        }
+        row.addView(circleButton)
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
     private val tapHandler = Handler(Looper.getMainLooper())
     private var pendingSearch: Runnable? = null
     private var searching = false
+    private var voiceState = VoiceSessionState.Idle
 
     /** One tap opens the search, but only once it is clear no second tap follows: two taps go back to the previous app. */
     private fun onSearchTap() {
+        if (voiceState != VoiceSessionState.Idle) {
+            onMic?.invoke()
+            return
+        }
         if (searching) {
             onCloseSearch?.invoke()
             return
@@ -109,6 +110,22 @@ class NavBarView(context: Context) : FrameLayout(context) {
         tapHandler.postDelayed(search, ViewConfiguration.getDoubleTapTimeout().toLong())
     }
 
+    /** The long press menu of the circle: Speak runs one voice command, Tasks opens the system's task switcher. */
+    private fun showMenu(anchor: android.view.View) {
+        PopupMenu(context, anchor, Gravity.END).apply {
+            menu.add(0, MENU_SPEAK, 0, R.string.nav_menu_speak)
+            menu.add(0, MENU_TASKS, 1, R.string.nav_menu_tasks)
+            setOnMenuItemClickListener {
+                when (it.itemId) {
+                    MENU_SPEAK -> onMic?.invoke()
+                    MENU_TASKS -> onTaskSwitcher?.invoke()
+                }
+                true
+            }
+            show()
+        }
+    }
+
     private fun cancelPendingTap() {
         pendingSearch?.let { tapHandler.removeCallbacks(it) }
         pendingSearch = null
@@ -120,7 +137,6 @@ class NavBarView(context: Context) : FrameLayout(context) {
      */
     fun showResults(apps: List<RecentApps.App>, markFirst: Boolean) {
         searching = true
-        micButton.visibility = GONE
         appRow.visibility = GONE
         resultScroll.visibility = VISIBLE
         resultRow.removeAllViews()
@@ -141,14 +157,14 @@ class NavBarView(context: Context) : FrameLayout(context) {
     fun hideResults() {
         searching = false
         resultScroll.visibility = GONE
-        micButton.visibility = VISIBLE
         appRow.visibility = VISIBLE
     }
 
-    /** The mic is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
+    /** The circle is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
     fun setVoiceState(state: VoiceSessionState) {
-        micButton.alpha = if (state == VoiceSessionState.Working) 0.5f else 1f
-        micButton.setColorFilter(if (state == VoiceSessionState.Listening || state == VoiceSessionState.Recording) Color.RED else Color.WHITE)
+        voiceState = state
+        circleButton.alpha = if (state == VoiceSessionState.Working) 0.5f else 1f
+        circleButton.setColorFilter(if (state == VoiceSessionState.Listening || state == VoiceSessionState.Recording) Color.RED else Color.WHITE)
     }
 
     /** The green phone at the right of the bar, shown while a call is going on. */
@@ -200,5 +216,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
     private companion object {
         /** Wide enough to be a touch target: 48dp. */
         const val BUTTON_DP = 48
+        const val MENU_SPEAK = 1
+        const val MENU_TASKS = 2
     }
 }
