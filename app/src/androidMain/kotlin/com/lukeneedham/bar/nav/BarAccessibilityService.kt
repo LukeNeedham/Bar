@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.nav
 
 import android.accessibilityservice.AccessibilityService
+import android.app.ActivityOptions
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.PixelFormat
@@ -174,8 +175,25 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** Brings the call back on screen in the app handling it, by what that app's call notification does when tapped. */
     private fun returnToCall() {
-        val call = BikeNotificationListener.call.value ?: return
-        runCatching { call.open.send() }.onFailure { Logger.e("could not return to the call", it) }
+        val call = BikeNotificationListener.call.value
+        Logger.i("call button tapped, call=${call?.packageName}", tag = "Call")
+        if (call == null) return
+        // Android 14 stops a PendingIntent sender starting an activity from the background unless the sender opts in.
+        val options = if (Build.VERSION.SDK_INT >= 34) {
+            ActivityOptions.makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                .toBundle()
+        } else {
+            null
+        }
+        runCatching { call.open.send(this, 0, null, null, null, null, options) }
+            .onSuccess { Logger.i("call intent sent", tag = "Call") }
+            .onFailure {
+                Logger.e("could not send the call intent, opening the app instead", it)
+                packageManager.getLaunchIntentForPackage(call.packageName)
+                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ?.let { launch -> runCatching { startActivity(launch) } }
+            }
     }
 
     /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
