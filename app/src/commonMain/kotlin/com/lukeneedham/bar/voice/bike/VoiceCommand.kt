@@ -22,5 +22,6 @@ sealed interface VoiceCommand {
     data object CancelTimer : VoiceCommand
     data object CancelAlarm : VoiceCommand
     data object ListAlarms : VoiceCommand
+    data object ShowAlarms : VoiceCommand
     data class LlmFallback(val transcript: String) : VoiceCommand
 }

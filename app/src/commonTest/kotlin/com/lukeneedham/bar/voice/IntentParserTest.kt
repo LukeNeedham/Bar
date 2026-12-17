@@ -51,8 +51,15 @@ class IntentParserTest {
 
     @Test
     fun listAlarms() {
-        for (phrase in listOf("list my alarms", "what alarms do I have", "show me the alarms", "do I have any alarms", "what's my next alarm", "when is my next alarm", "what time is my alarm", "tell me my active alarms")) {
+        for (phrase in listOf("list my alarms", "what alarms do I have", "do I have any alarms", "what's my next alarm", "when is my next alarm", "what time is my alarm", "tell me my active alarms")) {
             assertEquals(VoiceCommand.ListAlarms, parser.parse(phrase), phrase)
+        }
+    }
+
+    @Test
+    fun showAlarms() {
+        for (phrase in listOf("show my alarms", "Show me the alarms", "open my alarms", "go to the alarms page", "take me to the alarms")) {
+            assertEquals(VoiceCommand.ShowAlarms, parser.parse(phrase), phrase)
         }
     }
 

@@ -110,6 +110,16 @@ class CommandExecutor(
                 }
             }
 
+            VoiceCommand.ShowAlarms -> {
+                focus.abandon()
+                if (clock.showAlarms()) {
+                    speaker.say(Phrase.ShowingAlarms)
+                } else {
+                    focus.requestTransient()
+                    speaker.say(Phrase.ClockFailed)
+                }
+            }
+
             VoiceCommand.CancelAlarm -> {
                 focus.requestTransient()
                 speaker.say(if (clock.cancelAlarm()) Phrase.AlarmCancelled else Phrase.ClockFailed)

@@ -7,6 +7,7 @@ import com.lukeneedham.bar.generated.resources.speak_alarm_set
 import com.lukeneedham.bar.generated.resources.speak_clock_failed
 import com.lukeneedham.bar.generated.resources.speak_next_alarm
 import com.lukeneedham.bar.generated.resources.speak_no_alarms
+import com.lukeneedham.bar.generated.resources.speak_showing_alarms
 import com.lukeneedham.bar.generated.resources.speak_timer_cancelled
 import com.lukeneedham.bar.generated.resources.speak_timer_set
 import com.lukeneedham.bar.generated.resources.speak_cancelled
@@ -64,6 +65,7 @@ enum class Phrase(val resource: StringResource) {
     TimerCancelled(Res.string.speak_timer_cancelled),
     AlarmCancelled(Res.string.speak_alarm_cancelled),
     NextAlarm(Res.string.speak_next_alarm),
+    ShowingAlarms(Res.string.speak_showing_alarms),
     NoAlarms(Res.string.speak_no_alarms),
     ClockFailed(Res.string.speak_clock_failed),
     LlmFailed(Res.string.speak_llm_failed),

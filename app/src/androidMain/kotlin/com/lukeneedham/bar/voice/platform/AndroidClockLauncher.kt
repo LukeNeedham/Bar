@@ -39,6 +39,8 @@ class AndroidClockLauncher(private val context: Context) : ClockLauncher {
         return LocalDateTime(at.year, at.monthValue, at.dayOfMonth, at.hour, at.minute)
     }
 
+    override fun showAlarms(): Boolean = start(Intent(AlarmClock.ACTION_SHOW_ALARMS))
+
     override fun cancelAlarm(): Boolean = start(
         Intent(AlarmClock.ACTION_DISMISS_ALARM)
             .putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_NEXT),

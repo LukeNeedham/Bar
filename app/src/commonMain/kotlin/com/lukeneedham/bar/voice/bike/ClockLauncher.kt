@@ -16,6 +16,9 @@ interface ClockLauncher {
     /** When the next alarm that is switched on will ring, or null when there is none. Android shares only the next one, not the whole list. */
     fun nextAlarm(): LocalDateTime?
 
+    /** Opens the list of alarms in the clock app. */
+    fun showAlarms(): Boolean
+
     /** Cancels the next alarm. */
     fun cancelAlarm(): Boolean
 }

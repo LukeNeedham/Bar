@@ -55,6 +55,7 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         CommandAction.cancelTimer -> VoiceCommand.CancelTimer
         CommandAction.cancelAlarm -> VoiceCommand.CancelAlarm
         CommandAction.listAlarms -> VoiceCommand.ListAlarms
+        CommandAction.showAlarms -> VoiceCommand.ShowAlarms
     }
 
     private fun steps(command: CommandDto, text: String): Int {

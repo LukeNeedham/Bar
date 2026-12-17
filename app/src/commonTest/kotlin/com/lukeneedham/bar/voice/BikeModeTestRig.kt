@@ -200,6 +200,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         var next: LocalDateTime? = null
         override fun setTimer(seconds: Int): Boolean { calls += "timer $seconds"; return works }
         override fun setAlarm(hour: Int, minute: Int): Boolean { calls += "alarm $hour:$minute"; return works }
+        override fun showAlarms(): Boolean { calls += "show alarms"; return works }
         override fun nextAlarm(): LocalDateTime? = next
         override fun cancelTimer(): Boolean { calls += "cancel timer"; return works }
         override fun cancelAlarm(): Boolean { calls += "cancel alarm"; return works }

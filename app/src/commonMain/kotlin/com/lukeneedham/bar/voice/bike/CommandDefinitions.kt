@@ -53,12 +53,14 @@ object CommandDefinitions {
       "say": ["(cancel|stop|delete|dismiss|clear|remove|turn off) [the|my|that|this] [next] alarm"] },
     { "action": "listAlarms",
       "say": [
-        "(list|read|tell me|say|show|what are|whats|what's) [me] [the|my] [active] alarms",
+        "(list|read|tell me|say|what are|whats|what's) [me] [the|my] [active] alarms",
         "(what|which) alarms (do i have|are set|are on|are active)",
         "do i have [any] alarms [set|on]",
         "(what is|whats|what's|when is) [the|my] next alarm",
         "what time is [the|my] [next] alarm"
       ] },
+    { "action": "showAlarms",
+      "say": ["(show|open|go to|take me to) [me] [the|my] alarms [page|list|screen]"] },
     { "action": "pause",
       "say": ["(pause|stop) [the] [music|song|playback]"] },
     { "action": "restart",

@@ -240,6 +240,17 @@ class BikeModeControllerTest {
     }
 
     @Test
+    fun theAlarmsAreOpenedInTheClockApp() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("show my alarms")
+        advanceUntilIdle()
+        assertEquals(listOf("show alarms"), rig.clock.calls)
+        assertEquals(listOf(Phrase.ShowingAlarms), rig.speaker.said)
+    }
+
+    @Test
     fun aMissingClockAppIsSaid() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.clock.works = false
