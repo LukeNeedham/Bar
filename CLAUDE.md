@@ -1,6 +1,10 @@
 # Instructions for Claude
 
-<!-- ci-workflows:begin (managed by LukeNeedham/ci-workflows, do not edit) -->
+- **⛔ Do NOT try to switch the accessibility services back on from the app after an update.** It does not work: tried with the
+  `WRITE_SECURE_SETTINGS` adb grant, an update receiver, retries and an app-start restore, and the system undid every write. The real cause is
+  that an app installed from a file (not through a `PackageInstaller` session) is "restricted" on Android 13+; installed through AppHub's session
+  installer, accessibility stays on across updates (confirmed on a Pixel 5, Android 14). Do not add the permission, a receiver, retries or a warning
+  about it. Details: [ci-workflows docs/accessibility.md](https://github.com/LukeNeedham/ci-workflows/blob/main/docs/accessibility.md). If accessibility is off after an update, it was installed from a file: install it through AppHub.
 - `.claude/skills/` (`lukeneedham-conventions` and the optional ones, such as `networking-setup`) and the callers `trigger_on_pull_request.yml`, `build_main.yml`, `delete_prereleases.yml`, `release.yml` in `.github/workflows/` are kept in sync from
   `LukeNeedham/ci-workflows` by CI, which keeps one PR titled "Sync from ci-workflows" open when they
   differ. Do not edit them here and do not copy them by hand: change them in ci-workflows. The callers

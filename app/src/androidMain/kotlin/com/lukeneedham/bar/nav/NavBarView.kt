@@ -32,10 +32,12 @@ class NavBarView(context: Context) : FrameLayout(context) {
     var onPreviousApp: (() -> Unit)? = null
     var onMic: (() -> Unit)? = null
     var onApp: ((RecentApps.App) -> Unit)? = null
+    var onCall: (() -> Unit)? = null
     var onResult: ((RecentApps.App) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
     private val micButton: ImageView
+    private val callButton: ImageView
     private val row = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -65,6 +67,12 @@ class NavBarView(context: Context) : FrameLayout(context) {
             appRow,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f),
         )
+        callButton = button(R.drawable.ic_nav_call, R.string.nav_call).apply {
+            setColorFilter(Color.rgb(76, 217, 100))
+            visibility = GONE
+            setOnClickListener { Haptics.tap(it); onCall?.invoke() }
+        }
+        row.addView(callButton)
         row.addView(
             resultScroll,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f),
@@ -141,6 +149,11 @@ class NavBarView(context: Context) : FrameLayout(context) {
     fun setVoiceState(state: VoiceSessionState) {
         micButton.alpha = if (state == VoiceSessionState.Working) 0.5f else 1f
         micButton.setColorFilter(if (state == VoiceSessionState.Listening || state == VoiceSessionState.Recording) Color.RED else Color.WHITE)
+    }
+
+    /** The green phone at the right of the bar, shown while a call is going on. */
+    fun setCallOngoing(ongoing: Boolean) {
+        callButton.visibility = if (ongoing) VISIBLE else GONE
     }
 
     /** Shows [apps], the recent ones other than the app on screen. */
