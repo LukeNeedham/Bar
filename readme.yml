@@ -23,4 +23,4 @@ user:
     - "Open Bar once. It shows two permissions to grant: the **accessibility service** (to draw the bar over the navigation bar) and **usage access** (to know which apps you used recently)."
     - "If the accessibility switch is greyed out, tap **Open app info**, then ⋮ and **Allow restricted settings**, and go back."
     - "Switch both on, and the bar appears."
-    - "After every update, switch accessibility back on (Settings > Accessibility > Bar): Android turns it off on each install, and an app cannot switch it back on itself, even with the adb permission (docs/known-limitations.md)."
+    - "Update Bar through AppHub: it installs the way an app store does, and accessibility then stays on. An update installed from a downloaded file switches accessibility off, and an app cannot switch it back on itself (docs/known-limitations.md): switch it back on in Settings > Accessibility > Bar."
