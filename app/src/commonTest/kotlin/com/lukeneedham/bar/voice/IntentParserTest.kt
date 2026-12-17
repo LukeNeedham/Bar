@@ -50,6 +50,13 @@ class IntentParserTest {
     }
 
     @Test
+    fun listAlarms() {
+        for (phrase in listOf("list my alarms", "what alarms do I have", "show me the alarms", "do I have any alarms", "what's my next alarm", "when is my next alarm", "what time is my alarm", "tell me my active alarms")) {
+            assertEquals(VoiceCommand.ListAlarms, parser.parse(phrase), phrase)
+        }
+    }
+
+    @Test
     fun pauseAndResume() {
         assertEquals(VoiceCommand.PauseMusic, parser.parse("Pause the music"))
         assertEquals(VoiceCommand.PauseMusic, parser.parse("stop music."))

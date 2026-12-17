@@ -2,6 +2,8 @@ package com.lukeneedham.bar.voice.ui
 
 import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.command_list_alarms_description
+import com.lukeneedham.bar.generated.resources.command_list_alarms_title
 import com.lukeneedham.bar.generated.resources.command_cancel_alarm_description
 import com.lukeneedham.bar.generated.resources.command_cancel_alarm_title
 import com.lukeneedham.bar.generated.resources.command_cancel_timer_description
@@ -63,6 +65,7 @@ internal fun CommandAction.titleResource(): StringResource = when (this) {
     CommandAction.setAlarm -> Res.string.command_set_alarm_title
     CommandAction.cancelTimer -> Res.string.command_cancel_timer_title
     CommandAction.cancelAlarm -> Res.string.command_cancel_alarm_title
+    CommandAction.listAlarms -> Res.string.command_list_alarms_title
 }
 
 /** What the command does, in one line. */
@@ -86,4 +89,5 @@ internal fun CommandAction.descriptionResource(): StringResource = when (this) {
     CommandAction.setAlarm -> Res.string.command_set_alarm_description
     CommandAction.cancelTimer -> Res.string.command_cancel_timer_description
     CommandAction.cancelAlarm -> Res.string.command_cancel_alarm_description
+    CommandAction.listAlarms -> Res.string.command_list_alarms_description
 }

@@ -1,10 +1,12 @@
 package com.lukeneedham.bar.voice.bike
 
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -27,6 +29,16 @@ internal fun LocalTime.spoken(): String {
 
 /** The time as it is said out loud with am or pm: 7:30 AM. */
 internal fun LocalTime.spokenWithPeriod(): String = "${spoken()} ${if (hour < 12) "AM" else "PM"}"
+
+/** When something happens, as it is said out loud at [now]: 7:30 AM, 7:30 AM tomorrow, 7:30 AM on Monday. */
+internal fun LocalDateTime.spokenFrom(now: LocalDateTime): String {
+    val clock = time.spokenWithPeriod()
+    return when (date) {
+        now.date -> clock
+        now.date.plus(1, DateTimeUnit.DAY) -> "$clock tomorrow"
+        else -> "$clock on ${date.dayOfWeek.spoken()}"
+    }
+}
 
 /** A length of time as it is said out loud: 5 minutes, 1 hour and 30 minutes. */
 internal fun Int.spokenDuration(): String {

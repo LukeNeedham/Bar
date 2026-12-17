@@ -54,6 +54,7 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         CommandAction.setAlarm -> slot?.let { ClockTimeParser.parse(it) }?.let { VoiceCommand.SetAlarm(it) }
         CommandAction.cancelTimer -> VoiceCommand.CancelTimer
         CommandAction.cancelAlarm -> VoiceCommand.CancelAlarm
+        CommandAction.listAlarms -> VoiceCommand.ListAlarms
     }
 
     private fun steps(command: CommandDto, text: String): Int {

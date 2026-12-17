@@ -1,5 +1,7 @@
 package com.lukeneedham.bar.voice.bike
 
+import kotlinx.datetime.LocalDateTime
+
 /** The clock app of the phone, which owns the timers and alarms. Each call returns false when the clock app could not do it. */
 interface ClockLauncher {
     /** Starts a timer of [seconds] (1 to 86400) and leaves the clock app closed. */
@@ -10,6 +12,9 @@ interface ClockLauncher {
 
     /** Cancels the timer that is running or ringing. */
     fun cancelTimer(): Boolean
+
+    /** When the next alarm that is switched on will ring, or null when there is none. Android shares only the next one, not the whole list. */
+    fun nextAlarm(): LocalDateTime?
 
     /** Cancels the next alarm. */
     fun cancelAlarm(): Boolean

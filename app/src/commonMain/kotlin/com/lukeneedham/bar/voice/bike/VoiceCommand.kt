@@ -21,5 +21,6 @@ sealed interface VoiceCommand {
     data class SetAlarm(val time: SpokenTime) : VoiceCommand
     data object CancelTimer : VoiceCommand
     data object CancelAlarm : VoiceCommand
+    data object ListAlarms : VoiceCommand
     data class LlmFallback(val transcript: String) : VoiceCommand
 }

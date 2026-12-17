@@ -100,6 +100,16 @@ class CommandExecutor(
                 speaker.say(if (clock.cancelTimer()) Phrase.TimerCancelled else Phrase.ClockFailed)
             }
 
+            VoiceCommand.ListAlarms -> {
+                focus.requestTransient()
+                val next = clock.nextAlarm()
+                if (next == null) {
+                    speaker.say(Phrase.NoAlarms)
+                } else {
+                    speaker.say(Phrase.NextAlarm, next.spokenFrom(time.now()))
+                }
+            }
+
             VoiceCommand.CancelAlarm -> {
                 focus.requestTransient()
                 speaker.say(if (clock.cancelAlarm()) Phrase.AlarmCancelled else Phrase.ClockFailed)

@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeModeState
 import com.lukeneedham.bar.voice.bike.Phrase
+import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -221,6 +222,21 @@ class BikeModeControllerTest {
         }
         assertEquals(listOf("cancel timer", "cancel alarm"), rig.clock.calls)
         assertEquals(listOf(Phrase.TimerCancelled, Phrase.AlarmCancelled), rig.speaker.said)
+    }
+
+    @Test
+    fun theNextAlarmThatIsOnIsRead() = runTest {
+        val rig = BikeModeTestRig(backgroundScope) // It is 13:22 on the 12th
+        rig.controller.enter()
+        val alarms = listOf(null, LocalDateTime(2026, 11, 12, 19, 0), LocalDateTime(2026, 11, 13, 7, 30), LocalDateTime(2026, 11, 16, 6, 5))
+        for (alarm in alarms) {
+            rig.clock.next = alarm
+            rig.controller.onTrigger()
+            rig.speech.result.complete("what alarms do I have")
+            advanceUntilIdle()
+        }
+        assertEquals(listOf(Phrase.NoAlarms, Phrase.NextAlarm, Phrase.NextAlarm, Phrase.NextAlarm), rig.speaker.said)
+        assertEquals(listOf<List<Any>>(listOf(), listOf("7:00 PM"), listOf("7:30 AM tomorrow"), listOf("6:05 AM on Monday")), rig.speaker.args)
     }
 
     @Test

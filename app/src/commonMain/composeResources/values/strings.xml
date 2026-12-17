@@ -36,6 +36,8 @@
     <string name="speak_alarm_set">Alarm set for %1$s.</string>
     <string name="speak_timer_cancelled">Timer cancelled.</string>
     <string name="speak_alarm_cancelled">Alarm cancelled.</string>
+    <string name="speak_next_alarm">Your next alarm is at %1$s.</string>
+    <string name="speak_no_alarms">You have no alarms on.</string>
     <string name="speak_clock_failed">I could not reach the clock app.</string>
     <string name="speak_llm_failed">I could not reach the assistant. Check your connection.</string>
 
@@ -192,6 +194,10 @@
     <string name="command_cancel_alarm_title">Cancel the alarm</string>
 
     <string name="command_cancel_alarm_description">Cancels the next alarm in the clock app.</string>
+
+    <string name="command_list_alarms_title">List the alarms</string>
+
+    <string name="command_list_alarms_description">Says when the next alarm that is switched on will ring. Android only shares the next one, not the whole list.</string>
     <string name="settings_voice_hint">The mic button on the bar runs voice commands. Set up the names, the language model and Spotify, read the commands and notes, and start Bike Mode, where only the earphone button and your voice are used.</string>
     <string name="settings_voice_open">Voice commands and Bike Mode</string>
     <string name="settings_nicknames_hint">Give apps nicknames: searching for a nickname finds the app, as well as searching for its name.</string>
