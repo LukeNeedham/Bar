@@ -19,6 +19,7 @@ class CommandExecutor(
     private val contacts: ContactResolver,
     private val time: CurrentTime,
     private val notes: NoteRepository,
+    private val clock: ClockLauncher,
 ) {
 
     suspend fun execute(command: VoiceCommand) {
@@ -74,6 +75,55 @@ class CommandExecutor(
             }
 
             is VoiceCommand.MakeNote -> makeNote(command.text)
+
+            is VoiceCommand.SetTimer -> {
+                focus.requestTransient()
+                if (clock.setTimer(command.seconds)) {
+                    speaker.say(Phrase.TimerSet, command.seconds.spokenDuration())
+                } else {
+                    speaker.say(Phrase.ClockFailed)
+                }
+            }
+
+            is VoiceCommand.SetAlarm -> {
+                focus.requestTransient()
+                val at = command.time.resolve(time.now().time)
+                if (clock.setAlarm(at.hour, at.minute)) {
+                    speaker.say(Phrase.AlarmSet, at.spokenWithPeriod())
+                } else {
+                    speaker.say(Phrase.ClockFailed)
+                }
+            }
+
+            VoiceCommand.CancelTimer -> {
+                focus.requestTransient()
+                speaker.say(if (clock.cancelTimer()) Phrase.TimerCancelled else Phrase.ClockFailed)
+            }
+
+            VoiceCommand.ListAlarms -> {
+                focus.requestTransient()
+                val next = clock.nextAlarm()
+                if (next == null) {
+                    speaker.say(Phrase.NoAlarms)
+                } else {
+                    speaker.say(Phrase.NextAlarm, next.spokenFrom(time.now()))
+                }
+            }
+
+            VoiceCommand.ShowAlarms -> {
+                focus.abandon()
+                if (clock.showAlarms()) {
+                    speaker.say(Phrase.ShowingAlarms)
+                } else {
+                    focus.requestTransient()
+                    speaker.say(Phrase.ClockFailed)
+                }
+            }
+
+            VoiceCommand.CancelAlarm -> {
+                focus.requestTransient()
+                speaker.say(if (clock.cancelAlarm()) Phrase.AlarmCancelled else Phrase.ClockFailed)
+            }
 
             is VoiceCommand.Navigate -> navigate(command.destination)
             is VoiceCommand.OpenApp -> openApp(command.appName)

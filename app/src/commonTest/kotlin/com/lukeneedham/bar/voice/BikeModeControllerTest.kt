@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeModeState
 import com.lukeneedham.bar.voice.bike.Phrase
+import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -184,6 +185,80 @@ class BikeModeControllerTest {
         }
         assertEquals(listOf(Phrase.CurrentDate, Phrase.CurrentWeekday), rig.speaker.said)
         assertEquals(listOf<List<Any>>(listOf("12th of November"), listOf("Thursday")), rig.speaker.args)
+    }
+
+    @Test
+    fun aTimerIsSetInTheClockAppAndConfirmed() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("set a timer for an hour and a half")
+        advanceUntilIdle()
+        assertEquals(listOf("timer 5400"), rig.clock.calls)
+        assertEquals(listOf(Phrase.TimerSet), rig.speaker.said)
+        assertEquals(listOf<List<Any>>(listOf("1 hour and 30 minutes")), rig.speaker.args)
+    }
+
+    @Test
+    fun anAlarmWithoutAmOrPmIsTheNextTimeOnTheClock() = runTest {
+        val rig = BikeModeTestRig(backgroundScope) // It is 13:22
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("set an alarm for 7:30")
+        advanceUntilIdle()
+        assertEquals(listOf("alarm 19:30"), rig.clock.calls)
+        assertEquals(listOf(Phrase.AlarmSet), rig.speaker.said)
+        assertEquals(listOf<List<Any>>(listOf("7:30 PM")), rig.speaker.args)
+    }
+
+    @Test
+    fun timersAndAlarmsAreCancelled() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        for (request in listOf("cancel the timer", "cancel the alarm")) {
+            rig.controller.onTrigger()
+            rig.speech.result.complete(request)
+            advanceUntilIdle()
+        }
+        assertEquals(listOf("cancel timer", "cancel alarm"), rig.clock.calls)
+        assertEquals(listOf(Phrase.TimerCancelled, Phrase.AlarmCancelled), rig.speaker.said)
+    }
+
+    @Test
+    fun theNextAlarmThatIsOnIsRead() = runTest {
+        val rig = BikeModeTestRig(backgroundScope) // It is 13:22 on the 12th
+        rig.controller.enter()
+        val alarms = listOf(null, LocalDateTime(2026, 11, 12, 19, 0), LocalDateTime(2026, 11, 13, 7, 30), LocalDateTime(2026, 11, 16, 6, 5))
+        for (alarm in alarms) {
+            rig.clock.next = alarm
+            rig.controller.onTrigger()
+            rig.speech.result.complete("what alarms do I have")
+            advanceUntilIdle()
+        }
+        assertEquals(listOf(Phrase.NoAlarms, Phrase.NextAlarm, Phrase.NextAlarm, Phrase.NextAlarm), rig.speaker.said)
+        assertEquals(listOf<List<Any>>(listOf(), listOf("7:00 PM"), listOf("7:30 AM tomorrow"), listOf("6:05 AM on Monday")), rig.speaker.args)
+    }
+
+    @Test
+    fun theAlarmsAreOpenedInTheClockApp() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("show my alarms")
+        advanceUntilIdle()
+        assertEquals(listOf("show alarms"), rig.clock.calls)
+        assertEquals(listOf(Phrase.ShowingAlarms), rig.speaker.said)
+    }
+
+    @Test
+    fun aMissingClockAppIsSaid() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.clock.works = false
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("set a timer for 5 minutes")
+        advanceUntilIdle()
+        assertEquals(listOf(Phrase.ClockFailed), rig.speaker.said)
     }
 
     @Test

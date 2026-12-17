@@ -17,5 +17,11 @@ sealed interface VoiceCommand {
     data class OpenApp(val appName: String) : VoiceCommand
     data class SendSignalVoice(val contact: String) : VoiceCommand
     data class MakeNote(val text: String) : VoiceCommand
+    data class SetTimer(val seconds: Int) : VoiceCommand
+    data class SetAlarm(val time: SpokenTime) : VoiceCommand
+    data object CancelTimer : VoiceCommand
+    data object CancelAlarm : VoiceCommand
+    data object ListAlarms : VoiceCommand
+    data object ShowAlarms : VoiceCommand
     data class LlmFallback(val transcript: String) : VoiceCommand
 }

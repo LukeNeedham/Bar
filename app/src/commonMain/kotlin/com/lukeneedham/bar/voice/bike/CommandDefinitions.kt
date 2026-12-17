@@ -33,6 +33,34 @@ object CommandDefinitions {
         "(what is|whats|what's) today",
         "[the|todays|today's] weekday"
       ] },
+    { "action": "setTimer",
+      "say": [
+        "(set|start|create|make) [me] [a|an|the] timer [for|of] {duration}",
+        "(set|start|create|make) [me] [a|an] {duration} timer",
+        "timer [for|of] {duration}",
+        "{duration} timer"
+      ] },
+    { "action": "setAlarm",
+      "say": [
+        "(set|create|make) [me] [a|an|the] alarm (for|at) {time}",
+        "(set|create|make) [me] [a|an] {time} alarm",
+        "wake me [up] (at|for) {time}",
+        "alarm (for|at) {time}"
+      ] },
+    { "action": "cancelTimer",
+      "say": ["(cancel|stop|delete|dismiss|clear|remove) [the|my|that|this] [current|running] timer"] },
+    { "action": "cancelAlarm",
+      "say": ["(cancel|stop|delete|dismiss|clear|remove|turn off) [the|my|that|this] [next] alarm"] },
+    { "action": "listAlarms",
+      "say": [
+        "(list|read|tell me|say|what are|whats|what's) [me] [the|my] [active] alarms",
+        "(what|which) alarms (do i have|are set|are on|are active)",
+        "do i have [any] alarms [set|on]",
+        "(what is|whats|what's|when is) [the|my] next alarm",
+        "what time is [the|my] [next] alarm"
+      ] },
+    { "action": "showAlarms",
+      "say": ["(show|open|go to|take me to) [me] [the|my] alarms [page|list|screen]"] },
     { "action": "pause",
       "say": ["(pause|stop) [the] [music|song|playback]"] },
     { "action": "restart",

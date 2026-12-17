@@ -4,6 +4,7 @@ import com.lukeneedham.bar.voice.bike.AudioFocus
 import com.lukeneedham.bar.voice.bike.BikeModeController
 import com.lukeneedham.bar.voice.bike.BikeModeForeground
 import com.lukeneedham.bar.voice.bike.BikeSettings
+import com.lukeneedham.bar.voice.bike.ClockLauncher
 import com.lukeneedham.bar.voice.bike.CommandExecutor
 import com.lukeneedham.bar.voice.bike.CurrentTime
 import kotlinx.datetime.LocalDateTime
@@ -47,6 +48,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val music = FakeMusic()
     val navigation = FakeNavigation()
     val apps = FakeAppLauncher()
+    val clock = FakeClock()
     val settings = FakeSettings()
     val notes = FakeNotes()
     val recorder = FakeRecorder()
@@ -58,7 +60,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     init {
         val player = FakePlayer()
         val contacts = ContactResolver(settings)
-        val executor = CommandExecutor(music, navigation, apps, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes)
+        val executor = CommandExecutor(music, navigation, apps, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes, clock)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
         session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), executor, scope)
         controller = BikeModeController(
@@ -190,6 +192,18 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
             opened += name
             return name.takeIf { it == "spotify" }
         }
+    }
+
+    class FakeClock : ClockLauncher {
+        val calls = mutableListOf<String>()
+        var works = true
+        var next: LocalDateTime? = null
+        override fun setTimer(seconds: Int): Boolean { calls += "timer $seconds"; return works }
+        override fun setAlarm(hour: Int, minute: Int): Boolean { calls += "alarm $hour:$minute"; return works }
+        override fun showAlarms(): Boolean { calls += "show alarms"; return works }
+        override fun nextAlarm(): LocalDateTime? = next
+        override fun cancelTimer(): Boolean { calls += "cancel timer"; return works }
+        override fun cancelAlarm(): Boolean { calls += "cancel alarm"; return works }
     }
 
     class FakeNavigation : NavigationLauncher {
