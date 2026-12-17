@@ -33,11 +33,21 @@ class BikeNotificationListener : NotificationListenerService() {
             return
         }
         val call = all.firstNotNullOfOrNull(::toCall)
-        if (call?.packageName != mutableCall.value?.packageName) {
-            val seen = all.joinToString { "${it.packageName}[${it.notification.category},${it.notification.flags}]" }
+        // Log whenever the set of notifications changes, so a call that is not recognised can be seen in the log.
+        val seen = all.joinToString { describe(it) }
+        if (seen != lastSeen || call?.packageName != mutableCall.value?.packageName) {
+            lastSeen = seen
             Logger.i("call=${call?.packageName} notifications=$seen", tag = "Call")
         }
         mutableCall.value = call
+    }
+
+    private var lastSeen = ""
+
+    private fun describe(sbn: StatusBarNotification): String {
+        val n = sbn.notification
+        val template = n.extras?.getString(Notification.EXTRA_TEMPLATE)?.substringAfterLast('$')
+        return "${sbn.packageName}[category=${n.category},flags=${n.flags},template=$template,tap=${n.contentIntent != null}]"
     }
 
     private fun toCall(sbn: StatusBarNotification): OngoingCall? {
