@@ -47,16 +47,21 @@ class BikeNotificationListener : NotificationListenerService() {
     private fun describe(sbn: StatusBarNotification): String {
         val n = sbn.notification
         val template = n.extras?.getString(Notification.EXTRA_TEMPLATE)?.substringAfterLast('$')
-        return "${sbn.packageName}[category=${n.category},flags=${n.flags},template=$template,tap=${n.contentIntent != null}]"
+        return "${sbn.packageName}[category=${n.category},flags=${n.flags},template=$template,channel=${n.channelId},tap=${n.contentIntent != null}]"
     }
 
     private fun toCall(sbn: StatusBarNotification): OngoingCall? {
         val notification = sbn.notification
         val extras = notification.extras
-        val isCall = notification.category == Notification.CATEGORY_CALL ||
-            extras?.getString(Notification.EXTRA_TEMPLATE)?.endsWith("CallStyle") == true
         val keepsShowing = notification.flags and
             (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) != 0
+        // Signal posts its call as an ongoing foreground-service notification with no category and no CallStyle
+        // (flags 98, seen on a Pixel 5), so a call app's foreground service with no other category counts too.
+        val isCallApp = sbn.packageName in CALL_APPS &&
+            notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0 &&
+            (notification.category == null || notification.category == Notification.CATEGORY_CALL)
+        val isCall = isCallApp || notification.category == Notification.CATEGORY_CALL ||
+            extras?.getString(Notification.EXTRA_TEMPLATE)?.endsWith("CallStyle") == true
         if (!isCall || !keepsShowing) return null
         // Some apps (Signal, while a call is being set up) post no tap action: open the app itself instead.
         val intent = notification.contentIntent
@@ -69,6 +74,9 @@ class BikeNotificationListener : NotificationListenerService() {
     class OngoingCall(val packageName: String, val open: PendingIntent)
 
     companion object {
+        /** Apps whose ongoing foreground-service notification is a call, whatever its category. */
+        private val CALL_APPS = setOf("org.thoughtcrime.securesms", "com.whatsapp", "org.telegram.messenger")
+
         private val mutableCall = MutableStateFlow<OngoingCall?>(null)
 
         /** The call in progress, if any. Only known while notification access is granted. */
