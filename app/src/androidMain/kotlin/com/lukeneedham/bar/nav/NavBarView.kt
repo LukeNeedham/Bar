@@ -20,7 +20,7 @@ import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
  * The bar drawn over the system's navigation bar: the most recent apps other than the one on screen, from the left edge, and
- * the search button (the circle) on the right. Long press the circle for a menu with Speak and Tasks. Plain views, since it lives in a window of the accessibility service, which has no
+ * the search button (the circle) on the right. Long press the circle for a menu with Speak and Tasks, and an app for its options. Plain views, since it lives in a window of the accessibility service, which has no
  * Compose host.
  */
 @SuppressLint("ViewConstructor")
@@ -33,6 +33,8 @@ class NavBarView(context: Context) : FrameLayout(context) {
     var onMic: (() -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var onApp: ((RecentApps.App) -> Unit)? = null
+    /** Long press of an app icon: the app, and the left edge of the icon on screen, which the menu lines up with. */
+    var onAppMenu: ((RecentApps.App, Int) -> Unit)? = null
     var onCall: (() -> Unit)? = null
     var onResult: ((RecentApps.App) -> Unit)? = null
 
@@ -132,6 +134,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
                     setPadding(dp(8), dp(8), dp(8), dp(8))
                     if (markFirst && index == 0) background = currentBackground()
                     setOnClickListener { Haptics.tap(it); onResult?.invoke(app) }
+                    setOnLongClickListener { longPressApp(it, app) }
                 },
             )
         }
@@ -166,9 +169,18 @@ class NavBarView(context: Context) : FrameLayout(context) {
                     contentDescription = app.label
                     setPadding(dp(8), dp(8), dp(8), dp(8))
                     setOnClickListener { Haptics.tap(it); onApp?.invoke(app) }
+                    setOnLongClickListener { longPressApp(it, app) }
                 },
             )
         }
+    }
+
+    private fun longPressApp(view: android.view.View, app: RecentApps.App): Boolean {
+        Haptics.longPress(view)
+        val location = IntArray(2)
+        view.getLocationOnScreen(location)
+        onAppMenu?.invoke(app, location[0])
+        return true
     }
 
     private fun button(icon: Int?, description: Int?) = ImageView(context).apply {

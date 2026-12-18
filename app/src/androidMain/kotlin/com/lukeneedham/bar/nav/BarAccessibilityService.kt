@@ -3,6 +3,7 @@ package com.lukeneedham.bar.nav
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityOptions
 import android.content.Intent
+import android.net.Uri
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
@@ -58,7 +59,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var refreshQueued = false
 
-    private var menuView: CircleMenuView? = null
+    private var menuView: android.view.View? = null
     private val lockScreen = LockScreenWatcher(this) { isLocked -> applyVisibility(isLocked) }
 
     override fun onServiceConnected() {
@@ -109,6 +110,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             }
             onMic = ::onMic
             onMenu = ::openMenu
+            onAppMenu = ::openAppMenu
             onCall = ::returnToCall
         }
         val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM }
@@ -217,6 +219,43 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             onTasks = {
                 closeMenu()
                 performGlobalAction(GLOBAL_ACTION_RECENTS)
+            }
+        }
+        val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, screenHeight(wm) - barHeight).apply {
+            gravity = Gravity.TOP
+        }
+        wm.addView(menu, params)
+        menuView = menu
+    }
+
+    /** Shows the options of [app], a long press on its icon, in a window above the bar lined up with the icon at [iconLeft]. */
+    private fun openAppMenu(app: RecentApps.App, iconLeft: Int) {
+        closeMenu()
+        val wm = getSystemService(WindowManager::class.java)
+        val barHeight = barParams?.height ?: return
+        val menu = AppMenuView(this, app.label, iconLeft).apply {
+            onClose = ::closeMenu
+            onOpen = {
+                closeMenu()
+                openApp(app)
+            }
+            onAppInfo = {
+                closeMenu()
+                runCatching {
+                    startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }.onFailure { Logger.w("could not open app info of ${app.packageName}", it) }
+            }
+            onUninstall = {
+                closeMenu()
+                runCatching {
+                    startActivity(
+                        Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }.onFailure { Logger.w("could not uninstall ${app.packageName}", it) }
             }
         }
         val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, screenHeight(wm) - barHeight).apply {
