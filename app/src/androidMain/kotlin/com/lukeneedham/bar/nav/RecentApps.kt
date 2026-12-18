@@ -18,7 +18,7 @@ object RecentApps {
 
     /**
      * The app on screen now, and up to [limit] of the most recently used apps from the last day, most recent first, not
-     * counting the one on screen. Android gives no list of running apps to ordinary apps, so this is built from usage events
+     * counting the one on screen. Bar itself counts like any other app, so its settings are one tap away. Android gives no list of running apps to ordinary apps, so this is built from usage events
      * (needs usage access). Runs off the main thread. A launcher on screen means the home screen, so there is no current app.
      */
     fun load(context: Context, limit: Int): Recents {
@@ -40,7 +40,6 @@ object RecentApps {
                 type != activityStopped &&
                 type != activityDestroyed
             ) continue
-            if (event.packageName == context.packageName) continue
             val live = liveActivities.getOrPut(event.packageName) { HashSet() }
             val activity = event.className.orEmpty()
             if (type == activityDestroyed) live.remove(activity) else live.add(activity)
