@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import com.lukeneedham.bar.MainActivity
 import com.lukeneedham.common.logger.Logger
 
 /** Works out which apps the user has recently had open, from the system's usage events. */
@@ -40,6 +41,9 @@ object RecentApps {
                 type != activityStopped &&
                 type != activityDestroyed
             ) continue
+            // Only Bar's settings page counts as using Bar. Its bar overlay is not an activity, and the microphone permission
+            // popup of Bike Mode is not Bar being opened, so neither makes Bar a recent app.
+            if (event.packageName == context.packageName && event.className != MainActivity::class.java.name) continue
             val live = liveActivities.getOrPut(event.packageName) { HashSet() }
             val activity = event.className.orEmpty()
             if (type == activityDestroyed) live.remove(activity) else live.add(activity)
