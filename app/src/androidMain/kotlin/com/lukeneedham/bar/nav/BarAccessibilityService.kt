@@ -56,6 +56,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var recentApps: List<RecentApps.App> = emptyList()
     private var nicknames: Map<String, String> = emptyMap()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
+    private var edgeBarHeight = 0
     private var refreshQueued = false
 
     private var menuView: CircleMenuView? = null
@@ -135,6 +136,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         navBar = null
         edgeViews.forEach { wm.removeView(it) }
         edgeViews.clear()
+        edgeBarHeight = 0
     }
 
     private fun overlayParams(width: Int, height: Int) = WindowManager.LayoutParams(
@@ -150,6 +152,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     /** Strips down both side edges, above the bar, whose inward swipe goes Back, as the system's gesture would. */
     private fun addEdgeSwipes(wm: WindowManager, barHeight: Int) {
         val screenHeight = screenHeight(wm)
+        edgeBarHeight = barHeight
         listOf(false, true).forEach { fromRight ->
             val view = EdgeSwipeView(this, fromRight).apply {
                 onSwipe = { performGlobalAction(GLOBAL_ACTION_BACK) }
@@ -159,6 +162,31 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             }
             wm.addView(view, params)
             edgeViews.add(view)
+        }
+        updateEdgeHeight()
+    }
+
+    /**
+     * Ends the edge strips at the top of the keyboard while one is showing: a strip swallows every touch on it, so over the
+     * keyboard it would eat the taps on the keys at the screen's edge.
+     */
+    private fun updateEdgeHeight() {
+        if (edgeViews.isEmpty()) return
+        val wm = getSystemService(WindowManager::class.java)
+        val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        val bottom = if (keyboard != null) {
+            val bounds = Rect()
+            keyboard.getBoundsInScreen(bounds)
+            bounds.top
+        } else {
+            screenHeight(wm) - edgeBarHeight
+        }
+        val height = bottom.coerceAtLeast(1)
+        edgeViews.forEach { view ->
+            val params = view.layoutParams as WindowManager.LayoutParams
+            if (params.height == height) return@forEach
+            params.height = height
+            wm.updateViewLayout(view, params)
         }
     }
 
@@ -297,6 +325,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** Moves the panel to sit on the keyboard, and closes the search once the keyboard has gone (Back hides it). */
     private fun updateKeyboard() {
+        updateEdgeHeight()
         if (searchPanel == null) return
         val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
         if (keyboard == null) {
