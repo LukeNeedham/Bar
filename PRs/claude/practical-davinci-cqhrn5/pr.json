@@ -1,0 +1,4 @@
+{
+  "session": "https://claude.ai/code/session_011Hqj23vu9B7zUReY4H7CdG",
+  "description": "Search no longer uses the system keyboard or a text input: the panel shows the typed text above the app's own keyboard of letters and a spacebar. Backspace sits beside the text, and cancel (X) and open (square with arrow, opens the best match) sit either side of the spacebar. The search opens on the first tap of the circle instead of waiting out the double-tap timeout; a second tap within it closes the search and goes to the previous app."
+}
