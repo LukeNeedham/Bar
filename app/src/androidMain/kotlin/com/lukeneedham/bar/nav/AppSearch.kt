@@ -33,13 +33,12 @@ class AppSearch(apps: List<RecentApps.App>) {
     }
 
     companion object {
-        /** Every app that has a launcher icon, except Bar itself. Runs off the main thread. */
+        /** Every app that has a launcher icon, Bar included. Runs off the main thread. */
         fun load(context: Context): AppSearch {
             val packages = context.packageManager
             val launchable = packages.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             val apps = launchable
                 .map { it.activityInfo.packageName to it }
-                .filter { it.first != context.packageName }
                 .distinctBy { it.first }
                 .map { (pkg, info) -> RecentApps.App(pkg, info.loadLabel(packages).toString(), info.loadIcon(packages)) }
             return AppSearch(apps)
