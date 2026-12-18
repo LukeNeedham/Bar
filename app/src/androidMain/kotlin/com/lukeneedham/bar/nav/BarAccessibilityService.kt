@@ -58,6 +58,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var refreshQueued = false
 
+    private var menuView: CircleMenuView? = null
     private val lockScreen = LockScreenWatcher(this) { isLocked -> applyVisibility(isLocked) }
 
     override fun onServiceConnected() {
@@ -107,6 +108,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 openApp(app)
             }
             onMic = ::onMic
+            onMenu = ::openMenu
             onCall = ::returnToCall
         }
         val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM }
@@ -124,6 +126,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     }
 
     private fun removeViews(wm: WindowManager) {
+        closeMenu()
         closeSearch()
         voiceStateJob?.cancel()
         callJob?.cancel()
@@ -168,7 +171,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** The bar and its edge swipes are hidden on the lock screen, where the system's own navigation bar is not the bar's to replace. */
     private fun applyVisibility(isLocked: Boolean) {
-        if (isLocked) closeSearch()
+        if (isLocked) {
+            closeMenu()
+            closeSearch()
+        }
         val visibility = if (isLocked) View.GONE else View.VISIBLE
         navBar?.visibility = visibility
         edgeViews.forEach { it.visibility = visibility }
@@ -195,6 +201,35 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                     ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     ?.let { launch -> runCatching { startActivity(launch) } }
             }
+    }
+
+    /** Shows the long press menu of the circle in a window over the screen above the bar, so the bar stays tappable. */
+    private fun openMenu() {
+        if (menuView != null) return
+        val wm = getSystemService(WindowManager::class.java)
+        val barHeight = barParams?.height ?: return
+        val menu = CircleMenuView(this).apply {
+            onClose = ::closeMenu
+            onSpeak = {
+                closeMenu()
+                onMic()
+            }
+            onTasks = {
+                closeMenu()
+                performGlobalAction(GLOBAL_ACTION_RECENTS)
+            }
+        }
+        val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, screenHeight(wm) - barHeight).apply {
+            gravity = Gravity.TOP
+        }
+        wm.addView(menu, params)
+        menuView = menu
+    }
+
+    private fun closeMenu() {
+        val menu = menuView ?: return
+        menuView = null
+        getSystemService(WindowManager::class.java).removeView(menu)
     }
 
     /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
@@ -283,6 +318,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     }
 
     private fun closeSearch() {
+        closeMenu()
         val root = searchRoot ?: return
         searchRoot = null
         searchPanel = null
