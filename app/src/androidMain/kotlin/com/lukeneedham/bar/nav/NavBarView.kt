@@ -15,7 +15,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupMenu
 import com.lukeneedham.bar.R
 import com.lukeneedham.bar.voice.VoiceSessionState
 
@@ -32,6 +31,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
     var onTaskSwitcher: (() -> Unit)? = null
     var onPreviousApp: (() -> Unit)? = null
     var onMic: (() -> Unit)? = null
+    var onMenu: (() -> Unit)? = null
     var onApp: ((RecentApps.App) -> Unit)? = null
     var onCall: (() -> Unit)? = null
     var onResult: ((RecentApps.App) -> Unit)? = null
@@ -76,7 +76,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
         )
         circleButton = button(R.drawable.ic_nav_search, R.string.nav_search).apply {
             setOnClickListener { Haptics.tap(it); onSearchTap() }
-            setOnLongClickListener { Haptics.longPress(it); cancelPendingTap(); showMenu(it); true }
+            setOnLongClickListener { Haptics.longPress(it); cancelPendingTap(); onMenu?.invoke(); true }
         }
         row.addView(circleButton)
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -108,22 +108,6 @@ class NavBarView(context: Context) : FrameLayout(context) {
         }
         pendingSearch = search
         tapHandler.postDelayed(search, ViewConfiguration.getDoubleTapTimeout().toLong())
-    }
-
-    /** The long press menu of the circle: Speak runs one voice command, Tasks opens the system's task switcher. */
-    private fun showMenu(anchor: android.view.View) {
-        PopupMenu(context, anchor, Gravity.END).apply {
-            menu.add(0, MENU_SPEAK, 0, R.string.nav_menu_speak)
-            menu.add(0, MENU_TASKS, 1, R.string.nav_menu_tasks)
-            setOnMenuItemClickListener {
-                when (it.itemId) {
-                    MENU_SPEAK -> onMic?.invoke()
-                    MENU_TASKS -> onTaskSwitcher?.invoke()
-                }
-                true
-            }
-            show()
-        }
     }
 
     private fun cancelPendingTap() {
@@ -216,7 +200,5 @@ class NavBarView(context: Context) : FrameLayout(context) {
     private companion object {
         /** Wide enough to be a touch target: 48dp. */
         const val BUTTON_DP = 48
-        const val MENU_SPEAK = 1
-        const val MENU_TASKS = 2
     }
 }
