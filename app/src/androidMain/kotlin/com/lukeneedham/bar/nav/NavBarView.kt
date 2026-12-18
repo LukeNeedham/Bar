@@ -6,8 +6,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.os.Handler
-import android.os.Looper
+import android.os.SystemClock
 import android.view.ViewConfiguration
 import android.view.Gravity
 import android.view.ViewGroup
@@ -76,48 +75,39 @@ class NavBarView(context: Context) : FrameLayout(context) {
         )
         circleButton = button(R.drawable.ic_nav_search, R.string.nav_search).apply {
             setOnClickListener { Haptics.tap(it); onSearchTap() }
-            setOnLongClickListener { Haptics.longPress(it); cancelPendingTap(); onMenu?.invoke(); true }
+            setOnLongClickListener { Haptics.longPress(it); onMenu?.invoke(); true }
         }
         row.addView(circleButton)
         addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    private val tapHandler = Handler(Looper.getMainLooper())
-    private var pendingSearch: Runnable? = null
     private var searching = false
     private var voiceState = VoiceSessionState.Idle
 
-    /** One tap opens the search, but only once it is clear no second tap follows: two taps go back to the previous app. */
+    private var searchOpenedAt = 0L
+
+    /**
+     * One tap opens the search at once, without waiting to see whether a second tap follows. A second tap soon after closes it
+     * again and goes back to the previous app; a later one just closes it.
+     */
     private fun onSearchTap() {
         if (voiceState != VoiceSessionState.Idle) {
             onMic?.invoke()
             return
         }
         if (searching) {
+            val quick = SystemClock.uptimeMillis() - searchOpenedAt <= ViewConfiguration.getDoubleTapTimeout()
             onCloseSearch?.invoke()
+            if (quick) onPreviousApp?.invoke()
             return
         }
-        if (pendingSearch != null) {
-            cancelPendingTap()
-            onPreviousApp?.invoke()
-            return
-        }
-        val search = Runnable {
-            pendingSearch = null
-            onSearch?.invoke()
-        }
-        pendingSearch = search
-        tapHandler.postDelayed(search, ViewConfiguration.getDoubleTapTimeout().toLong())
-    }
-
-    private fun cancelPendingTap() {
-        pendingSearch?.let { tapHandler.removeCallbacks(it) }
-        pendingSearch = null
+        searchOpenedAt = SystemClock.uptimeMillis()
+        onSearch?.invoke()
     }
 
     /**
      * While searching, the whole bar is one scrolling line of the apps that match: [apps], the best match (the one the
-     * Go key opens) on a lighter plate if [markFirst]. [hideResults] brings the usual bar back.
+     * open key opens) on a lighter plate if [markFirst]. [hideResults] brings the usual bar back.
      */
     fun showResults(apps: List<RecentApps.App>, markFirst: Boolean) {
         searching = true
