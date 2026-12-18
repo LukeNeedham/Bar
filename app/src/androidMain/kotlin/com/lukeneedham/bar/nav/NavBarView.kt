@@ -117,7 +117,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
 
     /**
      * While searching, the whole bar is one scrolling line of the apps that match: [apps], the best match (the one the
-     * keyboard's action key opens) on a lighter plate if [markFirst]. [hideResults] brings the usual bar back.
+     * Go key opens) on a lighter plate if [markFirst]. [hideResults] brings the usual bar back.
      */
     fun showResults(apps: List<RecentApps.App>, markFirst: Boolean) {
         searching = true

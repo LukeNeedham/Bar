@@ -4,20 +4,17 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.text.Editable
-import android.text.InputType
-import android.text.TextWatcher
 import android.view.Gravity
-import android.view.KeyEvent
-import android.view.inputmethod.EditorInfo
-import android.widget.EditText
+import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import com.lukeneedham.bar.R
 
 /**
- * The search field, shown just above the system keyboard. The apps that match it are shown in the bar below the keyboard;
- * the keyboard's action key opens the first of them.
+ * The search: the text typed so far above the app's own keyboard of letters, a spacebar and a backspace. There is no system
+ * keyboard and no text input, so the panel never takes focus. The apps that match are shown in the bar below it; the Go key
+ * opens the first of them.
  */
 @SuppressLint("ViewConstructor")
 class SearchPanelView(context: Context) : LinearLayout(context) {
@@ -26,57 +23,38 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     var onOpen: ((RecentApps.App) -> Unit)? = null
     var onClose: (() -> Unit)? = null
 
-    private val density = resources.displayMetrics.density
+    /** The app the Go key opens: the best match, or none while nothing is typed. */
+    var firstMatch: RecentApps.App? = null
 
-    /** Back closes the search even while the keyboard is up, which is when the view would not otherwise see the key. */
-    private val field = object : EditText(context) {
-        override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean {
-            if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
-                onClose?.invoke()
-                return true
-            }
-            return super.onKeyPreIme(keyCode, event)
-        }
-    }
+    private val density = resources.displayMetrics.density
+    private var query = ""
+    private val queryView = TextView(context)
 
     init {
         orientation = VERTICAL
         // A tap on the panel itself is not a tap outside it, which closes the search.
         isClickable = true
-        setPadding(dp(8), dp(10), dp(8), dp(10))
+        setPadding(dp(6), dp(10), dp(6), dp(6))
         background = GradientDrawable().apply {
             setColor(context.getColor(R.color.nav_bar_background))
             cornerRadii = floatArrayOf(dp(16).toFloat(), dp(16).toFloat(), dp(16).toFloat(), dp(16).toFloat(), 0f, 0f, 0f, 0f)
         }
-        field.apply {
-            hint = context.getString(R.string.search_hint)
-            setHintTextColor(Color.argb(180, 255, 255, 255))
+        queryView.apply {
             setTextColor(Color.WHITE)
             textSize = 16f
             maxLines = 1
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            imeOptions = EditorInfo.IME_ACTION_GO or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), 0, dp(8), 0)
             background = GradientDrawable().apply {
                 cornerRadius = dp(22).toFloat()
                 setColor(Color.argb(60, 255, 255, 255))
             }
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-                override fun afterTextChanged(s: Editable?) {
-                    onQuery?.invoke(s?.toString().orEmpty())
-                }
-            })
-            setOnEditorActionListener { _, _, _ ->
-                firstMatch?.let { onOpen?.invoke(it) }
-                true
-            }
         }
+        showQuery()
         val fieldRow = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(field, LayoutParams(0, dp(44), 1f))
+            addView(queryView, LayoutParams(0, dp(44), 1f))
             addView(
                 ImageView(context).apply {
                     setImageResource(R.drawable.ic_nav_close)
@@ -88,22 +66,76 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             )
         }
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+
+        val letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+        letterRows.forEachIndexed { index, letters ->
+            val row = keyRow()
+            // The last row's backspace sits at the right end.
+            letters.forEach { row.addView(key(it.toString(), 1f) { type(it.toString()) }) }
+            if (index == letterRows.lastIndex) {
+                row.addView(key("⌫", 1.5f, description = R.string.search_backspace) { backspace() })
+            }
+            if (index == 1) {
+                // Pad the middle row so its keys line up under the top row's.
+                row.setPadding(dp(14), 0, dp(14), 0)
+            }
+            addView(row, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
+        }
+        val bottom = keyRow()
+        bottom.addView(key(context.getString(R.string.search_space), 6f) { type(" ") })
+        bottom.addView(key(context.getString(R.string.search_go), 2f) { firstMatch?.let { onOpen?.invoke(it) } })
+        addView(bottom, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
     }
 
-    /** The app the keyboard's action key opens: the best match, or none while nothing is typed. */
-    var firstMatch: RecentApps.App? = null
-
     /** What has been typed so far. */
-    fun query() = field.text.toString()
+    fun query() = query
 
-    /** Puts the cursor in the field and asks for the keyboard. */
-    fun focusField() {
-        field.requestFocus()
-        field.post {
-            val imm = context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
-            imm.showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+    private fun type(text: String) {
+        query += text
+        changed()
+    }
+
+    private fun backspace() {
+        if (query.isEmpty()) return
+        query = query.dropLast(1)
+        changed()
+    }
+
+    private fun changed() {
+        showQuery()
+        onQuery?.invoke(query)
+    }
+
+    private fun showQuery() {
+        if (query.isEmpty()) {
+            queryView.text = context.getString(R.string.search_hint)
+            queryView.setTextColor(Color.argb(180, 255, 255, 255))
+        } else {
+            queryView.text = query
+            queryView.setTextColor(Color.WHITE)
         }
     }
 
+    private fun keyRow() = LinearLayout(context).apply { orientation = HORIZONTAL }
+
+    private fun key(label: String, weight: Float, description: Int? = null, onTap: () -> Unit): View =
+        TextView(context).apply {
+            text = label
+            description?.let { contentDescription = context.getString(it) }
+            setTextColor(Color.WHITE)
+            textSize = 18f
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.argb(60, 255, 255, 255))
+            }
+            setOnClickListener { Haptics.tap(it); onTap() }
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
+        }
+
     private fun dp(value: Int) = (value * density).toInt()
+
+    private companion object {
+        const val KEY_HEIGHT_DP = 48
+    }
 }
