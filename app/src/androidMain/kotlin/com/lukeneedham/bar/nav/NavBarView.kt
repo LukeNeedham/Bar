@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Handler
@@ -163,6 +165,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
             appRow.addView(
                 button(null, null).apply {
                     setImageDrawable(app.icon)
+                    colorFilter = grayscale
                     contentDescription = app.label
                     setPadding(dp(8), dp(8), dp(8), dp(8))
                     setOnClickListener { Haptics.tap(it); onApp?.invoke(app) }
@@ -194,6 +197,9 @@ class NavBarView(context: Context) : FrameLayout(context) {
         content,
         GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) },
     )
+
+    /** The default bar's app icons are drawn in grey scale; the search results keep their colours. */
+    private val grayscale = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
 
     private fun dp(value: Int) = (value * density).toInt()
 
