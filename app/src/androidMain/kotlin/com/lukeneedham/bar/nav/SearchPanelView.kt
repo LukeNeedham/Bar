@@ -13,8 +13,8 @@ import com.lukeneedham.bar.R
 
 /**
  * The search: the text typed so far above the app's own keyboard of letters, a spacebar and a backspace. There is no system
- * keyboard and no text input, so the panel never takes focus. The apps that match are shown in the bar below it; the open key
- * opens the first of them.
+ * keyboard and no text input, so the panel never takes focus. The apps that match are shown in the bar below it; the square key
+ * beside the text, which shows its icon, opens the first of them.
  */
 @SuppressLint("ViewConstructor")
 class SearchPanelView(context: Context) : LinearLayout(context) {
@@ -23,12 +23,20 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     var onOpen: ((RecentApps.App) -> Unit)? = null
     var onClose: (() -> Unit)? = null
 
-    /** The app the open key opens: the best match, or none while nothing is typed. */
+    /** The app the square key beside the text opens: the best match, or none while nothing is typed. */
     var firstMatch: RecentApps.App? = null
+        set(value) {
+            field = value
+            // The bar shows the same icon, so the key gets a copy of its own rather than sharing one drawable's state.
+            appKey.setImageDrawable(value?.icon?.constantState?.newDrawable()?.mutate() ?: value?.icon)
+            appKey.contentDescription = value?.label
+            appKey.alpha = if (value == null) 0.4f else 1f
+        }
 
     private val density = resources.displayMetrics.density
     private var query = ""
     private val queryView = TextView(context)
+    private val appKey = ImageView(context)
 
     init {
         orientation = VERTICAL
@@ -55,11 +63,15 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(6), 0, dp(6), dp(2))
-            addView(queryView, LayoutParams(0, dp(32), 1f))
-            addView(
-                iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, dp(56), dp(32)) { backspace() },
-                LayoutParams(dp(56), dp(32)).apply { leftMargin = dp(6) },
-            )
+            addView(queryView, LayoutParams(0, dp(40), 1f))
+            appKey.apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+                background = keyBackground()
+                alpha = 0.4f
+                setOnClickListener { firstMatch?.let { app -> Haptics.tap(it); onOpen?.invoke(app) } }
+            }
+            addView(appKey, LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(6) })
         }
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
@@ -74,9 +86,9 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         }
         // Cancel and Go have the same weight, which keeps the spacebar centred between them.
         val bottom = keyRow()
-        bottom.addView(iconKey(R.drawable.ic_nav_close, R.string.search_close, 0, 0, weight = 2f) { onClose?.invoke() })
+        bottom.addView(iconKey(R.drawable.ic_nav_close, R.string.search_close, weight = 2f) { onClose?.invoke() })
         bottom.addView(key(context.getString(R.string.search_space), 6f) { type(" ") })
-        bottom.addView(iconKey(R.drawable.ic_nav_open, R.string.search_go, 0, 0, weight = 2f) { firstMatch?.let { onOpen?.invoke(it) } })
+        bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, weight = 2f) { backspace() })
         addView(bottom, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
     }
 
@@ -127,17 +139,15 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
         }
 
-    /** A key drawn as an icon. A [width] of 0 means it takes its [weight] of the row. */
-    private fun iconKey(icon: Int, description: Int, width: Int, height: Int, weight: Float = 0f, onTap: () -> Unit): View =
+    /** A key drawn as an icon, taking its [weight] of the row. */
+    private fun iconKey(icon: Int, description: Int, weight: Float, onTap: () -> Unit): View =
         ImageView(context).apply {
             setImageResource(icon)
             contentDescription = context.getString(description)
             scaleType = ImageView.ScaleType.CENTER
             background = keyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
-            if (width == 0) {
-                layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
-            }
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
         }
 
     private fun dp(value: Int) = (value * density).toInt()
