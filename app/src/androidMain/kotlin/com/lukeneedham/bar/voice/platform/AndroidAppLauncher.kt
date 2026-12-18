@@ -15,7 +15,6 @@ class AndroidAppLauncher(private val context: Context) : AppLauncher {
         val packages = context.packageManager
         val apps = packages
             .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-            .filter { it.activityInfo.packageName != context.packageName }
             .map { it to it.loadLabel(packages).toString() }
         val match = best(apps, wanted) ?: return null
         val intent = packages.getLaunchIntentForPackage(match.first.activityInfo.packageName) ?: return null
