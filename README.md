@@ -10,7 +10,7 @@ A navigation bar made of your recent apps, with app search.
 ## Description
 
 Bar replaces the system's 3-button navigation bar with one of its own: your three most recent apps (not the one on
-screen), so switching apps is one tap at the bottom of the screen, listed from the left edge, with a search circle on the
+screen; Bar counts too, but only its settings page, so they are one tap away), so switching apps is one tap at the bottom of the screen, listed from the left edge, with a search circle on the
 right. Long press an app icon for its options (open, app info, uninstall). Double tap the circle to jump back to the app you were in before, or long press it for a menu with Speak (a voice command) and Tasks (the system's task switcher). Tap the circle and type part of an app's name with the system keyboard: the apps that match, ranked much as the KISS launcher ranks them (letters in order, with a bonus for word starts and letters together), scroll along the bar in place of the usual icons (your recent apps, in order, while nothing is typed). Tap one, or press the keyboard's action key to open the best match. Each app can be given nicknames on the App nicknames page of the settings, and searching for a nickname finds the app too. Swipe in from either side edge to go Back, as gesture
 navigation does.
 
