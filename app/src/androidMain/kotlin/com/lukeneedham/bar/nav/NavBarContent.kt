@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.lukeneedham.bar.R
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.VoiceSessionState
+import kotlinx.coroutines.delay
 
 /**
  * The bar drawn over the system's navigation bar: the most recent apps other than the one on screen, from the left edge, and the
@@ -61,15 +63,25 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
 /**
  * The apps along the bar: the recent apps, or the matches while searching. One list for both, keyed by app, so changing over to the search
  * is an animation and not a swap: the icons that stay gain their colours and the new ones slide in from the right, while the ones that
- * go fade out and the rest move over. Only an app that comes after the first frame slides in, so the first drawing of the bar is still.
+ * go fade out and the rest move over. Only an app that the list gains after the first frame slides in, and only for a moment after the
+ * list changed: an app that scrolling brings into view is not new and stays where it is.
  */
 @Composable
 private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modifier) {
     val shown = (state.results ?: state.apps).distinctBy { it.packageName }
+    val names = shown.map { it.packageName }
     var settled by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         withFrameNanos { }
         settled = true
+    }
+    val previous = remember { PreviousNames() }
+    val gained = remember(names) { if (settled) names.toSet() - previous.names else emptySet() }
+    SideEffect { previous.names = names.toSet() }
+    var expired by remember(names) { mutableStateOf(false) }
+    LaunchedEffect(names) {
+        delay(NewAppMs)
+        expired = true
     }
     LazyRow(
         modifier = modifier,
@@ -77,7 +89,6 @@ private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier:
         userScrollEnabled = state.searching,
     ) {
         itemsIndexed(shown, key = { _, app -> app.packageName }) { index, app ->
-            val slidesIn = remember { settled }
             NavBarAppButton(
                 app = app,
                 grayscale = !state.searching,
@@ -85,11 +96,17 @@ private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier:
                 onClick = { if (state.searching) callbacks.onResult(app) else callbacks.onApp(app) },
                 onLongPress = { left -> if (state.searching) callbacks.onResultLongPress(app, left) else callbacks.onAppLongPress(app, left) },
                 modifier = Modifier.animateItem(),
-                slidesIn = slidesIn,
+                slidesIn = !expired && app.packageName in gained,
             )
         }
     }
 }
+
+/** The apps of the list before the one drawn now, to tell which are new. Not state: nothing draws from it. */
+private class PreviousNames(var names: Set<String> = emptySet())
+
+/** How long an app counts as new after the list gained it, which is the time it takes to slide in and then some. */
+private const val NewAppMs = 600L
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable

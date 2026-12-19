@@ -43,7 +43,9 @@ the only place with fake apps. A long press reports the left edge of the button 
 
 The recent apps and the matches are one keyed `LazyRow` (`AppButtons` in `NavBarContent.kt`, key = package), so opening the search animates instead of swapping:
 the icons that stay gain their colours (`NavBarAppButton` animates the saturation), the plate of the best match fades in, the apps that are new slide in from the
-right (`slidesIn`, only for an app that comes after the first frame, so the first drawing is still), the ones that go fade out and the rest move over (`animateItem`).
+right (`slidesIn`, only for an app the *list* gained after the first frame, and only for 600 ms after the change: an app that scrolling brings into view is composed for the first time too, but is not new, and must not slide), the ones that go fade out and the rest move over (`animateItem`).
+
+- An item pays only for what it uses: the slide animation exists only on an app that slides in, so scrolling a long list creates none.
 
 ## Adding to the bar
 

@@ -38,8 +38,9 @@ internal fun NavBarAppButton(
     slidesIn: Boolean = false,
 ) {
     val saturation by animateFloatAsState(if (grayscale) 0f else 1f, tween(ColourMs), label = "saturation")
-    val slide = remember { Animatable(if (slidesIn) 1f else 0f) }
-    LaunchedEffect(Unit) { slide.animateTo(0f, tween(SlideMs, easing = FastOutSlowInEasing)) }
+    // Only an app that slides in has an animation at all: a list of many apps being scrolled pays for nothing it does not use.
+    val slide = remember { if (slidesIn) Animatable(1f) else null }
+    if (slide != null) LaunchedEffect(Unit) { slide.animateTo(0f, tween(SlideMs, easing = FastOutSlowInEasing)) }
     val slideDistance = with(LocalDensity.current) { SlideDistance.toPx() }
     // Each image has its own colour filter, so one app's icon can never colour another's.
     val filter = if (saturation >= 1f) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) })
@@ -48,7 +49,7 @@ internal fun NavBarAppButton(
         onLongPress = onLongPress,
         description = app.label,
         plate = marked,
-        modifier = modifier.graphicsLayer { translationX = slide.value * slideDistance },
+        modifier = if (slide == null) modifier else modifier.graphicsLayer { translationX = slide.value * slideDistance },
     ) {
         Image(app.icon, app.label, colorFilter = filter, modifier = Modifier.padding(8.dp).fillMaxSize())
     }
