@@ -20,6 +20,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** The two kinds of voice input, never guessed from what was said: the entry the user chose decides. */
+enum class VoiceMode {
+    /** A command for Bar to act on, whose answer is spoken. */
+    Command,
+
+    /** Text for the app on screen, which Bar only inserts. */
+    Dictation,
+}
+
 /** Where one voice command, started from the mic button of the bar, is. */
 enum class VoiceSessionState {
     Idle,

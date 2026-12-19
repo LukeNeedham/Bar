@@ -22,6 +22,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.lukeneedham.bar.ui.theme.AppTheme
+import com.lukeneedham.bar.voice.VoiceMode
 import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
@@ -35,7 +36,9 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     var onCloseSearch: (() -> Unit)? = null
     var onTaskSwitcher: (() -> Unit)? = null
     var onPreviousApp: (() -> Unit)? = null
+    /** A tap on the circle while the phone listens: it stops whichever kind of voice input is going. */
     var onMic: (() -> Unit)? = null
+    var onDictationMic: (() -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var onApp: ((RecentApps.App) -> Unit)? = null
     /** Long press of an app icon: the app, and the left edge of the icon on screen, which the menu lines up with. */
@@ -74,6 +77,7 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
         onCircleTap = { Haptics.tap(this); onSearchTap() },
         onCircleLongPress = { Haptics.longPress(this); onMenu?.invoke() },
         onCall = { Haptics.tap(this); onCall?.invoke() },
+        onDictationMic = { Haptics.tap(this); onDictationMic?.invoke() },
         onApp = { Haptics.tap(this); appOf(it)?.let { app -> onApp?.invoke(app) } },
         onAppLongPress = { app, left -> Haptics.longPress(this); appOf(app)?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
         onResult = { Haptics.tap(this); appOf(it)?.let { app -> onResult?.invoke(app) } },
@@ -153,8 +157,13 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     }
 
     /** The circle is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
-    fun setVoiceState(voice: VoiceSessionState) {
-        state = state.copy(voice = voice)
+    fun setVoiceState(voice: VoiceSessionState, mode: VoiceMode) {
+        state = state.copy(voice = voice, mode = mode)
+    }
+
+    /** The dictation mic beside the circle. */
+    fun setDictationMic(shown: Boolean) {
+        if (state.dictationMic != shown) state = state.copy(dictationMic = shown)
     }
 
     /** The green phone at the right of the bar, shown while a call is going on. */

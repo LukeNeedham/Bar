@@ -1,6 +1,8 @@
 package com.lukeneedham.bar.voice.di
 
+import com.lukeneedham.bar.di.KoinQualifier
 import com.lukeneedham.bar.voice.VoiceSession
+import com.lukeneedham.bar.voice.dictation.DictationSession
 import com.lukeneedham.bar.voice.bike.BikeModeController
 import com.lukeneedham.bar.voice.bike.CommandExecutor
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
@@ -19,6 +21,7 @@ import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /** The platform independent bindings of the voice commands. The platform ones are in `AndroidVoiceModule`. */
@@ -33,6 +36,7 @@ object VoiceKoinModules {
         singleOf(::VoiceMessageFlow)
         singleOf(::BikeModeController)
         singleOf(::VoiceSession)
+        single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get()) }
         single<LlmClient> { KtorLlmClient(get(), get()) }
     }
 

@@ -24,7 +24,13 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import com.lukeneedham.bar.MainActivity
 import com.lukeneedham.bar.nicknames.NicknameRepository
+import com.lukeneedham.bar.voice.VoiceMode
 import com.lukeneedham.bar.voice.VoiceSession
+import com.lukeneedham.bar.voice.VoiceSessionState
+import com.lukeneedham.bar.voice.dictation.DictationEvent
+import com.lukeneedham.bar.voice.dictation.DictationPhase
+import com.lukeneedham.bar.voice.dictation.DictationSession
+import com.lukeneedham.bar.voice.platform.AccessibilityFieldInserter
 import com.lukeneedham.bar.voice.platform.BikeNotificationListener
 import com.lukeneedham.bar.voice.platform.MicPermissionActivity
 import com.lukeneedham.common.logger.Logger
@@ -33,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.Executors
@@ -42,16 +49,26 @@ import org.koin.core.component.inject
 /**
  * Covers the system's 3-button navigation bar with a [NavBarView] of the mic, recent apps and search, and puts a thin [EdgeSwipeView]
  * down each side edge whose inward swipe goes Back. All of it only in portrait, only with 3-button navigation, and not on the
- * lock screen. A mic button on the bar runs one voice command at a time. The search button swaps the bar for a
+ * lock screen. The long press menu of the circle runs one voice command at a time (Command), or dictates into the field that has
+ * the focus (Dictate), whose mic button is on the bar while a keyboard is up and whose chip floats above the keyboard. The search button swaps the bar for a
  * [SearchPanelView] with its own keyboard, to open any installed app by name.
  */
 class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val voice: VoiceSession by inject()
+    private val dictation: DictationSession by inject()
+    private val fieldInserter: AccessibilityFieldInserter by inject()
     private val nicknameRepository: NicknameRepository by inject()
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var voiceStateJob: Job? = null
     private var callJob: Job? = null
+    private var chipView: DictationChipView? = null
+    /** What the chip says once dictation is over: the insert with Undo, or what went wrong. Null while there is nothing to say. */
+    private var chipMessage: DictationChipState? = null
+    private val dismissChip = Runnable {
+        chipMessage = null
+        updateChip()
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private var navBar: NavBarView? = null
@@ -88,6 +105,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 searchPanel?.let { panel -> showMatches(panel.query()) }
             }
             .launchIn(uiScope)
+        fieldInserter.attach(this)
+        dictation.events.onEach(::onDictationEvent).launchIn(uiScope)
         lockScreen.start()
         isConnected = true
         sync()
@@ -121,7 +140,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 closeSearch()
                 openApp(app)
             }
-            onMic = ::onMic
+            onMic = ::onCircleVoiceTap
+            onDictationMic = ::onDictateEntry
             onMenu = ::openMenu
             onAppMenu = ::openAppMenu
             onCall = ::returnToCall
@@ -131,7 +151,11 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         barParams = params
         navBar = bar
         voiceStateJob?.cancel()
-        voiceStateJob = voice.state.onEach { bar.setVoiceState(it) }.launchIn(uiScope)
+        voiceStateJob = combine(voice.state, dictation.state) { _, _ -> }.onEach {
+            pushVoiceState()
+            updateDictationMic()
+            updateChip()
+        }.launchIn(uiScope)
         callJob?.cancel()
         callJob = BikeNotificationListener.call.onEach { bar.setCallOngoing(it != null) }.launchIn(uiScope)
         addEdgeSwipes(wm, height)
@@ -148,6 +172,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         voiceStateJob?.cancel()
         callJob?.cancel()
         voice.cancel()
+        dictation.cancel()
+        handler.removeCallbacks(dismissChip)
+        chipMessage = null
+        hideChip()
         navBar?.let { wm.removeView(it); it.destroy() }
         navBar = null
         edgeViews.forEach { wm.removeView(it) }
@@ -254,9 +282,13 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val barHeight = barParams?.height ?: return
         val menu = CircleMenuView(this).apply {
             onClose = ::closeMenu
-            onSpeak = {
+            onCommand = {
                 closeMenu()
-                onMic()
+                onCommandEntry()
+            }
+            onDictate = {
+                closeMenu()
+                onDictateEntry()
             }
             onTasks = {
                 closeMenu()
@@ -332,9 +364,151 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         getSystemService(WindowManager::class.java).removeView(menu)
     }
 
-    /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
-    private fun onMic() {
-        if (MicPermissionActivity.hasMicPermission(this)) voice.onMicTap() else MicPermissionActivity.launch(this)
+    private fun isDictating() = dictation.state.value.phase != DictationPhase.Idle
+
+    /** A tap on the circle while the phone listens or works: it stops whichever kind of voice input is going. */
+    private fun onCircleVoiceTap() {
+        if (isDictating()) dictation.onTap() else onCommandEntry()
+    }
+
+    /**
+     * The entry of Command. The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it
+     * did. A mode is never changed while it listens, so while dictating this only stops the dictation.
+     */
+    private fun onCommandEntry() {
+        when {
+            isDictating() -> dictation.onTap()
+            MicPermissionActivity.hasMicPermission(this) -> voice.onMicTap()
+            else -> MicPermissionActivity.launch(this)
+        }
+    }
+
+    /** The entry of Dictate, from the menu and from the mic on the bar. While a command is going this only stops the command. */
+    private fun onDictateEntry() {
+        when {
+            voice.state.value != VoiceSessionState.Idle -> voice.onMicTap()
+            MicPermissionActivity.hasMicPermission(this) -> dictation.onTap()
+            else -> MicPermissionActivity.launch(this)
+        }
+    }
+
+    /** The circle and the dictation mic show the state of whichever kind of voice input is going. */
+    private fun pushVoiceState() {
+        val bar = navBar ?: return
+        val phase = dictation.state.value.phase
+        if (phase == DictationPhase.Idle) {
+            bar.setVoiceState(voice.state.value, VoiceMode.Command)
+            return
+        }
+        val voiceState = if (phase == DictationPhase.Listening) VoiceSessionState.Listening else VoiceSessionState.Working
+        bar.setVoiceState(voiceState, VoiceMode.Dictation)
+    }
+
+    /** The mic is on the bar while a keyboard is showing over a field that can be typed into, and while dictating. */
+    private fun updateDictationMic() {
+        val bar = navBar ?: return
+        val keyboard = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        bar.setDictationMic(isDictating() || (keyboard && fieldInserter.focusedField() != null))
+    }
+
+    private fun onDictationEvent(event: DictationEvent) {
+        val bar = navBar
+        handler.removeCallbacks(dismissChip)
+        when (event) {
+            DictationEvent.Started -> {
+                chipMessage = null
+                Haptics.tap(bar)
+            }
+
+            is DictationEvent.Inserted -> {
+                Haptics.tap(bar)
+                chipMessage = DictationChipState.Inserted(event.preview, event.canUndo)
+                handler.postDelayed(dismissChip, undoMs)
+            }
+
+            DictationEvent.Copied -> {
+                Haptics.tap(bar)
+                chipMessage = DictationChipState.Copied
+                handler.postDelayed(dismissChip, messageMs)
+            }
+
+            DictationEvent.NotHeard -> {
+                chipMessage = DictationChipState.NotHeard
+                handler.postDelayed(dismissChip, messageMs)
+            }
+        }
+        updateChip()
+    }
+
+    /** Shows the chip for what dictation is doing now, or what it has to say once it is over, and takes it down when there is neither. */
+    private fun updateChip() {
+        val state = dictation.state.value
+        val chip = when (state.phase) {
+            DictationPhase.Listening -> DictationChipState.Listening(state.elapsedMs, state.level)
+            DictationPhase.Working -> DictationChipState.Working
+            DictationPhase.Idle -> chipMessage
+        }
+        if (chip == null) hideChip() else showChip(chip)
+    }
+
+    private fun showChip(chip: DictationChipState) {
+        val view = chipView ?: DictationChipView(this).apply {
+            callbacks = DictationChipCallbacks(
+                onClose = {
+                    dictation.cancel()
+                    chipMessage = null
+                    updateChip()
+                },
+                onUndo = {
+                    dictation.undo()
+                    handler.removeCallbacks(dismissChip)
+                    chipMessage = null
+                    updateChip()
+                },
+                onTryAgain = {
+                    handler.removeCallbacks(dismissChip)
+                    chipMessage = null
+                    onDictateEntry()
+                },
+            )
+        }.also { created ->
+            val wm = getSystemService(WindowManager::class.java)
+            wm.addView(created, chipParams(wm))
+            chipView = created
+        }
+        view.show(chip)
+    }
+
+    private fun hideChip() {
+        val view = chipView ?: return
+        chipView = null
+        runCatching { getSystemService(WindowManager::class.java).removeView(view) }
+        view.destroy()
+    }
+
+    /** The chip sits just above the keyboard, or just above the bar when there is none. It cannot take focus, so the field keeps it. */
+    private fun chipParams(wm: WindowManager): WindowManager.LayoutParams {
+        val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        val bottom = if (keyboard != null) {
+            Rect().also { keyboard.getBoundsInScreen(it) }.top
+        } else {
+            screenHeight(wm) - (barParams?.height ?: dpToPx(defaultBarDp))
+        }
+        return overlayParams(WindowManager.LayoutParams.WRAP_CONTENT, dpToPx(chipHeightDp)).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = bottom - dpToPx(chipHeightDp) - dpToPx(chipGapDp)
+        }
+    }
+
+    /** Moves the chip along when the keyboard comes, goes or changes size. */
+    private fun moveChip() {
+        val view = chipView ?: return
+        val wm = getSystemService(WindowManager::class.java)
+        val params = chipParams(wm)
+        val current = view.layoutParams as WindowManager.LayoutParams
+        if (current.y == params.y) return
+        current.y = params.y
+        wm.updateViewLayout(view, current)
     }
 
     /**
@@ -528,9 +702,16 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
-        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) updateEdgeHeight()
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            updateEdgeHeight()
+            moveChip()
+            updateDictationMic()
+        }
+        if (event?.eventType == AccessibilityEvent.TYPE_VIEW_FOCUSED) updateDictationMic()
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             updateEdgeHeight()
+            moveChip()
+            updateDictationMic()
             lockScreen.checkSoon()
             scheduleRefresh()
         }
@@ -547,6 +728,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         Logger.i("service unbound")
         isConnected = false
         lockScreen.stop()
+        fieldInserter.detach()
         removeViews(getSystemService(WindowManager::class.java))
         uiScope.cancel()
         return super.onUnbind(intent)
@@ -558,6 +740,12 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         var isConnected = false
 
         const val defaultBarDp = 48
+        const val chipHeightDp = 48
+        const val chipGapDp = 8
+        /** How long the chip offers Undo after an insert. */
+        const val undoMs = 5_000L
+        /** How long the chip says that the text is on the clipboard, or that nothing was heard. */
+        const val messageMs = 6_000L
         const val refreshMs = 400L
         /** How long the keyboard takes to slide in or out. */
         const val slideMs = 220L

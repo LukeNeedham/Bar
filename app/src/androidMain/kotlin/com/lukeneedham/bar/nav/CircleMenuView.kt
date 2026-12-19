@@ -18,7 +18,8 @@ import com.lukeneedham.bar.R
 @SuppressLint("ViewConstructor")
 class CircleMenuView(context: Context) : FrameLayout(context) {
 
-    var onSpeak: (() -> Unit)? = null
+    var onCommand: (() -> Unit)? = null
+    var onDictate: (() -> Unit)? = null
     var onTasks: (() -> Unit)? = null
     var onClose: (() -> Unit)? = null
 
@@ -35,7 +36,8 @@ class CircleMenuView(context: Context) : FrameLayout(context) {
                 setColor(context.getColor(R.color.nav_bar_background))
                 setStroke(dp(1), Color.argb(80, 255, 255, 255))
             }
-            addView(item(R.string.nav_menu_speak) { onSpeak?.invoke() })
+            addView(item(R.string.nav_menu_command) { onCommand?.invoke() })
+            addView(item(R.string.nav_menu_dictate) { onDictate?.invoke() })
             addView(item(R.string.nav_menu_tasks) { onTasks?.invoke() })
         }
         addView(

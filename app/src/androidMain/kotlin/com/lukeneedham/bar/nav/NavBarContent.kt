@@ -1,6 +1,10 @@
 package com.lukeneedham.bar.nav
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -30,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lukeneedham.bar.R
 import com.lukeneedham.bar.ui.theme.AppTheme
+import com.lukeneedham.bar.voice.VoiceMode
 import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
@@ -51,6 +56,7 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
                 Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.navBarCall), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
+        if (state.dictationMic && !state.searching) DictationMic(state, callbacks)
         val circleTint = if (state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording) AppTheme.current.navBarListening else AppTheme.current.onNavBar
         NavBarButton(
             onClick = callbacks.onCircleTap,
@@ -60,6 +66,31 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
         ) {
             Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(circleTint), modifier = Modifier.padding(10.dp).fillMaxSize())
         }
+    }
+}
+
+/**
+ * The dictation mic beside the circle: grey scale while idle, red while listening, and dimmed and spinning while the text comes back
+ * (a tap then cancels). The circle shows the same state as for Command.
+ */
+@Composable
+private fun DictationMic(state: NavBarState, callbacks: NavBarCallbacks) {
+    val dictating = state.mode == VoiceMode.Dictation
+    val listening = dictating && state.voice == VoiceSessionState.Listening
+    val working = dictating && state.voice == VoiceSessionState.Working
+    val spin = rememberInfiniteTransition(label = "dictation mic")
+    val angle by spin.animateFloat(0f, 360f, infiniteRepeatable(tween(SpinMs, easing = LinearEasing)), label = "angle")
+    NavBarButton(
+        onClick = callbacks.onDictationMic,
+        description = stringResource(R.string.nav_dictate),
+        modifier = Modifier.alpha(if (working) 0.5f else 1f),
+    ) {
+        Image(
+            painterResource(R.drawable.ic_nav_mic),
+            null,
+            colorFilter = ColorFilter.tint(if (listening) AppTheme.current.navBarListening else AppTheme.current.onNavBar),
+            modifier = Modifier.padding(10.dp).fillMaxSize().graphicsLayer { rotationZ = if (working) angle else 0f },
+        )
     }
 }
 
@@ -145,6 +176,7 @@ private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier:
 private class LastSearch(var results: List<NavBarApp> = emptyList(), var markFirst: Boolean = false)
 
 private const val AnimationMs = 250
+private const val SpinMs = 1000
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable
@@ -163,5 +195,33 @@ private fun PreviewSearching() {
 private fun PreviewVoice() {
     AppTheme {
         NavBarContent(NavBarState(apps = NavBarMockData.apps, voice = VoiceSessionState.Listening, callOngoing = true), NavBarCallbacks())
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 48)
+@Composable
+private fun PreviewDictationIdle() {
+    AppTheme { NavBarContent(NavBarState(apps = NavBarMockData.apps, dictationMic = true), NavBarCallbacks()) }
+}
+
+@Preview(widthDp = 360, heightDp = 48)
+@Composable
+private fun PreviewDictationListening() {
+    AppTheme {
+        NavBarContent(
+            NavBarState(apps = NavBarMockData.apps, dictationMic = true, mode = VoiceMode.Dictation, voice = VoiceSessionState.Listening),
+            NavBarCallbacks(),
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 48)
+@Composable
+private fun PreviewDictationWorking() {
+    AppTheme {
+        NavBarContent(
+            NavBarState(apps = NavBarMockData.apps, dictationMic = true, mode = VoiceMode.Dictation, voice = VoiceSessionState.Working),
+            NavBarCallbacks(),
+        )
     }
 }

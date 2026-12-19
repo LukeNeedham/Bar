@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bar</string>
-    <string name="accessibility_service_description">Draws the bar over the navigation bar, and goes Back on a swipe from the side edge.</string>
+    <string name="accessibility_service_description">Draws the bar over the navigation bar, goes Back on a swipe from the side edge, and types what you dictate into the field you are in.</string>
     <string name="nav_search">Search apps</string>
     <string name="search_hint">Search apps</string>
     <string name="search_close">Close search</string>
@@ -10,7 +10,16 @@
     <string name="search_no_match">No app matches</string>
     <string name="signal_accessibility_service_label">Bar: Signal voice messages</string>
     <string name="signal_accessibility_service_description">Only while a Bar voice message is being sent: picks the contact in Signal and taps send. It does nothing in any other app.</string>
-    <string name="nav_menu_speak">Speak</string>
+    <string name="nav_menu_command">Command</string>
+    <string name="nav_menu_dictate">Dictate</string>
+    <string name="nav_dictate">Dictate</string>
+    <string name="dictation_close">Drop the recording</string>
+    <string name="dictation_listening">Listening</string>
+    <string name="dictation_working">Typing it in</string>
+    <string name="dictation_undo">Undo</string>
+    <string name="dictation_copied">Copied, paste it</string>
+    <string name="dictation_not_heard">Could not hear</string>
+    <string name="dictation_try_again">Try again</string>
     <string name="nav_menu_tasks">Tasks</string>
     <string name="nav_app_open">Open</string>
     <string name="nav_app_info">App info</string>
