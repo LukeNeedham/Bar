@@ -95,5 +95,5 @@ private const val iconAlpha = 0.1f
 @Preview
 @Composable
 private fun Preview() {
-    BikeModePageContent(state = BikeModeUiState(mode = BikeModeState.IdleMusic, exitProgress = 0.6f))
+    AppTheme { BikeModePageContent(state = BikeModeUiState(mode = BikeModeState.IdleMusic, exitProgress = 0.6f)) }
 }

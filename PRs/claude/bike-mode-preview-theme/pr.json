@@ -1,0 +1,5 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj25EPdbHzpzVbCFi7Nc",
+  "description": "Wraps the preview of `BikeModePageContent` in `AppTheme`, as the conventions say every preview is. The new `preview-app-theme` rule of the conventions check (LukeNeedham/ci-workflows#108) finds it, so this lands before that rule reaches Bar through the sync."
+}
