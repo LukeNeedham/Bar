@@ -1,0 +1,5 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23bpRhKa99SCw7XVUv",
+  "description": "The invisible back-swipe strips down each screen edge swallowed every touch on them, including taps on keyboard keys at the edge. While the keyboard is showing, the strips now end at the top of the keyboard, so edge keys type normally. Back-swipes still work above the keyboard.\n\nThe wishlist item is removed. Not run on a device by Claude."
+}

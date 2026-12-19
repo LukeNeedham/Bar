@@ -5,6 +5,7 @@ import android.app.ActivityOptions
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -14,6 +15,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.FrameLayout
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
@@ -53,6 +55,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var recentApps: List<RecentApps.App> = emptyList()
     private var nicknames: Map<String, String> = emptyMap()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
+    private var edgeBarHeight = 0
     private var refreshQueued = false
 
     private var menuView: CircleMenuView? = null
@@ -132,6 +135,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         navBar = null
         edgeViews.forEach { wm.removeView(it) }
         edgeViews.clear()
+        edgeBarHeight = 0
     }
 
     private fun overlayParams(width: Int, height: Int) = WindowManager.LayoutParams(
@@ -147,6 +151,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     /** Strips down both side edges, above the bar, whose inward swipe goes Back, as the system's gesture would. */
     private fun addEdgeSwipes(wm: WindowManager, barHeight: Int) {
         val screenHeight = screenHeight(wm)
+        edgeBarHeight = barHeight
         listOf(false, true).forEach { fromRight ->
             val view = EdgeSwipeView(this, fromRight).apply {
                 onSwipe = { performGlobalAction(GLOBAL_ACTION_BACK) }
@@ -156,6 +161,31 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             }
             wm.addView(view, params)
             edgeViews.add(view)
+        }
+        updateEdgeHeight()
+    }
+
+    /**
+     * Ends the edge strips at the top of the keyboard while one is showing: a strip swallows every touch on it, so over the
+     * keyboard it would eat the taps on the keys at the screen's edge.
+     */
+    private fun updateEdgeHeight() {
+        if (edgeViews.isEmpty()) return
+        val wm = getSystemService(WindowManager::class.java)
+        val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        val bottom = if (keyboard != null) {
+            val bounds = Rect()
+            keyboard.getBoundsInScreen(bounds)
+            bounds.top
+        } else {
+            screenHeight(wm) - edgeBarHeight
+        }
+        val height = bottom.coerceAtLeast(1)
+        edgeViews.forEach { view ->
+            val params = view.layoutParams as WindowManager.LayoutParams
+            if (params.height == height) return@forEach
+            params.height = height
+            wm.updateViewLayout(view, params)
         }
     }
 
@@ -343,7 +373,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) updateEdgeHeight()
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            updateEdgeHeight()
             lockScreen.checkSoon()
             scheduleRefresh()
         }
