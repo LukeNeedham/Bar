@@ -45,6 +45,9 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     private var query = ""
     private val queryView = TextView(context)
     private val appKey = ImageView(context)
+    private val letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+    private val maxKeys = letterRows.maxOf { it.length }
+    private val keyRows = mutableListOf<View>()
 
     init {
         orientation = VERTICAL
@@ -87,23 +90,35 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         }
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
-        // Every key is a tenth of the row wide and as tall as the others. The shorter rows are centred with spacers at their ends,
-        // and the keys touch, with the gap between them drawn inside each key, so no tap lands on a dead spot between two keys.
-        val letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+        // The row with the most keys sets the width of every key: the row's width divided by its number of keys. Every other key is
+        // that wide too, and as tall, so the shorter rows are centred with spacers at their ends. The keys touch, with the gap
+        // between them drawn inside each key, so no tap lands on a dead spot between two keys.
         letterRows.forEach { letters ->
             val row = keyRow()
-            val edge = (KEYS_PER_ROW - letters.length) / 2f
+            val edge = (maxKeys - letters.length) / 2f
             if (edge > 0f) row.addView(spacer(edge))
             letters.forEach { row.addView(key(it.toString(), 1f, null) { type(it.toString()) }) }
             if (edge > 0f) row.addView(spacer(edge))
-            addView(row, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
+            addRow(row)
         }
         // Cancel and backspace are as wide as a letter, and the spacebar, which has no label, takes the rest of the row.
         val bottom = keyRow()
         bottom.addView(iconKey(R.drawable.ic_nav_close, R.string.search_close) { onClose?.invoke() })
-        bottom.addView(key("", KEYS_PER_ROW - 2f, context.getString(R.string.search_space)) { type(" ") })
+        bottom.addView(key("", maxKeys - 2f, context.getString(R.string.search_space)) { type(" ") })
         bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace) { backspace() })
-        addView(bottom, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
+        addRow(bottom)
+    }
+
+    private fun addRow(row: View) {
+        keyRows += row
+        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, 0))
+    }
+
+    /** Sizes the key rows once the width is known: a key is square, as wide as the row is wide over the most keys in a row. */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val keySize = (MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight) / maxKeys
+        keyRows.forEach { it.layoutParams.height = keySize }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     /** What has been typed so far. */
@@ -174,8 +189,6 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     private fun dp(value: Int) = (value * density).toInt()
 
     private companion object {
-        const val KEY_HEIGHT_DP = 48
         const val KEY_GAP_DP = 6
-        const val KEYS_PER_ROW = 10
     }
 }
