@@ -6,7 +6,7 @@ Voice typing in any app, started from Bar: speak, and the text is inserted into 
 
 ## Desired behaviour
 
-- The long press menu of the circle has a new **Dictate** item, next to **Speak**. Choosing it listens (the circle is red, as for Speak); tapping the circle again stops, and the transcript is inserted into the focused text field of the app on screen.
+- The long press menu of the circle has a new **Dictate** item, next to **Command**. Choosing it listens (the circle is red, as for Command); tapping the circle again stops, and the transcript is inserted into the focused text field of the app on screen.
 - The touch keyboard stays as it is, and the field keeps focus: tapping Bar must not dismiss the keyboard or take the input focus.
 - Insertion goes through the accessibility service (Bar is not an IME): find the focused field with `findFocus(FOCUS_INPUT)`, and insert the text at the cursor, replacing the selection if there is one. The first choice is the clipboard with `ACTION_PASTE` (it inserts at the cursor and keeps undo history and spans); if that fails, read the field's text and selection, splice the transcript in, and write it back with `ACTION_SET_TEXT` and `ACTION_SET_SELECTION`.
 - When there is no focused field, or the field refuses both (some Compose, WebView and custom-drawn fields, terminals, password fields), leave the transcript on the clipboard and say so with a short toast.
@@ -14,16 +14,27 @@ Voice typing in any app, started from Bar: speak, and the text is inserted into 
 - The call goes through the Ktor client with the debug kit network log, as every network call does (`networking.md` in ci-workflows), and the recording is capped in length.
 - Later, as a separate step: an optional cleanup pass of the transcript by a language model (punctuation, technical terms, filler words) before it is inserted, with its own on/off setting. Not part of the first version.
 
-## Dictate versus Speak
+## Dictate versus Command
 
-Two kinds of voice input, with opposite jobs: **Speak** is a command for Bar to act on ("open Spotify", "set a timer"), and its answer is spoken. **Dictate** is text for the app on screen, and Bar does nothing with it except insert it. They must never be guessed apart from what was said, because a wrong guess either runs a command the user meant to type ("open Spotify" in a message) or types out a command the user meant to run.
+Two kinds of voice input, with opposite jobs: **Command** is a command for Bar to act on ("open Spotify", "set a timer"), and its answer is spoken. **Dictate** is text for the app on screen, and Bar does nothing with it except insert it. They must never be guessed apart from what was said, because a wrong guess either runs a command the user meant to type ("open Spotify" in a message) or types out a command the user meant to run.
 
-- **The entry point decides, never the content.** Each kind has its own entry, and the mode is fixed before listening starts: **Speak** and **Dictate** are separate items of the circle's long press menu, and the dictation mic (below) only dictates. There is no command detection inside Dictate, no "Bar, ..." wake phrase and no language model deciding which it was.
+- **The entry point decides, never the content.** Each kind has its own entry, and the mode is fixed before listening starts: **Command** and **Dictate** are separate items of the circle's long press menu, and the dictation mic (below) only dictates. There is no command detection inside Dictate, no "Bar, ..." wake phrase and no language model deciding which it was.
 - **Dictate only types.** The transcript goes through no `IntentParser` and no `CommandExecutor`, so nothing said can launch an app, set a timer or send a message. The only words handled are formatting ones, if the engine does not already do them: "new line" and "new paragraph", and the punctuation names.
-- **Dictate is silent.** No spoken answer (`Speaker`) and no pause of the music (no audio focus request): a haptic tick marks the start and the end, not the listening cue of Speak. The sound of the user's own music reaching the microphone is the only cost.
-- **Speak keeps working as it does**, and when it does not understand what was said ("Sorry, I did not understand"), a later step could offer to type it instead. Not part of this item.
-- **A mode is never changed while it listens.** Tapping the circle or the dictation mic while dictating stops it (and inserts), exactly as it stops Speak; the other kind is started only from its own entry.
-- The engine is chosen per kind (see the setting above): Speak can stay on the phone's recognizer, because its commands are short and known, while Dictate uses Whisper, because it needs free text. Dictate is the only one that sends audio away by default; the settings page says so.
+- **Dictate is silent.** No spoken answer (`Commander`) and no pause of the music (no audio focus request): a haptic tick marks the start and the end, not the listening cue of Command. The sound of the user's own music reaching the microphone is the only cost.
+- **Command keeps working as it does**, and when it does not understand what was said ("Sorry, I did not understand"), a later step could offer to type it instead. Not part of this item.
+- **A mode is never changed while it listens.** Tapping the circle or the dictation mic while dictating stops it (and inserts), exactly as it stops Command; the other kind is started only from its own entry.
+- The engine is chosen per kind (see the setting above), and both default to Whisper: a command holds free text (a song title and artist, a contact, a note) that the phone's own recognizer mangles, so Command needs the good engine as much as Dictate does. The phone's on-device recognizer stays as the fallback when there is no network (Bike Mode, riding with no signal), and as a choice. The settings page says that the audio of both goes to the speech service.
+
+## How Command understands what was said
+
+Three steps, each doing one job, and a language model only in the last resort:
+
+1. **The engine hears it.** Whisper transcribes the audio freely. Its `prompt` field (OpenAI-compatible endpoints have one) takes a short text of words to expect, and Bar fills it with the names it knows: the contacts, the app names and nicknames, the artists and songs it has played, the names of the command book's own slots. This only biases the spelling and the recognition towards those words; it does not restrict the transcript, and it gives no guarantee, so the next steps cope with a wrong word.
+2. **The command book parses it** (`IntentParser`, as it is today): the fixed part of a phrase ("play ...", "open ...", "set a timer for ...") is matched with the phrases of the command book, offline and free, and the rest is the slot ("Dog Days Are Over by Florence and the Machine").
+3. **The slot is resolved against the real thing, not guessed by a model.** An app name is ranked against the installed apps and nicknames (`NameMatch`), a contact against the contacts, a song by the fuzzy search of Spotify. A close match is taken; two near matches, or none, are asked about ("Did you mean ...?") instead of acting.
+4. **Only a phrase the book does not cover goes to the language model** (`LlmClient`, as today). Later, it can be asked for a structured answer instead of free text: given the transcript, the list of commands and the candidates found in step 3, it returns one command and its slot as JSON (a tool call), so it can pick only from what exists; anything outside the list, or a low confidence, is a "did not understand", never an action.
+
+Why not let a model decide everything: the book is free, offline, instant and predictable ("set a timer" must never do something else), and Bike Mode has to work with no signal. A model adds a round trip, a cost and a way to be confidently wrong, so it is the fallback and the tie-breaker, not the front door.
 
 ## The UI
 
@@ -31,14 +42,14 @@ Everything is drawn by Bar, over the app, in windows that cannot take focus (as 
 
 **Starting it**
 
-- **Long press menu of the circle:** **Dictate** next to **Speak**. Always available, and the only entry when no keyboard is up.
+- **Long press menu of the circle:** **Dictate** next to **Command**. Always available, and the only entry when no keyboard is up.
 - **The dictation mic, a one-tap entry that is there only when it is useful:** while a keyboard is showing, a mic button appears on the bar (a slot beside the circle, so the recent apps keep their place) and goes away when the keyboard does. Bar sees the keyboard through the accessibility windows (`flagRetrieveInteractiveWindows` is already set; the keyboard is the window of type `TYPE_INPUT_METHOD`), and may also see which field is focused through the focus events (`typeViewFocused`, to be added to the service config). One tap on the mic starts dictation, and one tap stops it.
-- Tap to start, tap to stop, as Speak does, so there is one habit. Holding the mic to talk and releasing to insert (push to talk) is an option to try for short inserts; open question, decided on the phone.
+- Tap to start, tap to stop, as Command does, so there is one habit. Holding the mic to talk and releasing to insert (push to talk) is an option to try for short inserts; open question, decided on the phone.
 
 **While it runs** (all of this is state of the bar, so it is Compose in `NavBarContent`, with a `@Preview` per state, and a new `VoiceMode` of the `VoiceSession` next to `VoiceSessionState`)
 
 1. **Idle, keyboard up:** the mic, in the bar's grey scale.
-2. **Listening:** the mic and the circle are red as for Speak, and a small chip floats just above the keyboard, with the length of the recording and a level meter that follows the voice (the recording is Bar's own, so the level is known), and a close button that drops the recording without inserting. Whisper is not streamed, so the chip shows no partial text, only that it is hearing.
+2. **Listening:** the mic and the circle are red as for Command, and a small chip floats just above the keyboard, with the length of the recording and a level meter that follows the voice (the recording is Bar's own, so the level is known), and a close button that drops the recording without inserting. Whisper is not streamed, so the chip shows no partial text, only that it is hearing.
 3. **Working:** the mic is dimmed and spins while the audio is sent and the text comes back (about a second for a short recording). Tapping it cancels.
 4. **Done:** a haptic tick, and the chip shows the start of the inserted text with **Undo** for a few seconds, then goes away. **Undo** removes what was inserted, if the field still holds it; if the field has changed since, the button is gone.
 5. **Could not insert:** the chip says "Copied, paste it", and the text is on the clipboard (the fallback above). **Could not hear / no network:** the chip says so with **Try again**, and the recording is kept until it is dismissed, so a failed upload is not a lost sentence.
