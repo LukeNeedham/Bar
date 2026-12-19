@@ -58,48 +58,41 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
 }
 
 /**
- * The apps along the bar: the recent apps, or the matches while searching, which scroll and keep their colours. Nothing animates while the
- * list changes (every key typed changes it, and an animation per key costs more than it gives); only opening the search fades the row in,
- * in place. The recent apps are few, so they are a plain row.
+ * The apps along the bar: the recent apps in grey scale, or the matches while searching, which scroll and keep their colours. It is one keyed
+ * list for both, so opening the search keeps the icons that are showing where they are: they gain their colours, and the other matches fade in.
+ * That is the only animation, one [Animatable] shared by all, run once as the search opens. Nothing animates while the list changes after that
+ * (every key typed changes it, and an animation per key costs more than it gives).
  */
 @Composable
 private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modifier) {
-    val results = state.results
-    if (results == null) {
-        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-            state.apps.distinctBy { it.packageName }.forEach { app ->
-                NavBarAppButton(
-                    app = app,
-                    grayscale = true,
-                    marked = false,
-                    onClick = { callbacks.onApp(app) },
-                    onLongPress = { left -> callbacks.onAppLongPress(app, left) },
-                )
-            }
-        }
-        return
-    }
-    // A new animation for each time the search opens, made in the same pass that shows the row, so it never shows whole for a frame first.
-    val fade = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { fade.animateTo(1f, tween(FadeInMs)) }
-    val shown = results.distinctBy { it.packageName }
+    val searching = state.searching
+    // Both made in the pass that shows the search, so the row never shows the matches whole for a frame first.
+    val opening = remember(searching) { Animatable(if (searching) 0f else 1f) }
+    val showing = remember(searching) { if (searching) state.apps.map { it.packageName }.toSet() else emptySet() }
+    LaunchedEffect(opening) { opening.animateTo(1f, tween(OpeningMs)) }
+    val shown = (state.results ?: state.apps).distinctBy { it.packageName }
     LazyRow(
-        modifier = modifier.graphicsLayer { alpha = fade.value },
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
+        userScrollEnabled = searching,
     ) {
         itemsIndexed(shown, key = { _, app -> app.packageName }) { index, app ->
+            val wasShowing = app.packageName in showing
             NavBarAppButton(
                 app = app,
-                grayscale = false,
-                marked = state.markFirst && index == 0,
-                onClick = { callbacks.onResult(app) },
-                onLongPress = { left -> callbacks.onResultLongPress(app, left) },
+                // The icons that were showing gain their colours as the search opens, which reads the animation here: three icons at most
+                saturation = if (!searching) 0f else if (wasShowing) opening.value else 1f,
+                marked = searching && state.markFirst && index == 0,
+                onClick = { if (searching) callbacks.onResult(app) else callbacks.onApp(app) },
+                onLongPress = { left -> if (searching) callbacks.onResultLongPress(app, left) else callbacks.onAppLongPress(app, left) },
+                // The others fade in, which only the drawing reads, so it costs no recomposition
+                modifier = if (searching && !wasShowing) Modifier.graphicsLayer { alpha = opening.value } else Modifier,
             )
         }
     }
 }
 
-private const val FadeInMs = 200
+private const val OpeningMs = 300
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable
