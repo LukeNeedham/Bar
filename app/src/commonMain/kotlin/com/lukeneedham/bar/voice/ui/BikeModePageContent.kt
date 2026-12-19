@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.lukeneedham.bar.voice.bike.BikeModeState
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.app_icon
+import com.lukeneedham.bar.ui.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
