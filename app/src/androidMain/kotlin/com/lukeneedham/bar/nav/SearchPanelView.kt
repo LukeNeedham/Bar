@@ -62,8 +62,9 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             setTextColor(Color.WHITE)
             textSize = 16f
             maxLines = 1
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), 0, dp(8), 0)
+            // The query is centred in the plate, which fills the row between the cancel key and the app key.
+            gravity = Gravity.CENTER
+            setPadding(dp(8), 0, dp(8), 0)
             background = GradientDrawable().apply {
                 cornerRadius = dp(16).toFloat()
                 setColor(Color.argb(60, 255, 255, 255))
@@ -74,7 +75,18 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(6), 0, dp(6), dp(2))
-            addView(queryView, LayoutParams(0, dp(40), 1f))
+            // Cancel on the left and the app key on the right are the same size, so the query is centred between them.
+            addView(
+                ImageView(context).apply {
+                    setImageResource(R.drawable.ic_nav_close)
+                    contentDescription = context.getString(R.string.search_close)
+                    scaleType = ImageView.ScaleType.CENTER
+                    background = keyBackground()
+                    setOnClickListener { Haptics.tap(it); onClose?.invoke() }
+                },
+                LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { rightMargin = dp(6) },
+            )
+            addView(queryView, LayoutParams(0, dp(TOP_KEY_DP), 1f))
             appKey.apply {
                 scaleType = ImageView.ScaleType.CENTER
                 setImageResource(R.drawable.ic_nav_no_match)
@@ -86,7 +98,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
                 }
                 setOnClickListener { firstMatch?.let { app -> Haptics.tap(it); onOpen?.invoke(app) } }
             }
-            addView(appKey, LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(6) })
+            addView(appKey, LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { leftMargin = dp(6) })
         }
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
@@ -101,10 +113,10 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             if (edge > 0f) row.addView(spacer(edge))
             addRow(row)
         }
-        // The spacebar, which has no label, is as wide as five letters; cancel and backspace share the rest of the row equally.
+        // The spacebar, which has no label, is as wide as five letters and centred; backspace takes half of the rest of the row.
         val bottom = keyRow()
         val sideWeight = (maxKeys - SPACE_KEYS) / 2f
-        bottom.addView(iconKey(R.drawable.ic_nav_close, R.string.search_close, sideWeight) { onClose?.invoke() })
+        bottom.addView(spacer(sideWeight))
         bottom.addView(key("", SPACE_KEYS, context.getString(R.string.search_space)) { type(" ") })
         bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, sideWeight) { backspace() })
         addRow(bottom)
@@ -191,6 +203,9 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
 
     private companion object {
         const val KEY_GAP_DP = 6
+
+        /** The size of the cancel key and the app key either side of the query. */
+        const val TOP_KEY_DP = 40
 
         /** How many letter keys wide the spacebar is. */
         const val SPACE_KEYS = 5f
