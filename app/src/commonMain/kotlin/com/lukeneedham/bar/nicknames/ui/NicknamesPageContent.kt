@@ -71,7 +71,7 @@ internal fun NicknamesPageContent(
         BasicText(
             text = stringResource(Res.string.nicknames_title),
             style = TextStyle(
-                color = theme.onBackground,
+                color = theme.textPrimary,
                 fontFamily = theme.fontFamily,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
@@ -80,7 +80,7 @@ internal fun NicknamesPageContent(
         )
         BasicText(
             text = stringResource(Res.string.nicknames_help),
-            style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.border, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
         )
         LazyColumn(
             state = listState,
@@ -92,7 +92,7 @@ internal fun NicknamesPageContent(
                     if (app.icon != null) {
                         Image(bitmap = app.icon, contentDescription = null, modifier = Modifier.size(40.dp))
                     } else {
-                        Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(theme.surface))
+                        Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(theme.card))
                     }
                     AppTextField(
                         label = app.label,

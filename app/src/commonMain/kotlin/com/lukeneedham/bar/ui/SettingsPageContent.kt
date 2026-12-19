@@ -62,7 +62,7 @@ internal fun SettingsPageContent(
         BasicText(
             text = stringResource(Res.string.settings_title),
             style = TextStyle(
-                color = theme.onBackground,
+                color = theme.textPrimary,
                 fontFamily = theme.fontFamily,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
@@ -71,7 +71,7 @@ internal fun SettingsPageContent(
         )
         BasicText(
             text = stringResource(Res.string.settings_hint),
-            style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+            style = TextStyle(color = theme.textPrimary, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
         )
         PermissionRow(
             title = stringResource(Res.string.status_accessibility_title),
@@ -81,7 +81,7 @@ internal fun SettingsPageContent(
         // A sideloaded app's accessibility switch is greyed out until "Allow restricted settings" is chosen on its app info page
         BasicText(
             text = stringResource(Res.string.restricted_hint),
-            style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+            style = TextStyle(color = theme.textPrimary, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
         )
         AppButton(text = stringResource(Res.string.app_info_open), onClick = onOpenAppInfo)
         PermissionRow(
@@ -91,12 +91,12 @@ internal fun SettingsPageContent(
         )
         BasicText(
             text = stringResource(Res.string.settings_voice_hint),
-            style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+            style = TextStyle(color = theme.textPrimary, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
         )
         AppButton(text = stringResource(Res.string.settings_voice_open), onClick = onOpenVoiceSettings)
         BasicText(
             text = stringResource(Res.string.settings_nicknames_hint),
-            style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
+            style = TextStyle(color = theme.textPrimary, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),
         )
         AppButton(text = stringResource(Res.string.settings_nicknames_open), onClick = onOpenNicknames)
         // Draws nothing unless debugging is on, so it stays in the layout for release builds
@@ -117,14 +117,14 @@ private fun PermissionRow(title: String, isOk: Boolean, onOpen: () -> Unit) {
             BasicText(
                 text = title,
                 style = TextStyle(
-                    color = theme.onBackground,
+                    color = theme.textPrimary,
                     fontFamily = theme.fontFamily,
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
                     fontWeight = FontWeight.Medium,
                 ),
             )
-            val status: Color = if (isOk) theme.primary else theme.error
+            val status: Color = if (isOk) theme.accent else theme.failed
             BasicText(
                 text = stringResource(if (isOk) Res.string.status_on else Res.string.status_off),
                 style = TextStyle(color = status, fontFamily = theme.fontFamily, fontSize = 14.sp, lineHeight = 20.sp),

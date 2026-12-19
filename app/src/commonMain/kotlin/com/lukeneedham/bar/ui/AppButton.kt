@@ -30,14 +30,14 @@ fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
         modifier = modifier
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(theme.primary)
+            .background(theme.accent)
             .clickable(onClick = onClick)
             .padding(horizontal = 20.dp),
     ) {
         BasicText(
             text = text,
             style = TextStyle(
-                color = theme.onPrimary,
+                color = theme.onAccent,
                 fontFamily = theme.fontFamily,
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
