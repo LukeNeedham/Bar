@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.lukeneedham.bar.voice.bike.BikeModeState
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.app_icon
+import com.lukeneedham.bar.ui.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
@@ -95,5 +96,5 @@ private const val iconAlpha = 0.1f
 @Preview
 @Composable
 private fun Preview() {
-    BikeModePageContent(state = BikeModeUiState(mode = BikeModeState.IdleMusic, exitProgress = 0.6f))
+    AppTheme { BikeModePageContent(state = BikeModeUiState(mode = BikeModeState.IdleMusic, exitProgress = 0.6f)) }
 }
