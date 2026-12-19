@@ -4,6 +4,12 @@
 
 "Play Dog Days Are Over by Florence and the Machine" finds the right song, including when "by" is part of a title or an artist, when the words are not English, and when the transcript is only close. Bar searches Spotify once, with several results, and ranks them itself by how well title and artist explain what was said; when it is not sure, it asks. Works with the phone's recognizer today and gets better with [Whisper speech engine](whisper-speech-engine.md).
 
+## Build order
+
+Four items, built in this order, one PR each (the PR deletes its own file): 1. [Dictate anywhere](dictate-anywhere.md), 2. [Whisper speech engine](whisper-speech-engine.md), 3. [Play the right song](command-song-matching.md), 4. [Voice hints, your music and languages](voice-hints-and-languages.md). Each is tested on the phone through AppHub before the next starts; if a test shows that an assumption was wrong, fix the files of the later items in the same PR.
+
+**Step 3.** Does not need the Whisper item to work (it ranks whatever transcript it gets), and is worth more with it. Mostly pure logic with many unit tests, so CI is a good check; the thresholds are decided on the phone with real transcripts.
+
 ## How a command is understood today (and stays)
 
 1. The speech engine returns a transcript.

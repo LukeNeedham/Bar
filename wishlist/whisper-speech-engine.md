@@ -2,7 +2,13 @@
 
 ## Summary
 
-A better speech engine for Bar: a new `SpeechToText` implementation that records the audio and sends it to a hosted Whisper endpoint, used by Dictate and by the voice commands (Command), with the phone's own recognizer kept as the fallback. First of four items ([Dictate anywhere](dictate-anywhere.md), [Play the right song](command-song-matching.md) and [Voice hints, your music and languages](voice-hints-and-languages.md) build on it).
+A better speech engine for Bar: a new `SpeechToText` implementation that records the audio and sends it to a hosted Whisper endpoint, used by Dictate and by the voice commands (Command), with the phone's own recognizer kept as the fallback. Second of four items: [Dictate anywhere](dictate-anywhere.md) comes first and works with the phone's recognizer; [Play the right song](command-song-matching.md) and [Voice hints, your music and languages](voice-hints-and-languages.md) build on this one.
+
+## Build order
+
+Four items, built in this order, one PR each (the PR deletes its own file): 1. [Dictate anywhere](dictate-anywhere.md), 2. [Whisper speech engine](whisper-speech-engine.md), 3. [Play the right song](command-song-matching.md), 4. [Voice hints, your music and languages](voice-hints-and-languages.md). Each is tested on the phone through AppHub before the next starts; if a test shows that an assumption was wrong, fix the files of the later items in the same PR.
+
+**Step 2.** Dictate already exists by now, so this item swaps the engine behind `SpeechToText` and improves Dictate and Command at once. Before building, the user picks a provider and gets a key (entered on the settings page of the app: never in a chat or a file).
 
 ## Why
 

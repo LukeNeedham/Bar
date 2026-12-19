@@ -2,7 +2,13 @@
 
 ## Summary
 
-Voice typing in any app, started from Bar: speak, and the text is inserted into the field that has focus, while the touch keyboard stays the active IME. The existing **Speak** item of the circle's menu is renamed **Command**, so the two kinds of voice input have clear names. Needs [Whisper speech engine](whisper-speech-engine.md).
+Voice typing in any app, started from Bar: speak, and the text is inserted into the field that has focus, while the touch keyboard stays the active IME. The existing **Speak** item of the circle's menu is renamed **Command**, so the two kinds of voice input have clear names. Built first, with the phone's own recognizer (`AndroidSpeechToText`); it gets the better engine when [Whisper speech engine](whisper-speech-engine.md) lands.
+
+## Build order
+
+Four items, built in this order, one PR each (the PR deletes its own file): 1. [Dictate anywhere](dictate-anywhere.md), 2. [Whisper speech engine](whisper-speech-engine.md), 3. [Play the right song](command-song-matching.md), 4. [Voice hints, your music and languages](voice-hints-and-languages.md). Each is tested on the phone through AppHub before the next starts; if a test shows that an assumption was wrong, fix the files of the later items in the same PR.
+
+**Step 1, and why it is first:** the riskiest unknown of all four items is whether tapping Bar's overlay keeps the field focused and whether paste works in the apps the user uses. This item can be built and tested on the phone with the recognizer Bar already has, so that is settled before anything is spent on Whisper. If it does not work, change the plan (the other items would change with it).
 
 ## Desired behaviour
 
@@ -10,7 +16,7 @@ Voice typing in any app, started from Bar: speak, and the text is inserted into 
 - The touch keyboard stays as it is, and the field keeps focus: tapping Bar must not dismiss the keyboard or take the input focus.
 - Insertion goes through the accessibility service (Bar is not an IME): find the focused field with `findFocus(FOCUS_INPUT)`, and insert the text at the cursor, replacing the selection if there is one. The first choice is the clipboard with `ACTION_PASTE` (it inserts at the cursor and keeps undo history and spans); if that fails, read the field's text and selection, splice the transcript in, and write it back with `ACTION_SET_TEXT` and `ACTION_SET_SELECTION`.
 - When there is no focused field, or the field refuses both (some Compose, WebView and custom-drawn fields, terminals, password fields), leave the transcript on the clipboard and say so (see the UI).
-- First version: one recording, one insert, with the cap on the length of [Whisper speech engine](whisper-speech-engine.md).
+- First version: one recording, one insert, with a cap on the length (a named constant).
 
 ## Dictate versus Command
 
@@ -20,7 +26,7 @@ Two kinds of voice input, with opposite jobs: **Command** is a command for Bar t
 - **Dictate only types.** The transcript goes through no `IntentParser` and no `CommandExecutor`, so nothing said can launch an app, set a timer or send a message. The only words handled are formatting ones, if the engine does not already do them: "new line", "new paragraph", the names of punctuation.
 - **Dictate is silent.** No spoken answer (`Speaker`) and no pause of the music (no audio focus request): a haptic tick marks the start and the end, not the listening cue of Command.
 - **A mode is never changed while it listens.** Tapping the circle or the mic while dictating stops it (and inserts), exactly as it stops Command; the other kind starts only from its own entry.
-- Each kind has its own engine setting ([Whisper speech engine](whisper-speech-engine.md)).
+- Until [Whisper speech engine](whisper-speech-engine.md) exists both kinds use the phone's recognizer; then each kind has its own engine setting.
 
 ## The UI
 
@@ -37,7 +43,7 @@ Everything is drawn by Bar, over the app, in windows that cannot take focus (as 
 2. **Listening:** the mic and the circle are red as for Command, and the chip shows the length of the recording (the elapsed time comes down from the controller as state: no clock read in a composable), a level meter that follows the voice, and a close button that drops the recording without inserting. No partial text: Whisper is not streamed.
 3. **Working:** the mic is dimmed and spins while the audio goes and the text comes back. Tapping it cancels.
 4. **Done:** a haptic tick, and the chip shows the start of the inserted text with **Undo** for a few seconds. **Undo** removes what was inserted if the field still holds it; if the field has changed since, the button is gone.
-5. **Could not insert:** the chip says "Copied, paste it", and the text is on the clipboard (`ClipboardGateway`). **Could not hear, or no network:** the chip says so with **Try again**, and the recording is kept until dismissed.
+5. **Could not insert:** the chip says "Copied, paste it", and the text is on the clipboard (`ClipboardGateway`). **Could not hear, or no network:** the chip says so with **Try again**; with the phone's recognizer that listens again, and with Whisper the recording is kept until dismissed, so a failed upload is not a lost sentence.
 
 One-off messages to the chip go through a `Channel` exposed as a `Flow`, never in the UI state.
 

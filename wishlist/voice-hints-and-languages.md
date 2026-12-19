@@ -4,6 +4,12 @@
 
 Bar tells the speech engine which names to expect, and prefers the user's own music when two songs match equally. Both come from the same small cached list. The user listens in Dutch and Spanish as well as English, so this is what makes foreign titles and artists come out right. Needs [Whisper speech engine](whisper-speech-engine.md) and [Play the right song](command-song-matching.md).
 
+## Build order
+
+Four items, built in this order, one PR each (the PR deletes its own file): 1. [Dictate anywhere](dictate-anywhere.md), 2. [Whisper speech engine](whisper-speech-engine.md), 3. [Play the right song](command-song-matching.md), 4. [Voice hints, your music and languages](voice-hints-and-languages.md). Each is tested on the phone through AppHub before the next starts; if a test shows that an assumption was wrong, fix the files of the later items in the same PR.
+
+**Step 4, last:** needs the Whisper item (the `prompt` hints and the language) and the ranking of [Play the right song](command-song-matching.md) (the bonus). The user logs in to Spotify once more for the extra permissions.
+
 ## Desired behaviour
 
 **The cached list.** Bar fetches, now and then (when it starts and about once a day, never on the path of a command), and keeps in DataStore: the user's top artists and top tracks, recently played tracks and (for the bonus) whether a song is in their library (`GET /me/top/artists`, `/me/top/tracks`, `/me/player/recently-played`, `/me/tracks/contains`). It needs more Spotify permissions (`user-top-read`, `user-read-recently-played`, `user-library-read`), so the user logs in to Bar's Spotify connection once more, and the settings page says why.
