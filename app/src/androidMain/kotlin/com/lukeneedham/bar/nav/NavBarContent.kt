@@ -1,5 +1,7 @@
 package com.lukeneedham.bar.nav
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -10,16 +12,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.lukeneedham.bar.R
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.VoiceSessionState
-import kotlinx.coroutines.delay
 
 /**
  * The bar drawn over the system's navigation bar: the most recent apps other than the one on screen, from the left edge, and the
@@ -61,52 +58,48 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
 }
 
 /**
- * The apps along the bar: the recent apps, or the matches while searching. One list for both, keyed by app, so changing over to the search
- * is an animation and not a swap: the icons that stay gain their colours and the new ones slide in from the right, while the ones that
- * go fade out and the rest move over. Only an app that the list gains after the first frame slides in, and only for a moment after the
- * list changed: an app that scrolling brings into view is not new and stays where it is.
+ * The apps along the bar: the recent apps, or the matches while searching, which scroll and keep their colours. Nothing animates while the
+ * list changes (every key typed changes it, and an animation per key costs more than it gives); only opening the search fades the row in,
+ * in place. The recent apps are few, so they are a plain row.
  */
 @Composable
 private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modifier) {
-    val shown = (state.results ?: state.apps).distinctBy { it.packageName }
-    val names = shown.map { it.packageName }
-    var settled by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        withFrameNanos { }
-        settled = true
+    val results = state.results
+    if (results == null) {
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+            state.apps.distinctBy { it.packageName }.forEach { app ->
+                NavBarAppButton(
+                    app = app,
+                    grayscale = true,
+                    marked = false,
+                    onClick = { callbacks.onApp(app) },
+                    onLongPress = { left -> callbacks.onAppLongPress(app, left) },
+                )
+            }
+        }
+        return
     }
-    val previous = remember { PreviousNames() }
-    val gained = remember(names) { if (settled) names.toSet() - previous.names else emptySet() }
-    SideEffect { previous.names = names.toSet() }
-    var expired by remember(names) { mutableStateOf(false) }
-    LaunchedEffect(names) {
-        delay(NewAppMs)
-        expired = true
-    }
+    // A new animation for each time the search opens, made in the same pass that shows the row, so it never shows whole for a frame first.
+    val fade = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { fade.animateTo(1f, tween(FadeInMs)) }
+    val shown = results.distinctBy { it.packageName }
     LazyRow(
-        modifier = modifier,
+        modifier = modifier.graphicsLayer { alpha = fade.value },
         verticalAlignment = Alignment.CenterVertically,
-        userScrollEnabled = state.searching,
     ) {
         itemsIndexed(shown, key = { _, app -> app.packageName }) { index, app ->
             NavBarAppButton(
                 app = app,
-                grayscale = !state.searching,
+                grayscale = false,
                 marked = state.markFirst && index == 0,
-                onClick = { if (state.searching) callbacks.onResult(app) else callbacks.onApp(app) },
-                onLongPress = { left -> if (state.searching) callbacks.onResultLongPress(app, left) else callbacks.onAppLongPress(app, left) },
-                modifier = Modifier.animateItem(),
-                slidesIn = !expired && app.packageName in gained,
+                onClick = { callbacks.onResult(app) },
+                onLongPress = { left -> callbacks.onResultLongPress(app, left) },
             )
         }
     }
 }
 
-/** The apps of the list before the one drawn now, to tell which are new. Not state: nothing draws from it. */
-private class PreviousNames(var names: Set<String> = emptySet())
-
-/** How long an app counts as new after the list gained it, which is the time it takes to slide in and then some. */
-private const val NewAppMs = 600L
+private const val FadeInMs = 200
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable

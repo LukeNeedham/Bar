@@ -54,6 +54,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var searchRoot: FrameLayout? = null
     private var searchPanel: SearchPanelView? = null
     private var appSearch: AppSearch? = null
+    private var searchLoading = false
+    private val searchLoaded = mutableListOf<() -> Unit>()
     private var recentApps: List<RecentApps.App> = emptyList()
     private var nicknames: Map<String, String> = emptyMap()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
@@ -127,6 +129,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         applyVisibility(lockScreen.isLocked)
         Logger.i("navigation bar added, height=${height}px")
         refreshApps()
+        loadSearch()
     }
 
     private fun removeViews(wm: WindowManager) {
@@ -353,9 +356,29 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         wm.addView(root, params)
         searchRoot = root
         searchPanel = panel
+        loadSearch { if (searchPanel === panel) showMatches(panel.query()) }
+    }
+
+    /**
+     * Loads the apps the search looks through, and draws their icons for the bar, off the main thread, once: then every [afterwards] asked for meanwhile runs on the main thread.
+     * Done as soon as the bar is up, so the first key of the first search finds everything ready.
+     */
+    private fun loadSearch(afterwards: () -> Unit = {}) {
+        if (appSearch != null) {
+            afterwards()
+            return
+        }
+        searchLoaded.add(afterwards)
+        if (searchLoading) return
+        searchLoading = true
         Thread {
-            if (appSearch == null) appSearch = AppSearch.load(this)
-            handler.post { if (searchPanel === panel) showMatches(panel.query()) }
+            val search = AppSearch.load(this)
+            navBar?.warmIcons(search.apps)
+            handler.post {
+                appSearch = search
+                searchLoading = false
+                searchLoaded.toList().also { searchLoaded.clear() }.forEach { it() }
+            }
         }.start()
     }
 

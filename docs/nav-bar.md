@@ -39,13 +39,16 @@ the only place with fake apps. A long press reports the left edge of the button 
 - The search window (the panel and a tap-to-close area) ends where the bar starts (`screenHeight - barHeight`, like the menus), so it never has to be
   put under the bar by re-adding the bar. The panel sits at the bottom of that window.
 
-## The search transition
+## Speed: what the bar must not do
 
-The recent apps and the matches are one keyed `LazyRow` (`AppButtons` in `NavBarContent.kt`, key = package), so opening the search animates instead of swapping:
-the icons that stay gain their colours (`NavBarAppButton` animates the saturation), the plate of the best match fades in, the apps that are new slide in from the
-right (`slidesIn`, only for an app the *list* gained after the first frame, and only for 600 ms after the change: an app that scrolling brings into view is composed for the first time too, but is not new, and must not slide), the ones that go fade out and the rest move over (`animateItem`).
+The bar has to answer a touch, and a key typed in the search, at once. So:
 
-- An item pays only for what it uses: the slide animation exists only on an app that slides in, so scrolling a long list creates none.
+- **No animation per item or per change.** Every key typed changes the list of matches, so an animation per change (`animateItem`, a slide or a colour fade
+  per icon) costs more than it gives and made the bar feel slow. The only animation is the row fading in, in place, when the search opens
+  (`AppButtons`, one `graphicsLayer` alpha on the row). The recent apps are few, so they are a plain `Row`; the matches are a keyed `LazyRow`.
+- **No drawing of icons on the main thread.** Turning a drawable into an `ImageBitmap` is slow (an adaptive icon takes a moment). `NavBarIcons` is thread
+  safe, and the service loads the apps of the search as soon as the bar is up and draws all their icons ahead on a background thread (`loadSearch`), so the
+  first key of the first search finds them ready and the matches cost a map lookup.
 
 ## Adding to the bar
 

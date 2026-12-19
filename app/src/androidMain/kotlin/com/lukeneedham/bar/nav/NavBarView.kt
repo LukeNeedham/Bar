@@ -52,6 +52,11 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     override val viewModelStore: ViewModelStore get() = store
 
     private val icons = NavBarIcons(context)
+    /** Draws the icons of [apps] ahead, so showing them later costs nothing. Safe off the main thread. */
+    fun warmIcons(apps: List<RecentApps.App>) {
+        apps.forEach(icons::of)
+    }
+
     /** The apps the bar has shown, by package, to hand the outside the [RecentApps.App] a touch was on. Only ever added to: a few entries at most. */
     private var known = emptyMap<String, RecentApps.App>()
 

@@ -9,7 +9,7 @@ import java.text.Normalizer
  * Finds an installed app by the name typed so far, in the way of the KISS launcher: both are normalised (accents and dashes
  * dropped), each app name is scored with [NameMatch], apps that do not match are left out, and the best score comes first.
  */
-class AppSearch(apps: List<RecentApps.App>) {
+class AppSearch(val apps: List<RecentApps.App>) {
 
     private class Entry(val app: RecentApps.App, val name: IntArray)
 
