@@ -105,21 +105,22 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         // The row with the most keys sets the width of every key: the row's width divided by its number of keys. Every other key is
         // that wide too, and as tall, so the shorter rows are centred with spacers at their ends. The keys touch, with the gap
         // between them drawn inside each key, so no tap lands on a dead spot between two keys.
-        letterRows.forEach { letters ->
+        letterRows.forEachIndexed { index, letters ->
             val row = keyRow()
             val edge = (maxKeys - letters.length) / 2f
-            if (edge > 0f) row.addView(spacer(edge))
+            val isBottom = index == letterRows.lastIndex
+            // On the bottom row the free space either side of the letters holds the spacebar on the left and backspace on the right.
+            if (edge > 0f) {
+                if (isBottom) row.addView(key("", edge, context.getString(R.string.search_space)) { type(" ") })
+                else row.addView(spacer(edge))
+            }
             letters.forEach { row.addView(key(it.toString(), 1f, null) { type(it.toString()) }) }
-            if (edge > 0f) row.addView(spacer(edge))
+            if (edge > 0f) {
+                if (isBottom) row.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, edge) { backspace() })
+                else row.addView(spacer(edge))
+            }
             addRow(row)
         }
-        // The spacebar, which has no label, is as wide as five letters and centred; backspace takes half of the rest of the row.
-        val bottom = keyRow()
-        val sideWeight = (maxKeys - SPACE_KEYS) / 2f
-        bottom.addView(spacer(sideWeight))
-        bottom.addView(key("", SPACE_KEYS, context.getString(R.string.search_space)) { type(" ") })
-        bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, sideWeight) { backspace() })
-        addRow(bottom)
     }
 
     private fun addRow(row: View) {
@@ -206,8 +207,5 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
 
         /** The size of the cancel key and the app key either side of the query. */
         const val TOP_KEY_DP = 40
-
-        /** How many letter keys wide the spacebar is. */
-        const val SPACE_KEYS = 5f
     }
 }
