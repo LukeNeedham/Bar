@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.SystemClock
@@ -117,7 +119,8 @@ class NavBarView(context: Context) : FrameLayout(context) {
         apps.forEachIndexed { index, app ->
             resultRow.addView(
                 button(null, null).apply {
-                    setImageDrawable(app.icon)
+                    setImageDrawable(ownIcon(app))
+                    clearColorFilter()
                     contentDescription = app.label
                     setPadding(dp(8), dp(8), dp(8), dp(8))
                     if (markFirst && index == 0) background = currentBackground()
@@ -152,7 +155,8 @@ class NavBarView(context: Context) : FrameLayout(context) {
         apps.forEach { app ->
             appRow.addView(
                 button(null, null).apply {
-                    setImageDrawable(app.icon)
+                    setImageDrawable(ownIcon(app))
+                    colorFilter = grayscale
                     contentDescription = app.label
                     setPadding(dp(8), dp(8), dp(8), dp(8))
                     setOnClickListener { Haptics.tap(it); onApp?.invoke(app) }
@@ -184,6 +188,12 @@ class NavBarView(context: Context) : FrameLayout(context) {
         content,
         GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) },
     )
+
+    /** A copy of the icon for one view: a colour filter sits on the drawable, so views must not share one. */
+    private fun ownIcon(app: RecentApps.App) = app.icon.constantState?.newDrawable(resources)?.mutate() ?: app.icon.mutate()
+
+    /** The default bar's app icons are drawn in grey scale; the search results keep their colours. */
+    private val grayscale = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
 
     private fun dp(value: Int) = (value * density).toInt()
 
