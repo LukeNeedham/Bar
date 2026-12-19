@@ -14,30 +14,38 @@ import androidx.compose.ui.unit.dp
 import com.lukeneedham.bar.ui.theme.AppTheme
 
 /**
- * The button of one app on the bar. [grayscale] draws the icon in grey scale, as the default bar does, and the search results keep their
- * colours; [marked] puts it on the lighter plate of the best match.
+ * The button of one app on the bar. [saturation] is how much colour the icon has: 0 is grey scale, as the default bar draws it, and 1 keeps the
+ * colours, as the search results do; between is the opening of the search. [marked] puts it on the lighter plate of the best match.
+ * Nothing animates here: this is drawn for every app of a long list.
  */
 @Composable
 internal fun NavBarAppButton(
     app: NavBarApp,
-    grayscale: Boolean,
+    saturation: Float,
     marked: Boolean,
     onClick: () -> Unit,
     onLongPress: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    // Each image has its own colour filter, so one app's icon can never colour another's.
-    val filter = if (grayscale) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null
-    NavBarButton(onClick = onClick, onLongPress = onLongPress, description = app.label, plate = marked) {
+    val filter = when {
+        saturation <= 0f -> GrayScale
+        saturation >= 1f -> null
+        else -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) })
+    }
+    NavBarButton(onClick = onClick, onLongPress = onLongPress, description = app.label, plate = marked, modifier = modifier) {
         Image(app.icon, app.label, colorFilter = filter, modifier = Modifier.padding(8.dp).fillMaxSize())
     }
 }
+
+/** One filter for every grey icon: a colour filter is not state of an image, so sharing it cannot colour one app's icon with another's. */
+private val GrayScale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 @Preview(widthDp = 48, heightDp = 48)
 @Composable
 private fun Preview() {
     AppTheme {
         Box(Modifier.background(AppTheme.current.navBar)) {
-            NavBarAppButton(NavBarMockData.maps, grayscale = true, marked = false, onClick = {}, onLongPress = {})
+            NavBarAppButton(NavBarMockData.maps, saturation = 0f, marked = false, onClick = {}, onLongPress = {})
         }
     }
 }
@@ -47,7 +55,7 @@ private fun Preview() {
 private fun PreviewColour() {
     AppTheme {
         Box(Modifier.background(AppTheme.current.navBar)) {
-            NavBarAppButton(NavBarMockData.maps, grayscale = false, marked = true, onClick = {}, onLongPress = {})
+            NavBarAppButton(NavBarMockData.maps, saturation = 1f, marked = true, onClick = {}, onLongPress = {})
         }
     }
 }

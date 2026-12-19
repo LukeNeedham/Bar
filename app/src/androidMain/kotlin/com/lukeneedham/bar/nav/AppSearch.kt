@@ -9,9 +9,12 @@ import java.text.Normalizer
  * Finds an installed app by the name typed so far, in the way of the KISS launcher: both are normalised (accents and dashes
  * dropped), each app name is scored with [NameMatch], apps that do not match are left out, and the best score comes first.
  */
-class AppSearch(apps: List<RecentApps.App>) {
+class AppSearch(val apps: List<RecentApps.App>) {
 
-    private class Entry(val app: RecentApps.App, val name: IntArray)
+    private class Entry(val app: RecentApps.App, val name: IntArray) {
+        /** What a tie is sorted by, made once: sorting a long list by a name made again for each comparison is slow. */
+        val sortKey = app.label.lowercase()
+    }
 
     private val entries = apps.map { Entry(it, normalize(it.label)) }
 
@@ -25,10 +28,12 @@ class AppSearch(apps: List<RecentApps.App>) {
         val matcher = NameMatch(pattern)
         return entries
             .mapNotNull { entry ->
-                val names = listOf(entry.name) + NicknameText.split(nicknames[entry.app.packageName]).map { normalize(it) }
-                names.mapNotNull { matcher.score(it) }.maxOrNull()?.let { entry to it }
+                val own = matcher.score(entry.name)
+                val nickname = nicknames[entry.app.packageName]
+                val best = if (nickname == null) own else (listOfNotNull(own) + NicknameText.split(nickname).mapNotNull { matcher.score(normalize(it)) }).maxOrNull()
+                best?.let { entry to it }
             }
-            .sortedWith(compareByDescending<Pair<Entry, Int>> { it.second }.thenBy { it.first.app.label.lowercase() })
+            .sortedWith(compareByDescending<Pair<Entry, Int>> { it.second }.thenBy { it.first.sortKey })
             .map { it.first.app }
     }
 

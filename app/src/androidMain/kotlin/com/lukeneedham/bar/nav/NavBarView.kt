@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -51,8 +52,19 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     override val viewModelStore: ViewModelStore get() = store
 
     private val icons = NavBarIcons(context)
-    /** The apps the bar has shown, by package, to hand the outside the [RecentApps.App] a touch was on. Only ever added to: a few entries at most. */
-    private var known = emptyMap<String, RecentApps.App>()
+    /** Draws the icons of [apps] ahead, so showing them later costs nothing. Safe off the main thread. */
+    fun warmIcons(apps: List<RecentApps.App>) {
+        apps.forEach(icons::of)
+    }
+
+    /** Makes [apps] ready to show: their icons drawn, and the way back to the app a touch was on. Safe off the main thread. */
+    fun prepare(apps: List<RecentApps.App>) = NavBarShown(apps, apps.map(icons::of))
+
+    /** What the bar shows now, to hand the outside the [RecentApps.App] a touch was on. */
+    private var recents = NavBarShown(emptyList(), emptyList())
+    private var matches = NavBarShown(emptyList(), emptyList())
+
+    private fun appOf(app: NavBarApp) = matches[app.packageName] ?: recents[app.packageName]
 
     private var state by mutableStateOf(NavBarState())
     private var searchOpenedAt = 0L
@@ -62,10 +74,10 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
         onCircleTap = { Haptics.tap(this); onSearchTap() },
         onCircleLongPress = { Haptics.longPress(this); onMenu?.invoke() },
         onCall = { Haptics.tap(this); onCall?.invoke() },
-        onApp = { Haptics.tap(this); known[it.packageName]?.let { app -> onApp?.invoke(app) } },
-        onAppLongPress = { app, left -> Haptics.longPress(this); known[app.packageName]?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
-        onResult = { Haptics.tap(this); known[it.packageName]?.let { app -> onResult?.invoke(app) } },
-        onResultLongPress = { app, left -> Haptics.longPress(this); known[app.packageName]?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
+        onApp = { Haptics.tap(this); appOf(it)?.let { app -> onApp?.invoke(app) } },
+        onAppLongPress = { app, left -> Haptics.longPress(this); appOf(app)?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
+        onResult = { Haptics.tap(this); appOf(it)?.let { app -> onResult?.invoke(app) } },
+        onResultLongPress = { app, left -> Haptics.longPress(this); appOf(app)?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
     )
 
     private fun screenLeft(leftInWindow: Int): Int {
@@ -83,7 +95,10 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
         setViewTreeSavedStateRegistryOwner(this)
         setViewTreeViewModelStoreOwner(this)
         addView(
-            ComposeView(context).apply { setContent { AppTheme { NavBarContent(state, callbacks) } } },
+            ComposeView(context).apply {
+                // Only the end of the lifecycle ends the composition: taking the window off and putting it back must not make it start from nothing.
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@NavBarView))
+                setContent { AppTheme { NavBarContent(state, callbacks) } } },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
         )
     }
@@ -128,9 +143,9 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
      * While searching, the whole bar is one scrolling line of the apps that match: [apps], the best match (the one the
      * icon key beside the search text opens) on a lighter plate if [markFirst]. [hideResults] brings the usual bar back.
      */
-    fun showResults(apps: List<RecentApps.App>, markFirst: Boolean) {
-        known = known + apps.associateBy { it.packageName }
-        state = state.copy(results = apps.map(icons::of), markFirst = markFirst)
+    fun showResults(apps: NavBarShown, markFirst: Boolean) {
+        matches = apps
+        state = state.copy(results = apps.shown, markFirst = markFirst)
     }
 
     fun hideResults() {
@@ -149,7 +164,7 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
 
     /** Shows [apps], the recent ones other than the app on screen. */
     fun setApps(apps: List<RecentApps.App>) {
-        known = known + apps.associateBy { it.packageName }
-        state = state.copy(apps = apps.map(icons::of))
+        recents = prepare(apps)
+        state = state.copy(apps = recents.shown)
     }
 }
