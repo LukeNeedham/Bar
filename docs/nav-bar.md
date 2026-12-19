@@ -82,6 +82,8 @@ The spacebar and backspace, either end of the bottom row, are the same size as t
 the same two edges, so the keyboard is symmetrical. The letters keep the cells of the rows above (the width of a cell is the width of the row over the keys of
 the longest row), so each is under its column, and the room left either side of them is empty.
 
+The icons of the keys are Material icons, solid and white, as vector drawables (`ic_nav_*`): `backspace`, `space_bar`, `close` and `block` (nothing to open). New ones are Material too.
+
 ## Adding to the bar
 
 - A new thing to show goes in `NavBarState` as plain data (an `ImageBitmap`, not a `Drawable`; a `Dp` or px, not a view).

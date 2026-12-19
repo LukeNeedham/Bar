@@ -114,7 +114,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
                 // side of them is empty, so every letter is still under its column.
                 val edgeKey = dp(TOP_KEY_DP).toFloat()
                 val gap = ((rowWidth - 2 * edgeKey) / cellWidth - letters.length) / 2f
-                row.addView(key("", 0f, context.getString(R.string.search_space)) { type(" ") }.also { it.layoutParams = LayoutParams(edgeKey.toInt(), LayoutParams.MATCH_PARENT) })
+                row.addView(iconKey(R.drawable.ic_nav_space, R.string.search_space, 0f) { type(" ") }.also { it.layoutParams = LayoutParams(edgeKey.toInt(), LayoutParams.MATCH_PARENT) })
                 row.addView(spacer(gap.coerceAtLeast(0f)))
                 letters.forEach { row.addView(key(it.toString(), 1f, null, plate = false) { type(it.toString()) }) }
                 row.addView(spacer(gap.coerceAtLeast(0f)))
@@ -172,7 +172,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
 
     private fun spacer(weight: Float) = View(context).apply { layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight) }
 
-    /** A text key. A letter has no [plate]; the spacebar keeps one. */
+    /** A text key. A letter has no [plate]. */
     private fun key(label: String, weight: Float, description: String?, plate: Boolean = true, onTap: () -> Unit): View =
         TextView(context).apply {
             text = label
