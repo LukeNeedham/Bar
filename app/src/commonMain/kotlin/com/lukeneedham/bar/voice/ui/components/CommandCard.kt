@@ -41,15 +41,15 @@ internal fun CommandCard(item: CommandSheetItem, modifier: Modifier = Modifier) 
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(theme.card)
+            .background(theme.colors.card)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BasicText(
             text = stringResource(item.action.titleResource()),
             style = TextStyle(
-                color = theme.onCard,
-                fontFamily = theme.fontFamily,
+                color = theme.colors.onCard,
+                fontFamily = theme.typefaces.body,
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
                 fontWeight = FontWeight.Medium,
@@ -57,12 +57,12 @@ internal fun CommandCard(item: CommandSheetItem, modifier: Modifier = Modifier) 
         )
         BasicText(
             text = stringResource(item.action.descriptionResource()),
-            style = TextStyle(color = theme.border, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         item.phrases.forEach { parts ->
             BasicText(
-                text = phraseText(parts, optionalColor = theme.border, slotColor = theme.accent),
-                style = TextStyle(color = theme.onCard, fontFamily = theme.fontFamily, fontSize = 16.sp, lineHeight = 22.sp),
+                text = phraseText(parts, optionalColor = theme.colors.border, slotColor = theme.colors.accent),
+                style = TextStyle(color = theme.colors.onCard, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),
             )
         }
         item.variants.forEach { variant ->
@@ -73,7 +73,7 @@ internal fun CommandCard(item: CommandSheetItem, modifier: Modifier = Modifier) 
                     variant.steps,
                     item.steps,
                 ),
-                style = TextStyle(color = theme.border, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+                style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
             )
         }
     }

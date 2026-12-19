@@ -33,7 +33,7 @@ import com.lukeneedham.bar.ui.theme.AppTheme
  */
 @Composable
 internal fun SearchFieldRow(state: SearchPanelState, callbacks: SearchPanelCallbacks, modifier: Modifier = Modifier) {
-    val onNavBar = AppTheme.current.onNavBar
+    val onNavBar = AppTheme.current.colors.onNavBar
     val match = state.firstMatch
     Row(
         modifier = modifier.fillMaxWidth().padding(bottom = 2.dp).height(SearchKeySize),
@@ -62,7 +62,7 @@ internal fun SearchFieldRow(state: SearchPanelState, callbacks: SearchPanelCallb
                 style = TextStyle(
                     color = if (typed) onNavBar else onNavBar.copy(alpha = 0.7f),
                     fontSize = 16.sp,
-                    fontFamily = AppTheme.current.fontFamily,
+                    fontFamily = AppTheme.current.typefaces.body,
                     textAlign = TextAlign.Center,
                 ),
                 maxLines = 1,
@@ -89,7 +89,7 @@ internal fun SearchFieldRow(state: SearchPanelState, callbacks: SearchPanelCallb
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.navBar)) { SearchFieldRow(SearchPanelMockData.typed, SearchPanelCallbacks()) }
+        Box(Modifier.background(AppTheme.current.colors.navBar)) { SearchFieldRow(SearchPanelMockData.typed, SearchPanelCallbacks()) }
     }
 }
 
@@ -97,6 +97,6 @@ private fun Preview() {
 @Composable
 private fun PreviewEmpty() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.navBar)) { SearchFieldRow(SearchPanelMockData.empty, SearchPanelCallbacks()) }
+        Box(Modifier.background(AppTheme.current.colors.navBar)) { SearchFieldRow(SearchPanelMockData.empty, SearchPanelCallbacks()) }
     }
 }

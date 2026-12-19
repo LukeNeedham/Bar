@@ -42,16 +42,16 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
     Row(
         modifier = modifier
             .fillMaxSize()
-            .background(AppTheme.current.navBar),
+            .background(AppTheme.current.colors.navBar),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppButtons(state, callbacks, Modifier.weight(1f).fillMaxHeight())
         if (state.callOngoing) {
             NavBarButton(onClick = callbacks.onCall, description = stringResource(R.string.nav_call)) {
-                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.navBarCall), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBarCall), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
-        val circleTint = if (state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording) AppTheme.current.navBarListening else AppTheme.current.onNavBar
+        val circleTint = if (state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording) AppTheme.current.colors.navBarListening else AppTheme.current.colors.onNavBar
         NavBarButton(
             onClick = callbacks.onCircleTap,
             onLongPress = { callbacks.onCircleLongPress() },

@@ -27,7 +27,7 @@ internal fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = M
         modifier = modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(theme.accent)
+            .background(theme.colors.accent)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(PaddingValues(horizontal = 20.dp, vertical = 12.dp)),
         contentAlignment = Alignment.Center,
@@ -35,8 +35,8 @@ internal fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = M
         BasicText(
             text = text,
             style = TextStyle(
-                color = theme.onAccent,
-                fontFamily = theme.fontFamily,
+                color = theme.colors.onAccent,
+                fontFamily = theme.typefaces.body,
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
                 fontWeight = FontWeight.Medium,

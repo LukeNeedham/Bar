@@ -42,12 +42,12 @@ internal fun PermissionRow(permission: Permission, isGranted: Boolean, onGrant: 
         BasicText(
             text = label,
             modifier = Modifier.weight(1f),
-            style = TextStyle(color = theme.textPrimary, fontFamily = theme.fontFamily, fontSize = 15.sp, lineHeight = 20.sp),
+            style = TextStyle(color = theme.colors.textPrimary, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
         )
         if (isGranted) {
             BasicText(
                 text = stringResource(Res.string.permission_granted),
-                style = TextStyle(color = theme.accent, fontFamily = theme.fontFamily, fontSize = 15.sp, lineHeight = 20.sp),
+                style = TextStyle(color = theme.colors.accent, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
             )
         } else {
             AppButton(text = stringResource(Res.string.permission_grant), onClick = onGrant)

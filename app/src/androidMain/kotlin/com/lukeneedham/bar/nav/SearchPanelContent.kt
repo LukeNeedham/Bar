@@ -21,7 +21,7 @@ fun SearchPanelContent(state: SearchPanelState, callbacks: SearchPanelCallbacks,
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(AppTheme.current.navBar, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .background(AppTheme.current.colors.navBar, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             // No side padding beyond 6dp: the close key's left edge is the left edge of the first letter's cell, and the app key's right edge the last's.
             .padding(start = 6.dp, top = 8.dp, end = 6.dp, bottom = 6.dp),
     ) {

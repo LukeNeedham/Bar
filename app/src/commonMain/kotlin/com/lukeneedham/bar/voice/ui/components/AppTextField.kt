@@ -42,7 +42,7 @@ internal fun AppTextField(
     Column(modifier = modifier.fillMaxWidth()) {
         BasicText(
             text = label,
-            style = TextStyle(color = theme.border, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         BasicTextField(
             value = field,
@@ -52,14 +52,14 @@ internal fun AppTextField(
             },
             minLines = minLines,
             singleLine = minLines == 1,
-            textStyle = TextStyle(color = theme.onCard, fontFamily = theme.fontFamily, fontSize = 16.sp, lineHeight = 22.sp),
-            cursorBrush = SolidColor(theme.accent),
+            textStyle = TextStyle(color = theme.colors.onCard, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),
+            cursorBrush = SolidColor(theme.colors.accent),
             modifier = Modifier
                 .padding(top = 4.dp)
                 .fillMaxWidth()
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .clip(RoundedCornerShape(12.dp))
-                .background(theme.card)
+                .background(theme.colors.card)
                 .padding(12.dp),
         )
     }
