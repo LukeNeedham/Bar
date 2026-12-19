@@ -1,6 +1,6 @@
-# The nav bar: pure Compose UI, wired up by one view
+# The nav bar and the search panel: pure Compose UI, wired up by one view each
 
-The bar drawn over the system's navigation bar is Compose. The package `nav` splits it in two, and the split is the rule: **the composables are pure UI,
+The bar drawn over the system's navigation bar, and the search panel (the keyboard above it), are Compose. The package `nav` splits it in two, and the split is the rule: **the composables are pure UI,
 and the root view does all the wiring to Android.**
 
 ## The composables: pure UI
@@ -31,13 +31,35 @@ the only place with fake apps. A long press reports the left edge of the button 
 - turns the apps of Android (`RecentApps.App`, with a `Drawable`) into `NavBarApp`s, and back: `NavBarIcons` draws each icon once into an `ImageBitmap` at the
   size of an icon in the bar and keeps it while the drawable is the same, and the view remembers the `RecentApps.App` of each package to give back.
 
+## The search panel
+
+Same split as the bar. `SearchPanelContent(state, callbacks)` is pure UI, made of `SearchFieldRow` (close key, query, app key), `SearchKeyboard` (the letters, spacebar and
+backspace) and `SearchKey`, each in its own file with previews built from `SearchPanelMockData`. `SearchPanelState` is the query and the best match as a `NavBarApp`
+(an `ImageBitmap`); `SearchPanelCallbacks` only reports taps (`onType`, `onBackspace`, `onClose`, `onOpen`).
+
+`SearchPanelView` is the root, and **it is the root of the search window** (the whole area from the top of the screen down to the bar), not only the keyboard: Compose looks for
+the lifecycle, saved-state and view-model-store owners on the *root view of the window*, so the view that is added to the `WindowManager` must hold them (a plain `FrameLayout` root
+with the owners on the panel inside it fails with "ViewTreeLifecycleOwner not found"). Its `keyboard` (the `ComposeView`) sits at the bottom; a tap anywhere else in the window closes
+the search, and `keyboard.isClickable` makes a tap on the keyboard that no key takes not one of them. It holds the query, gives each tap its `Haptics.tap(this)`, and
+`destroy()` ends its lifecycle when the window is removed. `showFirstMatch(NavBarShown?)` takes the matches *already prepared* off the main thread, so the app key's icon is
+the bitmap the bar has, never a drawable drawn on the main thread.
+
+- **A key is light** (`SearchKey`, like `NavBarButton`): one `pointerInput` (`detectTapGestures`), one `semantics` node, one `drawBehind` for the plate and the pressed highlight
+  (read when drawing only). No `combinedClickable`, no interaction source, indication or clip, no animation per key.
+- **The keys' sizes** are as before (50dp tall, 50dp squares on the two edges). The letters of a row take `length / widest row` of the row's width, centred, each key a `weight(1f)`, so
+  every letter has the width of a cell of the widest row and no pixel is measured; the spacebar and backspace are drawn over the two ends of the bottom row.
+- **Made ahead of time still exists, but it saves less.** Compose composes the keys only when the window is attached, so `prepareSearchPanel` now saves the building of the views and
+  their owners, not the first composition, which happens in the first frame of the window (still two frames after the bar changed, so the bar's animation has started).
+  Not measured on a device. If the first frame of the slide drops, the next step is to add the window ahead of time, hidden.
+- **The slide** moves `keyboard` (not the window): `slideIn` in a pre-draw listener, `closeSearch` slides it down and then removes the window and calls `destroy()`.
+
 ## Windows and the system's bar
 
 - **The bar window is added once and never touched again** while the service runs. Removing it, even to add it again at once, shows the system's own
   navigation bar for a moment and makes Compose start from nothing (a blank frame, then the first composition). So nothing may re-add it, and its composition
   ends only with its lifecycle (`ViewCompositionStrategy.DisposeOnLifecycleDestroyed`), not when the view is detached.
 - The search window (the panel and a tap-to-close area) ends where the bar starts (`screenHeight - barHeight`, like the menus), so it never has to be
-  put under the bar by re-adding the bar. The panel sits at the bottom of that window.
+  put under the bar by re-adding the bar. The keyboard sits at the bottom of that window.
 
 ## Speed: what the bar must not do
 
@@ -62,7 +84,7 @@ The bar has to answer a touch, and a key typed in the search, at once. So:
 
 - **The bar changes first.** `openSearch` flips the bar to the search at once, so its animation starts on the next frame, and adds the search window
   only two frames later (`afterFrames`), when the window and the first drawing of the keys cannot fall in the first frames of the animation. The panel is made
-  ahead of time (`prepareSearchPanel`, while nothing else is going on) and a new one after each search, so opening it only adds the window.
+  ahead of time (`prepareSearchPanel`, while nothing else is going on) and a new one after each search, so opening it only adds the window (and composes it: see the search panel).
 - **Matching is off the main thread.** A letter or two matches most of the apps, and scoring and sorting them (and drawing their icons, `NavBarView.prepare`) on the
   main thread made the first key (and the first after deleting everything) show late: that key is drawn in the frame that waits for the main thread. The key
   is shown at once, the matches follow a moment later, and a newer key replaces an older one still being worked out (`matchGeneration`).
@@ -90,4 +112,5 @@ The icons of the keys are Material icons, solid and white, as vector drawables (
 - A new touch goes in `NavBarCallbacks`; `NavBarView` gives it its haptics and makes it work.
 - If a composable needs a `View`, a `Context` or a screen position, the need belongs in `NavBarView` instead.
 - A significant part is a composable of its own, in its own file, with a preview and its fake data in `NavBarMockData`.
-- The search panel, the circle menu and the app menu are still plain views (`SearchPanelView`, `CircleMenuView`, `AppMenuView`). Moving the search panel is the second step.
+- The circle menu and the app menu are still plain views (`CircleMenuView`, `AppMenuView`); moving them is a later step.
+- The search panel follows the same rules: new things in `SearchPanelState`, new touches in `SearchPanelCallbacks`, and anything that needs a `View` in `SearchPanelView`.

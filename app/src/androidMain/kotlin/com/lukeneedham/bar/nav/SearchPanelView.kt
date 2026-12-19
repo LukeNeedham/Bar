@@ -2,139 +2,110 @@ package com.lukeneedham.bar.nav
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import com.lukeneedham.bar.R
+import android.widget.FrameLayout
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.lukeneedham.bar.ui.theme.AppTheme
 
 /**
- * The search: the text typed so far above the app's own keyboard of letters, a spacebar and a backspace. There is no system
- * keyboard and no text input, so the panel never takes focus. The apps that match are shown in the bar below it; the square key
- * beside the text, which shows its icon, opens the first of them.
+ * The window of the search: as big as the window the service adds (the screen down to the bar), so a tap outside the keyboard closes the search.
+ * The keyboard, [SearchPanelContent] in a [ComposeView], sits at its bottom. The window belongs to the accessibility service, which has no activity
+ * to give Compose a lifecycle, a saved state and a view model store, so this view, the root of the window, is all three, by hand.
+ *
+ * Compose only composes the keyboard once the window is attached, so a panel made ahead of time ([BarAccessibilityService.prepareSearchPanel]) has
+ * built its views but not yet its keys.
  */
 @SuppressLint("ViewConstructor")
-class SearchPanelView(context: Context) : LinearLayout(context) {
+class SearchPanelView(context: Context) : FrameLayout(context), LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
 
     var onQuery: ((String) -> Unit)? = null
     var onOpen: ((RecentApps.App) -> Unit)? = null
     var onClose: (() -> Unit)? = null
 
-    /** The app the square key beside the text opens: the best match, or none while nothing is typed. */
-    var firstMatch: RecentApps.App? = null
-        set(value) {
-            field = value
-            if (value == null) {
-                // Say plainly that there is nothing to open, rather than leave the key blank.
-                appKey.setImageResource(R.drawable.ic_nav_no_match)
-                appKey.contentDescription = context.getString(R.string.search_no_match)
-                appKey.scaleType = ImageView.ScaleType.CENTER
-            } else {
-                // The bar shows the same icon, so the key gets a copy of its own rather than sharing one drawable's state.
-                appKey.setImageDrawable(value.icon.constantState?.newDrawable()?.mutate() ?: value.icon)
-                appKey.contentDescription = value.label
-                appKey.scaleType = ImageView.ScaleType.FIT_CENTER
-            }
-        }
+    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val savedStateController = SavedStateRegistryController.create(this)
+    private val store = ViewModelStore()
 
-    private val density = resources.displayMetrics.density
+    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
+    override val viewModelStore: ViewModelStore get() = store
+
     private var query = ""
-    private val queryView = TextView(context)
-    private val appKey = ImageView(context)
-    private val letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
-    private val maxKeys = letterRows.maxOf { it.length }
+    /** The app the app key opens, the one [state] shows the icon of. */
+    private var firstApp: RecentApps.App? = null
+    private var state by mutableStateOf(SearchPanelState())
+
+    /** The panel only reports touches. Here they get their haptic feedback and change the query. */
+    private val callbacks = SearchPanelCallbacks(
+        onType = { Haptics.tap(this); type(it) },
+        onBackspace = { Haptics.tap(this); backspace() },
+        onClose = { Haptics.tap(this); onClose?.invoke() },
+        onOpen = { firstApp?.let { app -> Haptics.tap(this); onOpen?.invoke(app) } },
+    )
+
+    /** The keyboard, which the service slides in and out. */
+    val keyboard = ComposeView(context)
 
     init {
-        orientation = VERTICAL
-        // A tap on the panel itself is not a tap outside it, which closes the search.
-        isClickable = true
-        setPadding(dp(6), dp(8), dp(6), dp(6))
-        background = GradientDrawable().apply {
-            setColor(context.getColor(R.color.nav_bar_background))
-            cornerRadii = floatArrayOf(dp(28).toFloat(), dp(28).toFloat(), dp(28).toFloat(), dp(28).toFloat(), 0f, 0f, 0f, 0f)
+        savedStateController.performAttach()
+        savedStateController.performRestore(null)
+        lifecycleRegistry.currentState = Lifecycle.State.CREATED
+        // The window's root is this view, which is where Compose looks for the owners.
+        setViewTreeLifecycleOwner(this)
+        setViewTreeSavedStateRegistryOwner(this)
+        setViewTreeViewModelStoreOwner(this)
+        // A tap outside the keyboard closes the search; a tap on the keyboard that no key takes is not one.
+        setOnClickListener { onClose?.invoke() }
+        keyboard.apply {
+            isClickable = true
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@SearchPanelView))
+            setContent { AppTheme { SearchPanelContent(state, callbacks) } }
         }
-        queryView.apply {
-            setTextColor(Color.WHITE)
-            textSize = 16f
-            maxLines = 1
-            // The query is centred in the plate, which fills the row between the cancel key and the app key.
-            gravity = Gravity.CENTER
-            setPadding(dp(8), 0, dp(8), 0)
-            background = GradientDrawable().apply {
-                cornerRadius = dp(16).toFloat()
-                setColor(Color.argb(60, 255, 255, 255))
-            }
-        }
-        showQuery()
-        val fieldRow = LinearLayout(context).apply {
-            orientation = HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            // No side padding: the cancel key's left edge is the left edge of the first letter key's cell, and the app key's right edge the last's.
-            setPadding(0, 0, 0, dp(2))
-            // Cancel on the left and the app key on the right are the same size, so the query is centred between them.
-            addView(
-                ImageView(context).apply {
-                    setImageResource(R.drawable.ic_nav_close)
-                    contentDescription = context.getString(R.string.search_close)
-                    scaleType = ImageView.ScaleType.CENTER
-                    background = topKeyBackground()
-                    setOnClickListener { Haptics.tap(it); onClose?.invoke() }
-                },
-                LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { rightMargin = dp(6) },
-            )
-            addView(queryView, LayoutParams(0, dp(TOP_KEY_DP), 1f))
-            appKey.apply {
-                scaleType = ImageView.ScaleType.CENTER
-                setImageResource(R.drawable.ic_nav_no_match)
-                contentDescription = context.getString(R.string.search_no_match)
-                setPadding(dp(5), dp(5), dp(5), dp(5))
-                // The same full-size plate as the cancel key on the other side, so the two are symmetrical.
-                background = topKeyBackground()
-                setOnClickListener { firstMatch?.let { app -> Haptics.tap(it); onOpen?.invoke(app) } }
-            }
-            addView(appKey, LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { leftMargin = dp(6) })
-        }
-        addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-
-        // The row with the most keys sets the width of every key: the row's width divided by its number of keys. Every other key is
-        // that wide too, and every key is KEY_HEIGHT_DP tall, so the shorter rows are centred with spacers at their ends. The keys touch, so no tap lands
-        // on a dead spot between two keys.
-        // The width of one letter's cell, and of the whole row: the panel is as wide as the screen, with its padding either side.
-        val rowWidth = (resources.displayMetrics.widthPixels - dp(12)).toFloat()
-        val cellWidth = rowWidth / maxKeys
-        letterRows.forEachIndexed { index, letters ->
-            val row = keyRow()
-            val isBottom = index == letterRows.lastIndex
-            if (isBottom) {
-                // The spacebar and backspace are the size of the cancel key and the app key above them (a square of TOP_KEY_DP, on the same
-                // two edges), so the keyboard is symmetrical. The letters keep the cells of the rows above, and the room that is left either
-                // side of them is empty, so every letter is still under its column.
-                val edgeKey = dp(TOP_KEY_DP).toFloat()
-                val gap = ((rowWidth - 2 * edgeKey) / cellWidth - letters.length) / 2f
-                row.addView(iconKey(R.drawable.ic_nav_space, R.string.search_space, 0f) { type(" ") }.also { it.layoutParams = LayoutParams(edgeKey.toInt(), LayoutParams.MATCH_PARENT) })
-                row.addView(spacer(gap.coerceAtLeast(0f)))
-                letters.forEach { row.addView(key(it.toString(), 1f, null, plate = false) { type(it.toString()) }) }
-                row.addView(spacer(gap.coerceAtLeast(0f)))
-                row.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, 0f) { backspace() }.also { it.layoutParams = LayoutParams(edgeKey.toInt(), LayoutParams.MATCH_PARENT) })
-            } else {
-                val edge = (maxKeys - letters.length) / 2f
-                if (edge > 0f) row.addView(spacer(edge))
-                letters.forEach { row.addView(key(it.toString(), 1f, null, plate = false) { type(it.toString()) }) }
-                if (edge > 0f) row.addView(spacer(edge))
-            }
-            addRow(row)
-        }
+        addView(keyboard, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
     }
 
-    private fun addRow(row: View) {
-        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) lifecycleRegistry.currentState = Lifecycle.State.CREATED
+    }
+
+    /** Ends the lifecycle for good, once the window is taken down. */
+    fun destroy() {
+        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        store.clear()
     }
 
     /** What has been typed so far. */
     fun query() = query
+
+    /**
+     * The app the app key beside the text opens: the first of [matches], or none (null) while nothing is typed. The icons are made already
+     * ([NavBarView.prepare], off the main thread), so showing the key costs nothing.
+     */
+    fun showFirstMatch(matches: NavBarShown?) {
+        firstApp = matches?.apps?.firstOrNull()
+        state = state.copy(firstMatch = matches?.shown?.firstOrNull())
+    }
 
     private fun type(text: String) {
         query += text
@@ -148,61 +119,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     }
 
     private fun changed() {
-        showQuery()
+        state = state.copy(query = query)
         onQuery?.invoke(query)
-    }
-
-    private fun showQuery() {
-        if (query.isEmpty()) {
-            queryView.text = context.getString(R.string.search_hint)
-            queryView.setTextColor(Color.argb(180, 255, 255, 255))
-        } else {
-            queryView.text = query
-            queryView.setTextColor(Color.WHITE)
-        }
-    }
-
-    private fun keyRow() = LinearLayout(context).apply { orientation = HORIZONTAL }
-
-    /** The plate of the cancel key, the app key, the spacebar and backspace: the whole key, with no inset, so their outer edges line up. */
-    private fun topKeyBackground() = GradientDrawable().apply {
-        cornerRadius = dp(8).toFloat()
-        setColor(Color.argb(60, 255, 255, 255))
-    }
-
-    private fun spacer(weight: Float) = View(context).apply { layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight) }
-
-    /** A text key. A letter has no [plate]. */
-    private fun key(label: String, weight: Float, description: String?, plate: Boolean = true, onTap: () -> Unit): View =
-        TextView(context).apply {
-            text = label
-            contentDescription = description
-            setTextColor(Color.WHITE)
-            textSize = 18f
-            gravity = Gravity.CENTER
-            if (plate) background = topKeyBackground()
-            setOnClickListener { Haptics.tap(it); onTap() }
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
-        }
-
-    /** A key drawn as an icon, taking its [weight] of the row. */
-    private fun iconKey(icon: Int, description: Int, weight: Float, onTap: () -> Unit): View =
-        ImageView(context).apply {
-            setImageResource(icon)
-            contentDescription = context.getString(description)
-            scaleType = ImageView.ScaleType.CENTER
-            background = topKeyBackground()
-            setOnClickListener { Haptics.tap(it); onTap() }
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
-        }
-
-    private fun dp(value: Int) = (value * density).toInt()
-
-    private companion object {
-        /** The height of every key, the query box included. */
-        const val KEY_HEIGHT_DP = 50
-
-        /** The size of the cancel key and the app key either side of the query. */
-        const val TOP_KEY_DP = KEY_HEIGHT_DP
     }
 }
