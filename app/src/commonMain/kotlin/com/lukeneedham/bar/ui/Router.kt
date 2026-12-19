@@ -24,10 +24,10 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
         Route.Settings -> SettingsPage(
             onOpenDebug = { navigateTo(Route.Debug) },
             onOpenVoiceSettings = { navigateTo(Route.VoiceSettings) },
-            onOpenNicknames = { navigateTo(Route.Nicknames) },
+            onOpenNicknames = { navigateTo(Route.Nicknames()) },
         )
 
-        Route.Nicknames -> NicknamesPage(onBack = ::onBack)
+        is Route.Nicknames -> NicknamesPage(focusPackage = route.focusPackage, onBack = ::onBack)
 
         Route.VoiceSettings -> VoiceSettingsPage(
             onOpenCommands = { navigateTo(Route.Commands) },

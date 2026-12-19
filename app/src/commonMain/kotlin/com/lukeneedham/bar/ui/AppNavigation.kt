@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
@@ -25,6 +26,7 @@ private val backStackConfig = SavedStateConfiguration {
             subclass(Route.Settings::class, Route.Settings.serializer())
             subclass(Route.VoiceSettings::class, Route.VoiceSettings.serializer())
             subclass(Route.BikeMode::class, Route.BikeMode.serializer())
+            subclass(Route.Nicknames::class, Route.Nicknames.serializer())
             subclass(Route.Commands::class, Route.Commands.serializer())
             subclass(Route.Notes::class, Route.Notes.serializer())
             subclass(Route.Debug::class, Route.Debug.serializer())
@@ -37,8 +39,14 @@ private val backStackConfig = SavedStateConfiguration {
 
 /** Owns the back stack and the [NavDisplay]. Called only by [Root]. */
 @Composable
-fun AppNavigation() {
+fun AppNavigation(nicknamesRequest: String?, onNicknamesRequestHandled: () -> Unit) {
     val backStack = rememberNavBackStack(backStackConfig, Route.Settings)
+    LaunchedEffect(nicknamesRequest) {
+        if (nicknamesRequest != null) {
+            backStack.add(Route.Nicknames(nicknamesRequest))
+            onNicknamesRequestHandled()
+        }
+    }
 
     NavDisplay(
         backStack = backStack,

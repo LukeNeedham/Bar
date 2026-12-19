@@ -7,12 +7,13 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
 @Composable
-fun NicknamesPage(onBack: () -> Unit) {
+fun NicknamesPage(focusPackage: String?, onBack: () -> Unit) {
     val viewModel = koinViewModel<NicknamesViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     NicknamesPageContent(
         state = state,
+        focusPackage = focusPackage,
         onBack = onBack,
         onNicknamesChange = viewModel::onNicknamesChange,
     )

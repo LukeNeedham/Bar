@@ -1,5 +1,5 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj23KfLiQeZtHtpyQNGy",
-  "description": "Long press an app icon in the bar (the recent apps, or the search results) to open a popup with the app's name and the options Open, App info (the app's system settings page), Nicknames (edit the nicknames the app is found by), Force stop (Bar taps Force stop and OK for you in the settings) and Uninstall (the system's uninstall confirmation). Tap anywhere else to close it.\n\nThe wishlist item is removed. Not run on a device by Claude."
+  "description": "Long press an app icon in the bar (the recent apps, or the search results) to open a popup with the app's name and the options Open, App info (the app's system settings page), Nicknames (opens Bar's settings on the nicknames of that app, scrolled to it with the cursor in its field and the keyboard up), Force stop (Bar taps Force stop and OK for you in the settings) and Uninstall (the system's uninstall confirmation). Tap anywhere else to close it.\n\nThe wishlist item is removed. Not run on a device by Claude."
 }

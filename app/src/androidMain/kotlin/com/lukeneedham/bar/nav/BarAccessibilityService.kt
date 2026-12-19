@@ -3,8 +3,8 @@ package com.lukeneedham.bar.nav
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityOptions
 import android.content.Intent
-import android.net.Uri
 import android.content.res.Configuration
+import android.net.Uri
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.os.Build
@@ -18,6 +18,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.FrameLayout
+import com.lukeneedham.bar.MainActivity
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.platform.BikeNotificationListener
@@ -30,7 +31,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -53,13 +53,11 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var barParams: WindowManager.LayoutParams? = null
     private var searchRoot: FrameLayout? = null
     private var searchPanel: SearchPanelView? = null
-    private var editorRoot: FrameLayout? = null
-    private var editorPanel: NicknameEditorView? = null
-    private var keyboardSeen = false
     private var appSearch: AppSearch? = null
     private var recentApps: List<RecentApps.App> = emptyList()
     private var nicknames: Map<String, String> = emptyMap()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
+    private var edgeBarHeight = 0
     private var refreshQueued = false
 
     private val forceStopper = ForceStopper(this)
@@ -133,7 +131,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private fun removeViews(wm: WindowManager) {
         closeMenu()
-        closeNicknameEditor()
         closeSearch()
         voiceStateJob?.cancel()
         callJob?.cancel()
@@ -142,6 +139,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         navBar = null
         edgeViews.forEach { wm.removeView(it) }
         edgeViews.clear()
+        edgeBarHeight = 0
     }
 
     private fun overlayParams(width: Int, height: Int) = WindowManager.LayoutParams(
@@ -157,6 +155,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     /** Strips down both side edges, above the bar, whose inward swipe goes Back, as the system's gesture would. */
     private fun addEdgeSwipes(wm: WindowManager, barHeight: Int) {
         val screenHeight = screenHeight(wm)
+        edgeBarHeight = barHeight
         listOf(false, true).forEach { fromRight ->
             val view = EdgeSwipeView(this, fromRight).apply {
                 onSwipe = { performGlobalAction(GLOBAL_ACTION_BACK) }
@@ -166,6 +165,31 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             }
             wm.addView(view, params)
             edgeViews.add(view)
+        }
+        updateEdgeHeight()
+    }
+
+    /**
+     * Ends the edge strips at the top of the keyboard while one is showing: a strip swallows every touch on it, so over the
+     * keyboard it would eat the taps on the keys at the screen's edge.
+     */
+    private fun updateEdgeHeight() {
+        if (edgeViews.isEmpty()) return
+        val wm = getSystemService(WindowManager::class.java)
+        val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        val bottom = if (keyboard != null) {
+            val bounds = Rect()
+            keyboard.getBoundsInScreen(bounds)
+            bounds.top
+        } else {
+            screenHeight(wm) - edgeBarHeight
+        }
+        val height = bottom.coerceAtLeast(1)
+        edgeViews.forEach { view ->
+            val params = view.layoutParams as WindowManager.LayoutParams
+            if (params.height == height) return@forEach
+            params.height = height
+            wm.updateViewLayout(view, params)
         }
     }
 
@@ -180,7 +204,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private fun applyVisibility(isLocked: Boolean) {
         if (isLocked) {
             closeMenu()
-            closeNicknameEditor()
             closeSearch()
         }
         val visibility = if (isLocked) View.GONE else View.VISIBLE
@@ -256,7 +279,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             }
             onNicknames = {
                 closeMenu()
-                openNicknameEditor(app)
+                openNicknames(app)
             }
             onForceStop = {
                 closeMenu()
@@ -277,6 +300,17 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }
         wm.addView(menu, params)
         menuView = menu
+    }
+
+    /** Opens Bar's own settings on the nicknames of [app], with the keyboard up, which is where they are edited. */
+    private fun openNicknames(app: RecentApps.App) {
+        runCatching {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_NICKNAMES_PACKAGE, app.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+        }.onFailure { Logger.w("could not open the nicknames of ${app.packageName}", it) }
     }
 
     private fun closeMenu() {
@@ -334,46 +368,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }.start()
     }
 
-    /** The editor of the nicknames of [app] above the keyboard, in a window like the search's, which a tap above it closes. */
-    private fun openNicknameEditor(app: RecentApps.App) {
-        if (editorPanel != null || searchPanel != null) return
-        val wm = getSystemService(WindowManager::class.java)
-        val panel = NicknameEditorView(this, app.label, nicknames[app.packageName].orEmpty())
-        val root = FrameLayout(this).apply { setOnClickListener { closeNicknameEditor() } }
-        root.addView(
-            panel,
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM),
-        )
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or
-                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-        }
-        panel.onClose = ::closeNicknameEditor
-        panel.onSave = { text ->
-            closeNicknameEditor()
-            uiScope.launch { nicknameRepository.set(app.packageName, text) }
-        }
-        keyboardSeen = false
-        wm.addView(root, params)
-        editorRoot = root
-        editorPanel = panel
-        panel.focusField()
-        handler.postDelayed({ if (editorPanel === panel && !keyboardSeen) liftPanel(dpToPx(guessKeyboardDp)) }, keyboardWaitMs)
-    }
-
-    private fun closeNicknameEditor() {
-        val root = editorRoot ?: return
-        editorRoot = null
-        editorPanel = null
-        getSystemService(WindowManager::class.java).removeView(root)
-    }
-
     /** Shows the apps that match [query] along the bar: the recents, in order, while nothing is typed. */
     private fun showMatches(query: String) {
         val typed = query.isNotBlank()
@@ -382,25 +376,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         navBar?.showResults(apps, markFirst = typed)
     }
 
-    /** Moves the nickname editor to sit on the system keyboard, and closes it once the keyboard has gone (Back hides it). */
-    private fun updateKeyboard() {
-        if (editorPanel == null) return
-        val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-        if (keyboard == null) {
-            if (keyboardSeen) {
-                closeNicknameEditor()
-            }
-            return
-        }
-        keyboardSeen = true
-        val bounds = Rect()
-        keyboard.getBoundsInScreen(bounds)
-        liftPanel(screenHeight(getSystemService(WindowManager::class.java)) - bounds.top)
-    }
-
-    /** Sits the panel [bottom] pixels up: the search on the bar, the nickname editor on the system keyboard. */
+    /** Sits the panel [bottom] pixels up, on the bar. */
     private fun liftPanel(bottom: Int) {
-        val panel: android.view.View = searchPanel ?: editorPanel ?: return
+        val panel = searchPanel ?: return
         val layout = panel.layoutParams as FrameLayout.LayoutParams
         if (layout.bottomMargin == bottom) return
         layout.bottomMargin = bottom
@@ -455,12 +433,11 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) updateEdgeHeight()
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            updateEdgeHeight()
             lockScreen.checkSoon()
             scheduleRefresh()
-        }
-        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            updateKeyboard()
         }
     }
 
@@ -486,9 +463,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         var isConnected = false
 
         const val defaultBarDp = 48
-        /** How long to wait for the system keyboard to show up among the windows before guessing its height. */
-        const val keyboardWaitMs = 1500L
-        const val guessKeyboardDp = 300
         const val refreshMs = 400L
         /** Only the three most recent apps other than the one on screen are on the bar. */
         const val recentsMax = 3
