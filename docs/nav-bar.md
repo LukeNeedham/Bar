@@ -44,11 +44,16 @@ the only place with fake apps. A long press reports the left edge of the button 
 The bar has to answer a touch, and a key typed in the search, at once. So:
 
 - **No animation per item or per change.** Every key typed changes the list of matches, so an animation per change (`animateItem`, a slide or a colour fade
-  per icon) costs more than it gives and made the bar feel slow. The only animation is the opening of the search, and it is **one** `Animatable` shared by all
-  (`AppButtons`): the icons that were showing stay where they are and gain their colours (they read it: three at most), and the other matches fade in (they only
+  per icon) costs more than it gives and made the bar feel slow. The only animations are the opening and the closing of the search, each **one** `Animatable`
+  shared by all (`AppButtons`), and they happen once, not per key.
+- **Opening:** the icons that were showing stay where they are and gain their colours (they read the animation: three at most), and the other matches fade in (they only
   read it in the draw phase, a `graphicsLayer` alpha, so no recomposition). The recent apps and the matches are **one keyed `LazyRow`**, so that the icons that
   were showing are the same items in both; a row for each (a branch of the composition) makes the icons vanish and come back, which shows as a flash.
   The animation is made in the same pass as the search state (`remember(searching)`), so the matches never show whole for a frame first.
+- **Closing is a cross-fade**, which covers every case with one rule: the matches (what the search showed last, `LastSearch`) are held on screen and fade out, over the grey
+  recent apps, which are under them from the first frame. Where a match is over the same app (no typing, no scrolling: the first three), the recent app under it is
+  not faded, so all that happens is that the colour goes; the other matches just fade away. A recent app that would be somewhere else (typed, or scrolled: the list's
+  position is read when the search ends) fades in while the matches fade out. When it is done the list goes back to its start and the held matches are let go.
 - **No drawing of icons on the main thread.** Turning a drawable into an `ImageBitmap` is slow (an adaptive icon takes a moment). `NavBarIcons` is thread
   safe, and the service loads the apps of the search as soon as the bar is up and draws all their icons ahead on a background thread (`loadSearch`), so the
   first key of the first search finds them ready and the matches cost a map lookup.
