@@ -101,11 +101,12 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             if (edge > 0f) row.addView(spacer(edge))
             addRow(row)
         }
-        // Cancel and backspace are as wide as a letter, and the spacebar, which has no label, takes the rest of the row.
+        // The spacebar, which has no label, is as wide as five letters; cancel and backspace share the rest of the row equally.
         val bottom = keyRow()
-        bottom.addView(iconKey(R.drawable.ic_nav_close, R.string.search_close) { onClose?.invoke() })
-        bottom.addView(key("", maxKeys - 2f, context.getString(R.string.search_space)) { type(" ") })
-        bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace) { backspace() })
+        val sideWeight = (maxKeys - SPACE_KEYS) / 2f
+        bottom.addView(iconKey(R.drawable.ic_nav_close, R.string.search_close, sideWeight) { onClose?.invoke() })
+        bottom.addView(key("", SPACE_KEYS, context.getString(R.string.search_space)) { type(" ") })
+        bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, sideWeight) { backspace() })
         addRow(bottom)
     }
 
@@ -175,20 +176,23 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         }
 
-    /** A key drawn as an icon, one letter wide. */
-    private fun iconKey(icon: Int, description: Int, onTap: () -> Unit): View =
+    /** A key drawn as an icon, taking its [weight] of the row. */
+    private fun iconKey(icon: Int, description: Int, weight: Float, onTap: () -> Unit): View =
         ImageView(context).apply {
             setImageResource(icon)
             contentDescription = context.getString(description)
             scaleType = ImageView.ScaleType.CENTER
             background = keyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         }
 
     private fun dp(value: Int) = (value * density).toInt()
 
     private companion object {
         const val KEY_GAP_DP = 6
+
+        /** How many letter keys wide the spacebar is. */
+        const val SPACE_KEYS = 5f
     }
 }
