@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.DisplayMetrics
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -31,6 +32,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import java.util.concurrent.Executors
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -55,6 +57,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var searchPanel: SearchPanelView? = null
     private var appSearch: AppSearch? = null
     private var searchLoading = false
+    private var searchOpening = false
+    private var sparePanel: SearchPanelView? = null
+    private var matchGeneration = 0
+    private val matchExecutor = Executors.newSingleThreadExecutor { Thread(it, "bar-match").apply { isDaemon = true } }
     private val searchLoaded = mutableListOf<() -> Unit>()
     private var recentApps: List<RecentApps.App> = emptyList()
     private var nicknames: Map<String, String> = emptyMap()
@@ -130,6 +136,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         Logger.i("navigation bar added, height=${height}px")
         refreshApps()
         loadSearch()
+        prepareSearchPanel()
     }
 
     private fun removeViews(wm: WindowManager) {
@@ -332,12 +339,34 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
      * so the system keyboard never shows. It covers the screen down to the bar, so a tap above the panel closes the search. It ends
      * where the bar starts, so the bar window is never touched, removed or added again: for a moment that would show the system's own
      * navigation bar, and the bar would have to compose again from nothing.
+     *
+     * The bar changes first, at once, so that its animation starts on the very next frame and the touch is seen to have done something.
+     * The window of the panel, which is slow to make (a new window, and the first drawing of all its keys), is added two frames later,
+     * from a panel made ahead of time, so its work does not fall in the first frames of the animation.
      */
     private fun openSearch() {
-        if (searchPanel != null) return
+        if (searchPanel != null || searchOpening) return
+        val bar = navBar ?: return
+        searchOpening = true
+        bar.showResults(bar.prepare(recentApps), markFirst = false)
+        afterFrames(2) {
+            if (searchOpening) addSearchWindow()
+        }
+    }
+
+    /** Runs [action] after [frames] frames have been drawn. */
+    private fun afterFrames(frames: Int, action: () -> Unit) {
+        Choreographer.getInstance().postFrameCallback {
+            if (frames <= 1) action() else afterFrames(frames - 1, action)
+        }
+    }
+
+    private fun addSearchWindow() {
+        searchOpening = false
         val wm = getSystemService(WindowManager::class.java)
         val barHeight = barParams?.height ?: return
-        val panel = SearchPanelView(this)
+        val panel = sparePanel ?: SearchPanelView(this)
+        sparePanel = null
         val root = FrameLayout(this).apply { setOnClickListener { closeSearch() } }
         root.addView(
             panel,
@@ -352,11 +381,15 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             openApp(app)
         }
         panel.onClose = ::closeSearch
-        showMatches("")
         wm.addView(root, params)
         searchRoot = root
         searchPanel = panel
         loadSearch { if (searchPanel === panel) showMatches(panel.query()) }
+    }
+
+    /** Makes the next search panel while nothing else is going on: making it is most of what opening the search costs. */
+    private fun prepareSearchPanel() {
+        handler.post { if (sparePanel == null && navBar != null) sparePanel = SearchPanelView(this) }
     }
 
     /**
@@ -382,21 +415,45 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }.start()
     }
 
-    /** Shows the apps that match [query] along the bar: the recents, in order, while nothing is typed. */
+    /**
+     * Shows the apps that match [query] along the bar: the recents, in order, while nothing is typed. Finding them is not done on the main
+     * thread, which has the key just typed to draw: a letter or two matches most of the apps, and that is a lot to score and sort. A
+     * newer key replaces an older one still being worked out.
+     */
     private fun showMatches(query: String) {
-        val typed = query.isNotBlank()
-        val apps = if (typed) appSearch?.find(query, nicknames).orEmpty() else recentApps
-        searchPanel?.firstMatch = if (typed) apps.firstOrNull() else null
-        navBar?.showResults(apps, markFirst = typed)
+        val bar = navBar ?: return
+        val generation = ++matchGeneration
+        if (query.isBlank()) {
+            searchPanel?.firstMatch = null
+            bar.showResults(bar.prepare(recentApps), markFirst = false)
+            return
+        }
+        val search = appSearch
+        val typed = nicknames
+        matchExecutor.execute {
+            val apps = search?.find(query, typed).orEmpty()
+            val ready = bar.prepare(apps)
+            handler.post {
+                if (generation != matchGeneration || searchPanel == null) return@post
+                searchPanel?.firstMatch = apps.firstOrNull()
+                bar.showResults(ready, markFirst = true)
+            }
+        }
     }
 
     private fun closeSearch() {
         closeMenu()
-        val root = searchRoot ?: return
+        searchOpening = false
+        matchGeneration++
+        val root = searchRoot ?: run {
+            navBar?.hideResults()
+            return
+        }
         searchRoot = null
         searchPanel = null
         getSystemService(WindowManager::class.java).removeView(root)
         navBar?.hideResults()
+        prepareSearchPanel()
     }
 
     private fun openApp(app: RecentApps.App) {

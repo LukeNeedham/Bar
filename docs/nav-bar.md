@@ -53,6 +53,15 @@ The bar has to answer a touch, and a key typed in the search, at once. So:
   safe, and the service loads the apps of the search as soon as the bar is up and draws all their icons ahead on a background thread (`loadSearch`), so the
   first key of the first search finds them ready and the matches cost a map lookup.
 
+## Speed: opening the search and typing
+
+- **The bar changes first.** `openSearch` flips the bar to the search at once, so its animation starts on the next frame, and adds the search window
+  only two frames later (`afterFrames`), when the window and the first drawing of the keys cannot fall in the first frames of the animation. The panel is made
+  ahead of time (`prepareSearchPanel`, while nothing else is going on) and a new one after each search, so opening it only adds the window.
+- **Matching is off the main thread.** A letter or two matches most of the apps, and scoring and sorting them (and drawing their icons, `NavBarView.prepare`) on the
+  main thread made the first key (and the first after deleting everything) show late: that key is drawn in the frame that waits for the main thread. The key
+  is shown at once, the matches follow a moment later, and a newer key replaces an older one still being worked out (`matchGeneration`).
+
 ## Adding to the bar
 
 - A new thing to show goes in `NavBarState` as plain data (an `ImageBitmap`, not a `Drawable`; a `Dp` or px, not a view).
