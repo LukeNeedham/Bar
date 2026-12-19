@@ -22,14 +22,20 @@ the only place with fake apps. A long press reports the left edge of the button 
 
 `NavBarView` is the one place that knows about Android. It is the root view of the overlay window the accessibility service adds, and it:
 
-- hosts the `ComposeView`, and gives it the owners a window of a service does not have: a lifecycle owner (resumed on attach, back to created on detach,
-  destroyed by `destroy()`), a saved-state owner and a view-model-store owner, set on the root view;
+- hosts the `ComposeView`, with the owners a window of a service does not have (lifecycle, saved state, view model store), which it gets by extending `ComposeWindowView`;
 - keeps the old API of the view (`onSearch`, `onApp`, `showResults`, `setApps`, ...), so the service does not know the bar is Compose;
 - turns a touch into feedback: it calls `Haptics.tap(this)` or `Haptics.longPress(this)` before it hands the touch on;
 - turns the window position of a long press into one on the screen (`getLocationOnScreen`), which the menus line up with;
 - decides what the circle does: opens the search, closes it, a second tap soon after goes to the previous app, or stops the voice session;
 - turns the apps of Android (`RecentApps.App`, with a `Drawable`) into `NavBarApp`s, and back: `NavBarIcons` draws each icon once into an `ImageBitmap` at the
   size of an icon in the bar and keeps it while the drawable is the same, and the view remembers the `RecentApps.App` of each package to give back.
+
+## `ComposeWindowView`: the base of every Compose window
+
+A window the service adds has no activity, so it has no lifecycle, saved-state or view-model-store owner, and Compose looks for them on the **root view of the window**.
+`ComposeWindowView` is that root: a `FrameLayout` that is all three owners and sets them on itself (the lifecycle is resumed on attach, back to created on detach, and
+destroyed by `destroy()`), and `createComposeView { }` makes a `ComposeView` in `AppTheme` whose composition ends only with that lifecycle. `NavBarView` and `SearchPanelView`
+extend it, and so will any new Compose window (the menus): it holds no wiring of its own, and the composables never see it.
 
 ## The search panel
 
