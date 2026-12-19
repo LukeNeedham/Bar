@@ -1,7 +1,19 @@
 # The nav bar and the search panel: pure Compose UI, wired up by one view each
 
-The bar drawn over the system's navigation bar, and the search panel (the keyboard above it), are Compose. The package `nav` splits it in two, and the split is the rule: **the composables are pure UI,
-and the root view does all the wiring to Android.**
+The bar drawn over the system's navigation bar, and the search panel (the keyboard above it), are Compose. The package `nav` splits each in three layers, and the split is the rule:
+**the composables are pure UI, the root view does all the wiring to Android, and a base class gives the root view what Compose needs to run in a window of a service.**
+
+```
+BarAccessibilityService     adds and removes the window, decides when (open, close, slide); knows nothing of Compose
+  └─ NavBarView / SearchPanelView     the ROOT VIEW of the window: wiring only (haptics, positions, the query, what a tap does)
+       │  extends ComposeWindowView   the BASE CLASS: lifecycle, saved-state and view-model-store owners, and createComposeView { }
+       └─ ComposeView ─ NavBarContent / SearchPanelContent     PURE UI: state in, callbacks out; all drawing and layout
+```
+
+- **Composables** (`*Content`, their parts): everything the user sees and how it is laid out. No `View`, `Context`, haptics or screen positions.
+- **Root view** (`NavBarView`, `SearchPanelView`): holds the state (`mutableStateOf`), builds the callbacks that turn a reported touch into feedback and an action, and keeps the
+  plain-Kotlin API the service calls. It is the only code that knows about Android *and* about the composables.
+- **`ComposeWindowView`**: the plumbing, written once (below). Nothing of the app is in it.
 
 ## The composables: pure UI
 
@@ -37,15 +49,26 @@ A window the service adds has no activity, so it has no lifecycle, saved-state o
 destroyed by `destroy()`), and `createComposeView { }` makes a `ComposeView` in `AppTheme` whose composition ends only with that lifecycle. `NavBarView` and `SearchPanelView`
 extend it, and so will any new Compose window (the menus): it holds no wiring of its own, and the composables never see it.
 
+Why the root view: Compose finds the owners by looking from its `ComposeView` up to the root view of the window, so the view added to the `WindowManager` has to be the one that holds them.
+A plain layout as the window's root, with the owners on a view inside it, is not found (not tested here; this is how Compose looks them up, and why the search panel is the root of its
+window and not a child of one). The composition must not end when the view is detached (the service may take a window off), only with the lifecycle, hence `DisposeOnLifecycleDestroyed`.
+
+### Adding a Compose window
+
+1. The pure UI first: `XContent(state, callbacks)`, `XState`, `XCallbacks`, each in its own file, with a `@Preview` in `AppTheme` built from an `XMockData`. No `View`, `Context` or haptics.
+2. The root: `class XView(context) : ComposeWindowView(context)`. It holds `private var state by mutableStateOf(XState())`, makes the callbacks (`Haptics.tap(this)` first, then the action),
+   and in `init` adds `createComposeView { XContent(state, callbacks) }`. It keeps whatever API the service needs (`showX(...)`, `onClose`, ...) in plain Kotlin types.
+3. The service adds the `XView` itself to the `WindowManager` (it is the window's root) and calls `destroy()` after removing it. Never remove and re-add the bar window.
+4. Make anything slow (icons, matching) off the main thread, and hand the root the finished result.
+
 ## The search panel
 
 Same split as the bar. `SearchPanelContent(state, callbacks)` is pure UI, made of `SearchFieldRow` (close key, query, app key), `SearchKeyboard` (the letters, spacebar and
 backspace) and `SearchKey`, each in its own file with previews built from `SearchPanelMockData`. `SearchPanelState` is the query and the best match as a `NavBarApp`
 (an `ImageBitmap`); `SearchPanelCallbacks` only reports taps (`onType`, `onBackspace`, `onClose`, `onOpen`).
 
-`SearchPanelView` is the root, and **it is the root of the search window** (the whole area from the top of the screen down to the bar), not only the keyboard: Compose looks for
-the lifecycle, saved-state and view-model-store owners on the *root view of the window*, so the view that is added to the `WindowManager` must hold them (a plain `FrameLayout` root
-with the owners on the panel inside it fails with "ViewTreeLifecycleOwner not found"). Its `keyboard` (the `ComposeView`) sits at the bottom; a tap anywhere else in the window closes
+`SearchPanelView` extends `ComposeWindowView` and **is the root of the search window** (the whole area from the top of the screen down to the bar), not only the keyboard: the view
+added to the `WindowManager` must be the one that holds the owners (see above), so it cannot be a plain layout with the panel inside it. Its `keyboard` (the `ComposeView`) sits at the bottom; a tap anywhere else in the window closes
 the search, and `keyboard.isClickable` makes a tap on the keyboard that no key takes not one of them. It holds the query, gives each tap its `Haptics.tap(this)`, and
 `destroy()` ends its lifecycle when the window is removed. `showFirstMatch(NavBarShown?)` takes the matches *already prepared* off the main thread, so the app key's icon is
 the bitmap the bar has, never a drawable drawn on the main thread.
