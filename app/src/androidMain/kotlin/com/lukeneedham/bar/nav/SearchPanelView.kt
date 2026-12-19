@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -101,8 +100,8 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
         // The row with the most keys sets the width of every key: the row's width divided by its number of keys. Every other key is
-        // that wide too, and every key is KEY_HEIGHT_DP tall, so the shorter rows are centred with spacers at their ends. The keys touch, with the gap
-        // between them drawn inside each key, so no tap lands on a dead spot between two keys.
+        // that wide too, and every key is KEY_HEIGHT_DP tall, so the shorter rows are centred with spacers at their ends. The keys touch, so no tap lands
+        // on a dead spot between two keys.
         letterRows.forEachIndexed { index, letters ->
             val row = keyRow()
             val edge = (maxKeys - letters.length) / 2f
@@ -156,20 +155,11 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
 
     private fun keyRow() = LinearLayout(context).apply { orientation = HORIZONTAL }
 
-    /** The plate of the cancel key and the app key: the whole square, with no inset, so both are the same and their icons are as large as can be. */
+    /** The plate of the cancel key, the app key, the spacebar and backspace: the whole key, with no inset, so their outer edges line up. */
     private fun topKeyBackground() = GradientDrawable().apply {
         cornerRadius = dp(8).toFloat()
         setColor(Color.argb(60, 255, 255, 255))
     }
-
-    /** The look of a key: a rounded plate, inset by half the gap to its neighbours, which the key's own touch area includes. */
-    private fun keyBackground() = InsetDrawable(
-        GradientDrawable().apply {
-            cornerRadius = dp(8).toFloat()
-            setColor(Color.argb(60, 255, 255, 255))
-        },
-        dp(KEY_GAP_DP) / 2,
-    )
 
     private fun spacer(weight: Float) = View(context).apply { layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight) }
 
@@ -181,7 +171,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             setTextColor(Color.WHITE)
             textSize = 18f
             gravity = Gravity.CENTER
-            if (plate) background = keyBackground()
+            if (plate) background = topKeyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         }
@@ -192,7 +182,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             setImageResource(icon)
             contentDescription = context.getString(description)
             scaleType = ImageView.ScaleType.CENTER
-            background = keyBackground()
+            background = topKeyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         }
@@ -200,8 +190,6 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     private fun dp(value: Int) = (value * density).toInt()
 
     private companion object {
-        const val KEY_GAP_DP = 6
-
         /** The height of every key, the query box included. */
         const val KEY_HEIGHT_DP = 50
 
