@@ -13,9 +13,7 @@ import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import android.graphics.Rect
 import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.FrameLayout
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
@@ -36,7 +34,7 @@ import org.koin.core.component.inject
  * Covers the system's 3-button navigation bar with a [NavBarView] of the mic, recent apps and search, and puts a thin [EdgeSwipeView]
  * down each side edge whose inward swipe goes Back. All of it only in portrait, only with 3-button navigation, and not on the
  * lock screen. A mic button on the bar runs one voice command at a time. The search button swaps the bar for a
- * [SearchPanelView] above the system keyboard, to open any installed app by name.
+ * [SearchPanelView] with its own keyboard, to open any installed app by name.
  */
 class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
@@ -51,7 +49,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var barParams: WindowManager.LayoutParams? = null
     private var searchRoot: FrameLayout? = null
     private var searchPanel: SearchPanelView? = null
-    private var keyboardSeen = false
     private var appSearch: AppSearch? = null
     private var recentApps: List<RecentApps.App> = emptyList()
     private var nicknames: Map<String, String> = emptyMap()
@@ -266,9 +263,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     }
 
     /**
-     * Swaps the bar for the search above the keyboard, which needs a window that can take focus. The window covers the whole
-     * screen, so a tap above the panel closes the search. The keyboard is drawn over accessibility overlays and reports no
-     * height to them, so the panel is lifted to the top of the keyboard's window, found among the service's windows.
+     * Swaps the bar for the search, a panel with its own keyboard that sits on the bar's matches. The window cannot take focus,
+     * so the system keyboard never shows. It covers the whole screen, so a tap above the panel closes the search.
      */
     private fun openSearch() {
         if (searchPanel != null) return
@@ -283,12 +279,11 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
-        ).apply {
-            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or
-                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-        }
+        )
         panel.onQuery = ::showMatches
         panel.onOpen = { app ->
             closeSearch()
@@ -296,19 +291,15 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }
         panel.onClose = ::closeSearch
         showMatches("")
-        keyboardSeen = false
         wm.addView(root, params)
         searchRoot = root
         searchPanel = panel
-        // The keyboard is drawn just above the window that asked for it, so the bar, which shows the matches under the keys,
-        // goes on again after the search window to stay above the keyboard.
+        // The panel sits on the bar, which shows the matches under the keys, and goes on again after the search window to stay on top.
         navBar?.let { bar ->
             wm.removeView(bar)
             wm.addView(bar, barParams)
         }
-        panel.focusField()
-        // If the keyboard never shows up among the windows, guess its height rather than leave the panel under it.
-        handler.postDelayed({ if (searchPanel === panel && !keyboardSeen) liftPanel(dpToPx(guessKeyboardDp)) }, keyboardWaitMs)
+        liftPanel(barParams?.height ?: 0)
         Thread {
             if (appSearch == null) appSearch = AppSearch.load(this)
             handler.post { if (searchPanel === panel) showMatches(panel.query()) }
@@ -323,21 +314,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         navBar?.showResults(apps, markFirst = typed)
     }
 
-    /** Moves the panel to sit on the keyboard, and closes the search once the keyboard has gone (Back hides it). */
-    private fun updateKeyboard() {
-        updateEdgeHeight()
-        if (searchPanel == null) return
-        val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-        if (keyboard == null) {
-            if (keyboardSeen) closeSearch()
-            return
-        }
-        keyboardSeen = true
-        val bounds = Rect()
-        keyboard.getBoundsInScreen(bounds)
-        liftPanel(screenHeight(getSystemService(WindowManager::class.java)) - bounds.top)
-    }
-
+    /** Sits the panel [bottom] pixels up, on the bar. */
     private fun liftPanel(bottom: Int) {
         val panel = searchPanel ?: return
         val layout = panel.layoutParams as FrameLayout.LayoutParams
@@ -394,9 +371,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
-        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) updateKeyboard()
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) updateEdgeHeight()
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            updateKeyboard()
+            updateEdgeHeight()
             lockScreen.checkSoon()
             scheduleRefresh()
         }
@@ -429,7 +406,5 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         const val recentsMax = 3
         /** How many recent apps are kept: the bar shows the first [recentsMax], the search the rest too. */
         const val appsMax = 12
-        const val keyboardWaitMs = 1500L
-        const val guessKeyboardDp = 300
     }
 }
