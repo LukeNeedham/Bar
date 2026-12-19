@@ -22,7 +22,6 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
-import android.widget.FrameLayout
 import com.lukeneedham.bar.MainActivity
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
@@ -57,7 +56,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val handler = Handler(Looper.getMainLooper())
     private var navBar: NavBarView? = null
     private var barParams: WindowManager.LayoutParams? = null
-    private var searchRoot: FrameLayout? = null
     private var searchPanel: SearchPanelView? = null
     private var appSearch: AppSearch? = null
     private var searchLoading = false
@@ -175,6 +173,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         voice.cancel()
         navBar?.let { wm.removeView(it); it.destroy() }
         navBar = null
+        sparePanel?.destroy()
+        sparePanel = null
         edgeViews.forEach { wm.removeView(it) }
         edgeViews.clear()
         edgeBarHeight = 0
@@ -395,11 +395,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val barHeight = barParams?.height ?: return
         val panel = sparePanel ?: SearchPanelView(this)
         sparePanel = null
-        val root = FrameLayout(this).apply { setOnClickListener { closeSearch() } }
-        root.addView(
-            panel,
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM),
-        )
         val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, screenHeight(wm) - barHeight).apply {
             gravity = Gravity.TOP
         }
@@ -409,9 +404,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             openApp(app)
         }
         panel.onClose = { closeSearch() }
-        slideIn(panel)
-        wm.addView(root, params)
-        searchRoot = root
+        slideIn(panel.keyboard)
+        // The panel is the root of the window: it gives Compose the owners it needs, and a tap outside its keyboard closes the search.
+        wm.addView(panel, params)
         searchPanel = panel
         loadSearch { if (searchPanel === panel) showMatches(panel.query()) }
     }
@@ -420,7 +415,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
      * Slides the keyboard up from the bottom, from behind the bar, as soon as it has been measured and before it is first drawn,
      * so it never shows in its place for a frame first.
      */
-    private fun slideIn(panel: SearchPanelView) {
+    private fun slideIn(panel: View) {
         panel.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 panel.viewTreeObserver.removeOnPreDrawListener(this)
@@ -431,7 +426,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         })
     }
 
-    /** Makes the next search panel while nothing else is going on: making it is most of what opening the search costs. */
+    /**
+     * Makes the next search panel while nothing else is going on. Compose only composes its keys once its window is attached, so this saves
+     * building the views and their owners, not the first composition, which happens when the window is added.
+     */
     private fun prepareSearchPanel() {
         handler.post {
             if (sparePanel == null && navBar != null) {
@@ -477,7 +475,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val bar = navBar ?: return
         val generation = ++matchGeneration
         if (query.isBlank()) {
-            searchPanel?.firstMatch = null
+            searchPanel?.showFirstMatch(null)
             bar.showResults(bar.prepare(recentApps), markFirst = false)
             return
         }
@@ -488,7 +486,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             val ready = bar.prepare(apps)
             handler.post {
                 if (generation != matchGeneration || searchPanel == null) return@post
-                searchPanel?.firstMatch = apps.firstOrNull()
+                searchPanel?.showFirstMatch(ready)
                 bar.showResults(ready, markFirst = true)
             }
         }
@@ -499,20 +497,22 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         closeMenu()
         searchOpening = false
         matchGeneration++
-        val root = searchRoot ?: run {
+        val panel = searchPanel ?: run {
             navBar?.hideResults()
             return
         }
-        val panel = searchPanel
-        searchRoot = null
         searchPanel = null
         val wm = getSystemService(WindowManager::class.java)
         // The window may be gone already when the slide ends, if the service was unbound meanwhile.
-        val remove = { runCatching { wm.removeView(root) } }
-        if (animate && panel != null && panel.height > 0) {
-            panel.animate().cancel()
-            panel.animate()
-                .translationY(panel.height.toFloat())
+        val remove = {
+            runCatching { wm.removeView(panel) }
+            panel.destroy()
+        }
+        val keyboard = panel.keyboard
+        if (animate && keyboard.height > 0) {
+            keyboard.animate().cancel()
+            keyboard.animate()
+                .translationY(keyboard.height.toFloat())
                 .setDuration(slideMs)
                 .setInterpolator(AccelerateInterpolator())
                 .withEndAction { remove() }

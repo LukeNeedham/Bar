@@ -6,33 +6,18 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.ViewConfiguration
 import android.view.ViewTreeObserver
-import android.widget.FrameLayout
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.lifecycle.setViewTreeViewModelStoreOwner
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
- * The window of the bar: hosts [NavBarContent] in a [ComposeView]. The window belongs to the accessibility service, which has no
- * activity to give Compose a lifecycle, a saved state and a view model store, so this view is all three, by hand.
+ * The window of the bar: hosts [NavBarContent] in a [androidx.compose.ui.platform.ComposeView]. The lifecycle, saved state and view model store
+ * Compose needs come from [ComposeWindowView].
  */
 @SuppressLint("ViewConstructor")
-class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
+class NavBarView(context: Context) : ComposeWindowView(context) {
 
     var onSearch: (() -> Unit)? = null
     var onCloseSearch: (() -> Unit)? = null
@@ -49,14 +34,6 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     var onFirstFrame: (() -> Unit)? = null
     private var composed = false
     private var watchingFirstFrame = false
-
-    private val lifecycleRegistry = LifecycleRegistry(this)
-    private val savedStateController = SavedStateRegistryController.create(this)
-    private val store = ViewModelStore()
-
-    override val lifecycle: Lifecycle get() = lifecycleRegistry
-    override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
-    override val viewModelStore: ViewModelStore get() = store
 
     private val icons = NavBarIcons(context)
     /** Draws the icons of [apps] ahead, so showing them later costs nothing. Safe off the main thread. */
@@ -94,24 +71,13 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     }
 
     init {
-        savedStateController.performAttach()
-        savedStateController.performRestore(null)
-        lifecycleRegistry.currentState = Lifecycle.State.CREATED
-        // The window's root is this view, which is where Compose looks for the owners.
-        setViewTreeLifecycleOwner(this)
-        setViewTreeSavedStateRegistryOwner(this)
-        setViewTreeViewModelStoreOwner(this)
         addView(
-            ComposeView(context).apply {
-                // Only the end of the lifecycle ends the composition: taking the window off and putting it back must not make it start from nothing.
-                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@NavBarView))
-                setContent {
-                    AppTheme { NavBarContent(state, callbacks) }
-                    // The first composition has been applied.
-                    SideEffect {
-                        composed = true
-                        StartTiming.mark(StartTiming.composed)
-                    }
+            createComposeView {
+                NavBarContent(state, callbacks)
+                // The first composition has been applied.
+                SideEffect {
+                    composed = true
+                    StartTiming.mark(StartTiming.composed)
                 }
             },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
@@ -121,7 +87,6 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         watchFirstFrame()
-        if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) lifecycleRegistry.currentState = Lifecycle.State.RESUMED
     }
 
     /**
@@ -149,18 +114,6 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
                 post { viewTreeObserver.removeOnDrawListener(this) }
             }
         })
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        // The service moves the bar above the search window by removing and adding it again, so only stop here.
-        if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) lifecycleRegistry.currentState = Lifecycle.State.CREATED
-    }
-
-    /** Ends the lifecycle for good, once the bar is taken down. */
-    fun destroy() {
-        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
-        store.clear()
     }
 
     /**
