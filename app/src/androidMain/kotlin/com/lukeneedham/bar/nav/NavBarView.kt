@@ -24,7 +24,6 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.lukeneedham.bar.BuildConfig
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.VoiceSessionState
 
@@ -46,6 +45,10 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     var onAppMenu: ((RecentApps.App, Int) -> Unit)? = null
     var onCall: (() -> Unit)? = null
     var onResult: ((RecentApps.App) -> Unit)? = null
+    /** Called once, when the first frame with the composition in it has been committed: what the bar does not need for that frame can start. */
+    var onFirstFrame: (() -> Unit)? = null
+    private var composed = false
+    private var watchingFirstFrame = false
 
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val savedStateController = SavedStateRegistryController.create(this)
@@ -104,8 +107,11 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@NavBarView))
                 setContent {
                     AppTheme { NavBarContent(state, callbacks) }
-                    // Debug timing only: the first composition has been applied.
-                    SideEffect { StartTiming.mark(StartTiming.composed) }
+                    // The first composition has been applied.
+                    SideEffect {
+                        composed = true
+                        StartTiming.mark(StartTiming.composed)
+                    }
                 }
             },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
@@ -114,23 +120,30 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        timeFirstFrame()
+        watchFirstFrame()
         if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) lifecycleRegistry.currentState = Lifecycle.State.RESUMED
     }
 
     /**
-     * Debug timing only: marks the first draw after the first composition, and the commit of that frame (Android 10 and later).
-     * Draws before the composition are an empty window and do not count.
+     * Watches for the first frame: the first draw after the first composition (draws before it are an empty window), and its commit
+     * (Android 10 and later; before that, the end of the draw). Then it marks the timing and calls [onFirstFrame] once.
      */
-    private fun timeFirstFrame() {
-        if (!BuildConfig.DEBUG) return
-        val observer = viewTreeObserver
-        observer.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+    private fun watchFirstFrame() {
+        if (watchingFirstFrame) return
+        watchingFirstFrame = true
+        viewTreeObserver.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
             override fun onDraw() {
-                if (!StartTiming.has(StartTiming.composed)) return
+                if (!composed) return
                 StartTiming.mark(StartTiming.firstDraw)
+                val committed = {
+                    StartTiming.mark(StartTiming.frameCommitted)
+                    onFirstFrame?.invoke()
+                    onFirstFrame = null
+                }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    viewTreeObserver.registerFrameCommitCallback { StartTiming.mark(StartTiming.frameCommitted) }
+                    viewTreeObserver.registerFrameCommitCallback { post(committed) }
+                } else {
+                    post(committed)
                 }
                 // A listener cannot be removed while the draw calls it.
                 post { viewTreeObserver.removeOnDrawListener(this) }

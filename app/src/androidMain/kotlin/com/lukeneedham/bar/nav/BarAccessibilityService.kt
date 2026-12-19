@@ -142,15 +142,22 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         // The threads only start here: they do not hold the main thread, which has the first frame of the bar to draw.
         refreshApps()
         loadSearch()
-        // Everything else waits for the first frames: on a cold start this held the main thread for ~400 ms (measured on a Pixel 5)
-        // between adding the bar and its first traversal. None of it is seen in those frames.
-        afterFrames(2) {
-            if (navBar === bar) StartTiming.measure("afterFirstFrames", "main") { startAfterFirstFrames(bar, wm, height) }
+        // Everything else waits for the first frame to be committed: on a cold start it held the main thread for ~400 ms (measured on a
+        // Pixel 5), and run two frames later it still fell between the first draw and its commit. None of it is seen in that frame.
+        // A bar that never draws (hidden on the lock screen) starts them after a while instead.
+        var started = false
+        val start = {
+            if (!started && navBar === bar) {
+                started = true
+                StartTiming.measure("afterFirstFrame", "main") { startAfterFirstFrame(bar, wm, height) }
+            }
         }
+        bar.onFirstFrame = start
+        handler.postDelayed(start, firstFrameFallbackMs)
     }
 
     /** What the bar does not need for its first frame: the voice and call state, the edge swipes and the spare search panel. */
-    private fun startAfterFirstFrames(bar: NavBarView, wm: WindowManager, height: Int) {
+    private fun startAfterFirstFrame(bar: NavBarView, wm: WindowManager, height: Int) {
         voiceStateJob?.cancel()
         voiceStateJob = voice.state.onEach { bar.setVoiceState(it) }.launchIn(uiScope)
         callJob?.cancel()
@@ -588,6 +595,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
         const val defaultBarDp = 48
         const val refreshMs = 400L
+        /** How long to wait for the first frame of the bar before starting what waits for it anyway. */
+        const val firstFrameFallbackMs = 3000L
         /** How long the keyboard takes to slide in or out. */
         const val slideMs = 220L
         /** Only the three most recent apps other than the one on screen are on the bar. */

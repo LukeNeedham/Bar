@@ -94,9 +94,11 @@ The icons of the keys are Material icons, solid and white, as vector drawables (
 
 ## The start: first frame first
 
-Only what the first frame needs happens between adding the bar window and its first traversal; the rest of `sync()` waits two frames (`afterFrames(2)`, `startAfterFirstFrames`):
-the voice and call state, the edge swipes and the spare search panel. The loads of the recent apps and the search are threads, so they start at once. (Measured on a Pixel 5,
-a cold start held the main thread ~430 ms between adding the bar and its first frame; a warm one ~30 ms.) Anything new in `sync()` goes in `startAfterFirstFrames` unless the first frame shows it.
+Only what the first frame needs happens between adding the bar window and its first frame; the rest of `sync()` waits until that frame has been **committed**
+(`NavBarView.onFirstFrame`, then `startAfterFirstFrame`; a fallback after 3 s covers a bar that never draws, hidden on the lock screen): the voice and call state, the edge
+swipes and the spare search panel. The loads of the recent apps and the search are threads, so they start at once. Waiting a number of frames is not enough: the first
+frame of a cold start takes ~450 ms to compose, so the frames counted were not the first frame, and the work fell between its draw and its commit (measured on a Pixel 5: it
+made that commit take 300 ms). Anything new in `sync()` goes in `startAfterFirstFrame` unless the first frame shows it.
 
 ## Timing the start (debug builds only)
 
