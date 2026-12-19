@@ -135,7 +135,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         voiceStateJob?.cancel()
         callJob?.cancel()
         voice.cancel()
-        navBar?.let { wm.removeView(it) }
+        navBar?.let { wm.removeView(it); it.destroy() }
         navBar = null
         edgeViews.forEach { wm.removeView(it) }
         edgeViews.clear()
