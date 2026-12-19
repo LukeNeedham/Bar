@@ -70,7 +70,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var refreshQueued = false
 
     private val forceStopper = ForceStopper(this)
-    private var menuView: android.view.View? = null
+    private var menuView: ComposeWindowView? = null
     private val lockScreen = LockScreenWatcher(this) { isLocked -> applyVisibility(isLocked) }
 
     override fun onServiceConnected() {
@@ -330,6 +330,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val menu = menuView ?: return
         menuView = null
         getSystemService(WindowManager::class.java).removeView(menu)
+        menu.destroy()
     }
 
     /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
