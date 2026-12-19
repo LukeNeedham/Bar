@@ -1,0 +1,4 @@
+{
+  "session": "https://claude.ai/code/session_011Hqj23oY8rVAn7BoJie1ay",
+  "description": "Bar now shows up like any other app. It appears among the recent apps in the bar, so one tap opens its settings, and it is found by app search, the App nicknames page and the voice \"open <app>\" command. Only Bar's settings page counts as using Bar: the bar overlay and the Bike Mode microphone permission popup do not.\n\nThe wishlist item is removed. Not built or run by Claude."
+}
