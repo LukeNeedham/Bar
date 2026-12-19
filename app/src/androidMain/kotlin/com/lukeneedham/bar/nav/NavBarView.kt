@@ -20,6 +20,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
@@ -71,7 +72,7 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
         setViewTreeSavedStateRegistryOwner(this)
         setViewTreeViewModelStoreOwner(this)
         addView(
-            ComposeView(context).apply { setContent { NavBarContent(state, callbacks) } },
+            ComposeView(context).apply { setContent { AppTheme { NavBarContent(state, callbacks) } } },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
         )
     }

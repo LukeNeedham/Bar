@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -43,12 +44,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.lukeneedham.bar.R
+import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
  * The bar drawn over the system's navigation bar: the most recent apps other than the one on screen, from the left edge, and the
  * search button (the circle) on the right. While searching, the whole bar is one scrolling line of the matching apps instead.
- * Stateless: [state] in, [callbacks] out.
+ * Stateless: [state] in, [callbacks] out. It is black and white whatever the app theme, since it stands in for the system's bar.
  */
 @Composable
 fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modifier = Modifier) {
@@ -117,7 +119,8 @@ private fun BarButton(
     val left = remember { intArrayOf(0) }
     Box(
         modifier = modifier
-            .width(ButtonWidth)
+            .defaultMinSize(minWidth = ButtonSize, minHeight = ButtonSize)
+            .width(ButtonSize)
             .fillMaxHeight()
             .onGloballyPositioned { left[0] = it.positionInWindow().x.toInt() + windowLeft(view) }
             .clip(RoundedCornerShape(12.dp))
@@ -160,7 +163,8 @@ private fun Drawable.toImageBitmap(sizePx: Int): ImageBitmap {
     return bitmap.asImageBitmap()
 }
 
-private val ButtonWidth = 48.dp
+/** The smallest touch target: 48dp by 48dp. */
+private val ButtonSize = 48.dp
 private val CallGreen = Color(76, 217, 100)
 
 // ---- Previews ----
@@ -179,14 +183,14 @@ private val sampleApps = listOf(
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable
-private fun NavBarDefaultPreview() = NavBarContent(NavBarState(apps = sampleApps), NavBarCallbacks())
+private fun Preview() = AppTheme { NavBarContent(NavBarState(apps = sampleApps), NavBarCallbacks()) }
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable
-private fun NavBarSearchingPreview() =
-    NavBarContent(NavBarState(results = sampleApps.reversed(), markFirst = true), NavBarCallbacks())
+private fun PreviewSearching() =
+    AppTheme { NavBarContent(NavBarState(results = sampleApps.reversed(), markFirst = true), NavBarCallbacks()) }
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable
-private fun NavBarVoicePreview() =
-    NavBarContent(NavBarState(apps = sampleApps, voice = VoiceSessionState.Listening, callOngoing = true), NavBarCallbacks())
+private fun PreviewVoice() =
+    AppTheme { NavBarContent(NavBarState(apps = sampleApps, voice = VoiceSessionState.Listening, callOngoing = true), NavBarCallbacks()) }
