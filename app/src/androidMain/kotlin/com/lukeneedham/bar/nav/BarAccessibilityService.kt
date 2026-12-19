@@ -137,15 +137,26 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         StartTiming.mark(StartTiming.barAdded)
         barParams = params
         navBar = bar
+        applyVisibility(lockScreen.isLocked)
+        Logger.i("navigation bar added, height=${height}px")
+        // The threads only start here: they do not hold the main thread, which has the first frame of the bar to draw.
+        refreshApps()
+        loadSearch()
+        // Everything else waits for the first frames: on a cold start this held the main thread for ~400 ms (measured on a Pixel 5)
+        // between adding the bar and its first traversal. None of it is seen in those frames.
+        afterFrames(2) {
+            if (navBar === bar) StartTiming.measure("afterFirstFrames", "main") { startAfterFirstFrames(bar, wm, height) }
+        }
+    }
+
+    /** What the bar does not need for its first frame: the voice and call state, the edge swipes and the spare search panel. */
+    private fun startAfterFirstFrames(bar: NavBarView, wm: WindowManager, height: Int) {
         voiceStateJob?.cancel()
         voiceStateJob = voice.state.onEach { bar.setVoiceState(it) }.launchIn(uiScope)
         callJob?.cancel()
         callJob = BikeNotificationListener.call.onEach { bar.setCallOngoing(it != null) }.launchIn(uiScope)
         addEdgeSwipes(wm, height)
         applyVisibility(lockScreen.isLocked)
-        Logger.i("navigation bar added, height=${height}px")
-        refreshApps()
-        loadSearch()
         prepareSearchPanel()
     }
 

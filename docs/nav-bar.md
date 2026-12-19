@@ -92,6 +92,12 @@ The icons of the keys are Material icons, solid and white, as vector drawables (
 - A significant part is a composable of its own, in its own file, with a preview and its fake data in `NavBarMockData`.
 - The search panel, the circle menu and the app menu are still plain views (`SearchPanelView`, `CircleMenuView`, `AppMenuView`). Moving the search panel is the second step.
 
+## The start: first frame first
+
+Only what the first frame needs happens between adding the bar window and its first traversal; the rest of `sync()` waits two frames (`afterFrames(2)`, `startAfterFirstFrames`):
+the voice and call state, the edge swipes and the spare search panel. The loads of the recent apps and the search are threads, so they start at once. (Measured on a Pixel 5,
+a cold start held the main thread ~430 ms between adding the bar and its first frame; a warm one ~30 ms.) Anything new in `sync()` goes in `startAfterFirstFrames` unless the first frame shows it.
+
 ## Timing the start (debug builds only)
 
 `StartTiming` marks the points on the start path with `SystemClock.elapsedRealtime` and logs, with `Logger.i` (tag `StartTiming`, only when `BuildConfig.DEBUG`), one
