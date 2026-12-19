@@ -31,6 +31,25 @@ the only place with fake apps. A long press reports the left edge of the button 
 - turns the apps of Android (`RecentApps.App`, with a `Drawable`) into `NavBarApp`s, and back: `NavBarIcons` draws each icon once into an `ImageBitmap` at the
   size of an icon in the bar and keeps it while the drawable is the same, and the view remembers the `RecentApps.App` of each package to give back.
 
+## Windows and the system's bar
+
+- **The bar window is added once and never touched again** while the service runs. Removing it, even to add it again at once, shows the system's own
+  navigation bar for a moment and makes Compose start from nothing (a blank frame, then the first composition). So nothing may re-add it, and its composition
+  ends only with its lifecycle (`ViewCompositionStrategy.DisposeOnLifecycleDestroyed`), not when the view is detached.
+- The search window (the panel and a tap-to-close area) ends where the bar starts (`screenHeight - barHeight`, like the menus), so it never has to be
+  put under the bar by re-adding the bar. The panel sits at the bottom of that window.
+
+## Speed: what the bar must not do
+
+The bar has to answer a touch, and a key typed in the search, at once. So:
+
+- **No animation per item or per change.** Every key typed changes the list of matches, so an animation per change (`animateItem`, a slide or a colour fade
+  per icon) costs more than it gives and made the bar feel slow. The only animation is the row fading in, in place, when the search opens
+  (`AppButtons`, one `graphicsLayer` alpha on the row). The recent apps are few, so they are a plain `Row`; the matches are a keyed `LazyRow`.
+- **No drawing of icons on the main thread.** Turning a drawable into an `ImageBitmap` is slow (an adaptive icon takes a moment). `NavBarIcons` is thread
+  safe, and the service loads the apps of the search as soon as the bar is up and draws all their icons ahead on a background thread (`loadSearch`), so the
+  first key of the first search finds them ready and the matches cost a map lookup.
+
 ## Adding to the bar
 
 - A new thing to show goes in `NavBarState` as plain data (an `ImageBitmap`, not a `Drawable`; a `Dp` or px, not a view).
