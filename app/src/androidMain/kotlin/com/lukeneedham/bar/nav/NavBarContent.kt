@@ -117,7 +117,8 @@ private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier:
         val shown = (resultsShown ?: state.apps).distinctBy { it.packageName }
         LazyRow(
             state = listState,
-            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (leaving) 1f - (closing?.value ?: 0f) else 1f },
+            // A layer only while the matches fade out: a layer round a list that scrolls is drawn again whole each frame
+            modifier = if (leaving) Modifier.fillMaxSize().graphicsLayer { alpha = 1f - (closing?.value ?: 0f) } else Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically,
             userScrollEnabled = searching,
         ) {

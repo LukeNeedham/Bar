@@ -71,6 +71,17 @@ The bar has to answer a touch, and a key typed in the search, at once. So:
   again when it closes (`closeSearch`: the window is removed when the slide ends). It slides out of sight behind the bar, because its window ends where the bar starts.
   Closing because the service stops or the phone locks removes the window at once, without the slide.
 
+- **A button is light.** The matches are a long list that is scrolled, and each button is composed as it comes into view, so `NavBarButton` is one `pointerInput`
+  (`detectTapGestures`), one `semantics` (for accessibility: role, description, click and long click) and one `drawBehind` for the plate and the pressed circle,
+  whose `pressed` state is only read when drawing, so a press recomposes nothing. It has no `combinedClickable`, interaction source, indication or clip, and
+  works out its position in the window only when a long press asks for it. The list is given a layer only while it fades out, never while it scrolls.
+
+## The keyboard
+
+The spacebar and backspace, either end of the bottom row, are the same size as the cancel key and the app key above them (a square of `TOP_KEY_DP`) and on
+the same two edges, so the keyboard is symmetrical. The letters keep the cells of the rows above (the width of a cell is the width of the row over the keys of
+the longest row), so each is under its column, and the room left either side of them is empty.
+
 ## Adding to the bar
 
 - A new thing to show goes in `NavBarState` as plain data (an `ImageBitmap`, not a `Drawable`; a `Dp` or px, not a view).

@@ -102,19 +102,28 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         // The row with the most keys sets the width of every key: the row's width divided by its number of keys. Every other key is
         // that wide too, and every key is KEY_HEIGHT_DP tall, so the shorter rows are centred with spacers at their ends. The keys touch, so no tap lands
         // on a dead spot between two keys.
+        // The width of one letter's cell, and of the whole row: the panel is as wide as the screen, with its padding either side.
+        val rowWidth = (resources.displayMetrics.widthPixels - dp(12)).toFloat()
+        val cellWidth = rowWidth / maxKeys
         letterRows.forEachIndexed { index, letters ->
             val row = keyRow()
-            val edge = (maxKeys - letters.length) / 2f
             val isBottom = index == letterRows.lastIndex
-            // On the bottom row the free space either side of the letters holds the spacebar on the left and backspace on the right.
-            if (edge > 0f) {
-                if (isBottom) row.addView(key("", edge, context.getString(R.string.search_space)) { type(" ") })
-                else row.addView(spacer(edge))
-            }
-            letters.forEach { row.addView(key(it.toString(), 1f, null, plate = false) { type(it.toString()) }) }
-            if (edge > 0f) {
-                if (isBottom) row.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, edge) { backspace() })
-                else row.addView(spacer(edge))
+            if (isBottom) {
+                // The spacebar and backspace are the size of the cancel key and the app key above them (a square of TOP_KEY_DP, on the same
+                // two edges), so the keyboard is symmetrical. The letters keep the cells of the rows above, and the room that is left either
+                // side of them is empty, so every letter is still under its column.
+                val edgeKey = dp(TOP_KEY_DP).toFloat()
+                val gap = ((rowWidth - 2 * edgeKey) / cellWidth - letters.length) / 2f
+                row.addView(key("", 0f, context.getString(R.string.search_space)) { type(" ") }.also { it.layoutParams = LayoutParams(edgeKey.toInt(), LayoutParams.MATCH_PARENT) })
+                row.addView(spacer(gap.coerceAtLeast(0f)))
+                letters.forEach { row.addView(key(it.toString(), 1f, null, plate = false) { type(it.toString()) }) }
+                row.addView(spacer(gap.coerceAtLeast(0f)))
+                row.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, 0f) { backspace() }.also { it.layoutParams = LayoutParams(edgeKey.toInt(), LayoutParams.MATCH_PARENT) })
+            } else {
+                val edge = (maxKeys - letters.length) / 2f
+                if (edge > 0f) row.addView(spacer(edge))
+                letters.forEach { row.addView(key(it.toString(), 1f, null, plate = false) { type(it.toString()) }) }
+                if (edge > 0f) row.addView(spacer(edge))
             }
             addRow(row)
         }
