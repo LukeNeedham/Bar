@@ -62,6 +62,10 @@ The bar has to answer a touch, and a key typed in the search, at once. So:
   main thread made the first key (and the first after deleting everything) show late: that key is drawn in the frame that waits for the main thread. The key
   is shown at once, the matches follow a moment later, and a newer key replaces an older one still being worked out (`matchGeneration`).
 
+- **The keyboard slides.** It slides up from the bottom when the search opens (`slideIn`: set up in a pre-draw listener, so it is never drawn in place first) and down
+  again when it closes (`closeSearch`: the window is removed when the slide ends). It slides out of sight behind the bar, because its window ends where the bar starts.
+  Closing because the service stops or the phone locks removes the window at once, without the slide.
+
 ## Adding to the bar
 
 - A new thing to show goes in `NavBarState` as plain data (an `ImageBitmap`, not a `Drawable`; a `Dp` or px, not a view).

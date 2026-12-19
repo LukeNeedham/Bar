@@ -15,9 +15,12 @@ import android.util.DisplayMetrics
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import com.lukeneedham.bar.MainActivity
 import com.lukeneedham.bar.nicknames.NicknameRepository
@@ -110,7 +113,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val height = if (id != 0) resources.getDimensionPixelSize(id) else dpToPx(defaultBarDp)
         val bar = NavBarView(this).apply {
             onSearch = ::openSearch
-            onCloseSearch = ::closeSearch
+            onCloseSearch = { closeSearch() }
             onTaskSwitcher = { performGlobalAction(GLOBAL_ACTION_RECENTS) }
             onPreviousApp = { recentApps.firstOrNull()?.let(::openApp) }
             onApp = ::openApp
@@ -141,7 +144,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private fun removeViews(wm: WindowManager) {
         closeMenu()
-        closeSearch()
+        closeSearch(animate = false)
         voiceStateJob?.cancel()
         callJob?.cancel()
         voice.cancel()
@@ -214,7 +217,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private fun applyVisibility(isLocked: Boolean) {
         if (isLocked) {
             closeMenu()
-            closeSearch()
+            closeSearch(animate = false)
         }
         val visibility = if (isLocked) View.GONE else View.VISIBLE
         navBar?.visibility = visibility
@@ -380,11 +383,27 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             closeSearch()
             openApp(app)
         }
-        panel.onClose = ::closeSearch
+        panel.onClose = { closeSearch() }
+        slideIn(panel)
         wm.addView(root, params)
         searchRoot = root
         searchPanel = panel
         loadSearch { if (searchPanel === panel) showMatches(panel.query()) }
+    }
+
+    /**
+     * Slides the keyboard up from the bottom, from behind the bar, as soon as it has been measured and before it is first drawn,
+     * so it never shows in its place for a frame first.
+     */
+    private fun slideIn(panel: SearchPanelView) {
+        panel.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                panel.viewTreeObserver.removeOnPreDrawListener(this)
+                panel.translationY = panel.height.toFloat()
+                panel.animate().translationY(0f).setDuration(slideMs).setInterpolator(DecelerateInterpolator())
+                return true
+            }
+        })
     }
 
     /** Makes the next search panel while nothing else is going on: making it is most of what opening the search costs. */
@@ -441,7 +460,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }
     }
 
-    private fun closeSearch() {
+    /** Closes the search: the keyboard slides down out of sight, behind the bar, and then its window goes. Without [animate] it goes at once. */
+    private fun closeSearch(animate: Boolean = true) {
         closeMenu()
         searchOpening = false
         matchGeneration++
@@ -449,9 +469,22 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             navBar?.hideResults()
             return
         }
+        val panel = searchPanel
         searchRoot = null
         searchPanel = null
-        getSystemService(WindowManager::class.java).removeView(root)
+        val wm = getSystemService(WindowManager::class.java)
+        // The window may be gone already when the slide ends, if the service was unbound meanwhile.
+        val remove = { runCatching { wm.removeView(root) } }
+        if (animate && panel != null && panel.height > 0) {
+            panel.animate().cancel()
+            panel.animate()
+                .translationY(panel.height.toFloat())
+                .setDuration(slideMs)
+                .setInterpolator(AccelerateInterpolator())
+                .withEndAction { remove() }
+        } else {
+            remove()
+        }
         navBar?.hideResults()
         prepareSearchPanel()
     }
@@ -526,6 +559,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
         const val defaultBarDp = 48
         const val refreshMs = 400L
+        /** How long the keyboard takes to slide in or out. */
+        const val slideMs = 220L
         /** Only the three most recent apps other than the one on screen are on the bar. */
         const val recentsMax = 3
         /** How many recent apps are kept: the bar shows the first [recentsMax], the search the rest too. */
