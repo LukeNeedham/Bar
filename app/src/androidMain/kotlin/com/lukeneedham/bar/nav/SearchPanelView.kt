@@ -81,7 +81,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
                     setImageResource(R.drawable.ic_nav_close)
                     contentDescription = context.getString(R.string.search_close)
                     scaleType = ImageView.ScaleType.CENTER
-                    background = keyBackground()
+                    background = topKeyBackground()
                     setOnClickListener { Haptics.tap(it); onClose?.invoke() }
                 },
                 LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { rightMargin = dp(6) },
@@ -92,8 +92,8 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
                 setImageResource(R.drawable.ic_nav_no_match)
                 contentDescription = context.getString(R.string.search_no_match)
                 setPadding(dp(5), dp(5), dp(5), dp(5))
-                // The same plate as the cancel key on the other side, so the two are symmetrical.
-                background = keyBackground()
+                // The same full-size plate as the cancel key on the other side, so the two are symmetrical.
+                background = topKeyBackground()
                 setOnClickListener { firstMatch?.let { app -> Haptics.tap(it); onOpen?.invoke(app) } }
             }
             addView(appKey, LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { leftMargin = dp(6) })
@@ -163,6 +163,12 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     }
 
     private fun keyRow() = LinearLayout(context).apply { orientation = HORIZONTAL }
+
+    /** The plate of the cancel key and the app key: the whole square, with no inset, so both are the same and their icons are as large as can be. */
+    private fun topKeyBackground() = GradientDrawable().apply {
+        cornerRadius = dp(8).toFloat()
+        setColor(Color.argb(60, 255, 255, 255))
+    }
 
     /** The look of a key: a rounded plate, inset by half the gap to its neighbours, which the key's own touch area includes. */
     private fun keyBackground() = InsetDrawable(
