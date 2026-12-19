@@ -20,6 +20,7 @@ class AppMenuView(context: Context, title: String, iconLeft: Int) : FrameLayout(
 
     var onOpen: (() -> Unit)? = null
     var onAppInfo: (() -> Unit)? = null
+    var onNicknames: (() -> Unit)? = null
     var onUninstall: (() -> Unit)? = null
     var onClose: (() -> Unit)? = null
 
@@ -47,6 +48,7 @@ class AppMenuView(context: Context, title: String, iconLeft: Int) : FrameLayout(
             )
             addView(item(R.string.nav_app_open) { onOpen?.invoke() })
             addView(item(R.string.nav_app_info) { onAppInfo?.invoke() })
+            addView(item(R.string.nav_app_nicknames) { onNicknames?.invoke() })
             addView(item(R.string.nav_app_uninstall) { onUninstall?.invoke() })
         }
         addView(

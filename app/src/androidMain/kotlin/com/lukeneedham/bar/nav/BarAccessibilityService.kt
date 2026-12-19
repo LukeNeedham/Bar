@@ -30,6 +30,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -52,6 +53,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var barParams: WindowManager.LayoutParams? = null
     private var searchRoot: FrameLayout? = null
     private var searchPanel: SearchPanelView? = null
+    private var editorRoot: FrameLayout? = null
+    private var editorPanel: NicknameEditorView? = null
     private var keyboardSeen = false
     private var appSearch: AppSearch? = null
     private var recentApps: List<RecentApps.App> = emptyList()
@@ -129,6 +132,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private fun removeViews(wm: WindowManager) {
         closeMenu()
+        closeNicknameEditor()
         closeSearch()
         voiceStateJob?.cancel()
         callJob?.cancel()
@@ -175,6 +179,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private fun applyVisibility(isLocked: Boolean) {
         if (isLocked) {
             closeMenu()
+            closeNicknameEditor()
             closeSearch()
         }
         val visibility = if (isLocked) View.GONE else View.VISIBLE
@@ -247,6 +252,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }.onFailure { Logger.w("could not open app info of ${app.packageName}", it) }
+            }
+            onNicknames = {
+                closeMenu()
+                openNicknameEditor(app)
             }
             onUninstall = {
                 closeMenu()
@@ -326,6 +335,46 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }.start()
     }
 
+    /** The editor of the nicknames of [app] above the keyboard, in a window like the search's, which a tap above it closes. */
+    private fun openNicknameEditor(app: RecentApps.App) {
+        if (editorPanel != null || searchPanel != null) return
+        val wm = getSystemService(WindowManager::class.java)
+        val panel = NicknameEditorView(this, app.label, nicknames[app.packageName].orEmpty())
+        val root = FrameLayout(this).apply { setOnClickListener { closeNicknameEditor() } }
+        root.addView(
+            panel,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM),
+        )
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+        }
+        panel.onClose = ::closeNicknameEditor
+        panel.onSave = { text ->
+            closeNicknameEditor()
+            uiScope.launch { nicknameRepository.set(app.packageName, text) }
+        }
+        keyboardSeen = false
+        wm.addView(root, params)
+        editorRoot = root
+        editorPanel = panel
+        panel.focusField()
+        handler.postDelayed({ if (editorPanel === panel && !keyboardSeen) liftPanel(dpToPx(guessKeyboardDp)) }, keyboardWaitMs)
+    }
+
+    private fun closeNicknameEditor() {
+        val root = editorRoot ?: return
+        editorRoot = null
+        editorPanel = null
+        getSystemService(WindowManager::class.java).removeView(root)
+    }
+
     /** Shows the apps that match [query] along the bar: the recents, in order, while nothing is typed. */
     private fun showMatches(query: String) {
         val typed = query.isNotBlank()
@@ -336,10 +385,13 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** Moves the panel to sit on the keyboard, and closes the search once the keyboard has gone (Back hides it). */
     private fun updateKeyboard() {
-        if (searchPanel == null) return
+        if (searchPanel == null && editorPanel == null) return
         val keyboard = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
         if (keyboard == null) {
-            if (keyboardSeen) closeSearch()
+            if (keyboardSeen) {
+                closeSearch()
+                closeNicknameEditor()
+            }
             return
         }
         keyboardSeen = true
@@ -349,7 +401,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     }
 
     private fun liftPanel(bottom: Int) {
-        val panel = searchPanel ?: return
+        val panel: android.view.View = searchPanel ?: editorPanel ?: return
         val layout = panel.layoutParams as FrameLayout.LayoutParams
         if (layout.bottomMargin == bottom) return
         layout.bottomMargin = bottom

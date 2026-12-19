@@ -11,6 +11,10 @@
     <string name="nav_menu_tasks">Tasks</string>
     <string name="nav_app_open">Open</string>
     <string name="nav_app_info">App info</string>
+    <string name="nav_app_nicknames">Nicknames</string>
+    <string name="nav_nicknames_title">Nicknames of %1$s</string>
+    <string name="nav_nicknames_hint">Separated by commas</string>
+    <string name="nav_nicknames_save">Save</string>
     <string name="nav_app_uninstall">Uninstall</string>
     <string name="nav_call">Return to call</string>
 </resources>
