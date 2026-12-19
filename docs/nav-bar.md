@@ -91,3 +91,13 @@ The icons of the keys are Material icons, solid and white, as vector drawables (
 - If a composable needs a `View`, a `Context` or a screen position, the need belongs in `NavBarView` instead.
 - A significant part is a composable of its own, in its own file, with a preview and its fake data in `NavBarMockData`.
 - The search panel, the circle menu and the app menu are still plain views (`SearchPanelView`, `CircleMenuView`, `AppMenuView`). Moving the search panel is the second step.
+
+## Timing the start (debug builds only)
+
+`StartTiming` marks the points on the start path with `SystemClock.elapsedRealtime` and logs, with `Logger.i` (tag `StartTiming`, only when `BuildConfig.DEBUG`), one
+line with the gap between them once the first frame is out and the recent apps are in: `connected` -> `syncStart` -> `barCreateStart` -> `barCreated` -> `barAdded` ->
+`syncDone` -> `composed` (the first composition applied: a `SideEffect` in `NavBarView`'s `setContent`) -> `firstDraw` (the first draw after that) -> `frameCommitted`
+(Android 10 and later; the frame is on its way to the screen) and `appsLoaded` -> `appsSet` (the recent apps arriving: the bar first shows with none). The cost of
+`loadSearch` (loading, then drawing the icons, on a background thread) and `prepareSearchPanel` (on the main thread, next to the first frame) are logged on their own
+lines with when they ran, once per start. The composables know nothing of it: the marks are in `NavBarView` and the service. Not for release builds, and not a place for
+other logging.

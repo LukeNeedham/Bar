@@ -2,9 +2,12 @@ package com.lukeneedham.bar.nav
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import android.view.ViewConfiguration
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,6 +24,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.lukeneedham.bar.BuildConfig
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.VoiceSessionState
 
@@ -98,14 +102,40 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
             ComposeView(context).apply {
                 // Only the end of the lifecycle ends the composition: taking the window off and putting it back must not make it start from nothing.
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@NavBarView))
-                setContent { AppTheme { NavBarContent(state, callbacks) } } },
+                setContent {
+                    AppTheme { NavBarContent(state, callbacks) }
+                    // Debug timing only: the first composition has been applied.
+                    SideEffect { StartTiming.mark(StartTiming.composed) }
+                }
+            },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
         )
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        timeFirstFrame()
         if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+    }
+
+    /**
+     * Debug timing only: marks the first draw after the first composition, and the commit of that frame (Android 10 and later).
+     * Draws before the composition are an empty window and do not count.
+     */
+    private fun timeFirstFrame() {
+        if (!BuildConfig.DEBUG) return
+        val observer = viewTreeObserver
+        observer.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+            override fun onDraw() {
+                if (!StartTiming.has(StartTiming.composed)) return
+                StartTiming.mark(StartTiming.firstDraw)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    viewTreeObserver.registerFrameCommitCallback { StartTiming.mark(StartTiming.frameCommitted) }
+                }
+                // A listener cannot be removed while the draw calls it.
+                post { viewTreeObserver.removeOnDrawListener(this) }
+            }
+        })
     }
 
     override fun onDetachedFromWindow() {

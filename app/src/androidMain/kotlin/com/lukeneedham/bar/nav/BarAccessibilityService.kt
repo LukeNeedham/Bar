@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.DisplayMetrics
 import android.view.Choreographer
@@ -77,6 +78,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        StartTiming.begin()
         val navMode = Settings.Secure.getInt(contentResolver, "navigation_mode", -1)
         Logger.i(
             "service connected sdk=${Build.VERSION.SDK_INT} device=${Build.MANUFACTURER} ${Build.MODEL} " +
@@ -91,6 +93,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         lockScreen.start()
         isConnected = true
         sync()
+        StartTiming.mark(StartTiming.syncDone)
     }
 
     /** Whether the bar can stand in for the navigation bar: 3-button navigation, held upright. */
@@ -103,6 +106,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** Adds or removes the bar and the edge swipes to match [isWanted]. */
     private fun sync() {
+        StartTiming.mark(StartTiming.syncStart)
         val wm = getSystemService(WindowManager::class.java)
         if (!isWanted()) {
             removeViews(wm)
@@ -111,6 +115,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         if (navBar != null) return
         val id = resources.getIdentifier("navigation_bar_height", "dimen", "android")
         val height = if (id != 0) resources.getDimensionPixelSize(id) else dpToPx(defaultBarDp)
+        StartTiming.mark(StartTiming.barCreateStart)
         val bar = NavBarView(this).apply {
             onSearch = ::openSearch
             onCloseSearch = { closeSearch() }
@@ -126,8 +131,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             onAppMenu = ::openAppMenu
             onCall = ::returnToCall
         }
+        StartTiming.mark(StartTiming.barCreated)
         val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM }
         wm.addView(bar, params)
+        StartTiming.mark(StartTiming.barAdded)
         barParams = params
         navBar = bar
         voiceStateJob?.cancel()
@@ -408,7 +415,11 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /** Makes the next search panel while nothing else is going on: making it is most of what opening the search costs. */
     private fun prepareSearchPanel() {
-        handler.post { if (sparePanel == null && navBar != null) sparePanel = SearchPanelView(this) }
+        handler.post {
+            if (sparePanel == null && navBar != null) {
+                sparePanel = StartTiming.measure("prepareSearchPanel", "main") { SearchPanelView(this) }
+            }
+        }
     }
 
     /**
@@ -424,8 +435,13 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         if (searchLoading) return
         searchLoading = true
         Thread {
+            val from = SystemClock.elapsedRealtime()
             val search = AppSearch.load(this)
+            val loaded = SystemClock.elapsedRealtime()
             navBar?.warmIcons(search.apps)
+            val warmed = SystemClock.elapsedRealtime()
+            StartTiming.logCost("loadSearch.load", "bar-load thread", from, loaded)
+            StartTiming.logCost("loadSearch.warmIcons", "bar-load thread", loaded, warmed)
             handler.post {
                 appSearch = search
                 searchLoading = false
@@ -512,14 +528,16 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         if (navBar == null) return
         Thread {
             val recents = try {
-                RecentApps.load(this, appsMax)
+                StartTiming.measure("refreshApps.load", "bar-load thread") { RecentApps.load(this, appsMax) }
             } catch (e: RuntimeException) {
                 Logger.w("could not load recent apps", e)
                 return@Thread
             }
+            StartTiming.mark(StartTiming.appsLoaded)
             handler.post {
                 recentApps = recents.others
                 navBar?.setApps(recents.others.take(recentsMax))
+                StartTiming.mark(StartTiming.appsSet)
             }
         }.start()
     }
