@@ -21,8 +21,9 @@ sealed interface Route : NavKey {
     @Serializable
     data object Notes : Route
 
+    /** The nicknames of every app; the field of [focusPackage], if there is one, is scrolled to and has the keyboard. */
     @Serializable
-    data object Nicknames : Route
+    data class Nicknames(val focusPackage: String? = null) : Route
 
     @Serializable
     data object Debug : Route

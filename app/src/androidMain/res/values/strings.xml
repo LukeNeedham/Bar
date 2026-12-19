@@ -12,5 +12,10 @@
     <string name="signal_accessibility_service_description">Only while a Bar voice message is being sent: picks the contact in Signal and taps send. It does nothing in any other app.</string>
     <string name="nav_menu_speak">Speak</string>
     <string name="nav_menu_tasks">Tasks</string>
+    <string name="nav_app_open">Open</string>
+    <string name="nav_app_info">App info</string>
+    <string name="nav_app_nicknames">Nicknames</string>
+    <string name="nav_app_force_stop">Force stop</string>
+    <string name="nav_app_uninstall">Uninstall</string>
     <string name="nav_call">Return to call</string>
 </resources>

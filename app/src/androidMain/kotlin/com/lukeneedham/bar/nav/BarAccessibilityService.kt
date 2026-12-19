@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.app.ActivityOptions
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.os.Build
@@ -17,6 +18,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.FrameLayout
+import com.lukeneedham.bar.MainActivity
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.platform.BikeNotificationListener
@@ -58,7 +60,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var edgeBarHeight = 0
     private var refreshQueued = false
 
-    private var menuView: CircleMenuView? = null
+    private val forceStopper = ForceStopper(this)
+    private var menuView: android.view.View? = null
     private val lockScreen = LockScreenWatcher(this) { isLocked -> applyVisibility(isLocked) }
 
     override fun onServiceConnected() {
@@ -109,6 +112,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             }
             onMic = ::onMic
             onMenu = ::openMenu
+            onAppMenu = ::openAppMenu
             onCall = ::returnToCall
         }
         val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, height).apply { gravity = Gravity.BOTTOM }
@@ -251,6 +255,62 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }
         wm.addView(menu, params)
         menuView = menu
+    }
+
+    /** Shows the options of [app], a long press on its icon, in a window above the bar lined up with the icon at [iconLeft]. */
+    private fun openAppMenu(app: RecentApps.App, iconLeft: Int) {
+        closeMenu()
+        val wm = getSystemService(WindowManager::class.java)
+        val barHeight = barParams?.height ?: return
+        val menu = AppMenuView(this, app.label, iconLeft).apply {
+            onClose = ::closeMenu
+            onOpen = {
+                closeMenu()
+                openApp(app)
+            }
+            onAppInfo = {
+                closeMenu()
+                runCatching {
+                    startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }.onFailure { Logger.w("could not open app info of ${app.packageName}", it) }
+            }
+            onNicknames = {
+                closeMenu()
+                openNicknames(app)
+            }
+            onForceStop = {
+                closeMenu()
+                forceStopper.forceStop(app.packageName)
+            }
+            onUninstall = {
+                closeMenu()
+                runCatching {
+                    startActivity(
+                        Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }.onFailure { Logger.w("could not uninstall ${app.packageName}", it) }
+            }
+        }
+        val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, screenHeight(wm) - barHeight).apply {
+            gravity = Gravity.TOP
+        }
+        wm.addView(menu, params)
+        menuView = menu
+    }
+
+    /** Opens Bar's own settings on the nicknames of [app], with the keyboard up, which is where they are edited. */
+    private fun openNicknames(app: RecentApps.App) {
+        runCatching {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_NICKNAMES_PACKAGE, app.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+        }.onFailure { Logger.w("could not open the nicknames of ${app.packageName}", it) }
     }
 
     private fun closeMenu() {

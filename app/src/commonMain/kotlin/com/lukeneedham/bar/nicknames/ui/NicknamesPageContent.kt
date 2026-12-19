@@ -16,6 +16,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,10 +43,23 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 internal fun NicknamesPageContent(
     state: NicknamesUiState,
+    focusPackage: String? = null,
     onBack: () -> Unit,
     onNicknamesChange: (packageName: String, text: String) -> Unit,
 ) {
     val theme = AppTheme.current
+    val listState = rememberLazyListState()
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    // Once the apps are loaded: scrolls to the app that was asked for, puts the cursor in its field and brings up the keyboard.
+    val focusIndex = state.apps.indexOfFirst { it.packageName == focusPackage }
+    LaunchedEffect(focusPackage, focusIndex >= 0) {
+        if (focusIndex < 0) return@LaunchedEffect
+        listState.scrollToItem(focusIndex)
+        withFrameNanos { }
+        runCatching { focusRequester.requestFocus() }
+        keyboard?.show()
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -64,6 +83,7 @@ internal fun NicknamesPageContent(
             style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
         )
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -79,6 +99,7 @@ internal fun NicknamesPageContent(
                         value = app.nicknames,
                         onValueChange = { onNicknamesChange(app.packageName, it) },
                         modifier = Modifier.weight(1f),
+                        focusRequester = if (app.packageName == focusPackage) focusRequester else null,
                     )
                 }
             }
