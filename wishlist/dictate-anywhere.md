@@ -47,6 +47,21 @@ Today `SpotifyWebApi.search` sends the whole slot as the query, with `type=track
 5. **Personalisation is done here, not by Spotify.** As far as is known, the search of the Web API is not personalised (the same query gives the same ranking for every user, by text match and popularity; unverified, check it); Spotify's own app is a different system. So a small bonus is added to the score of step 2 for the user's own music: artists in their top artists, and a larger one for a song in their library or recently played. It is a tie-break only: a clear text match always beats a favourite. It needs more Spotify permissions (`user-top-read`, `user-read-recently-played`, `user-library-read`), so the user logs in to Bar's Spotify connection once more, and the lists are fetched now and then and kept (`GET /me/top/artists`, `/me/top/tracks`, `/me/player/recently-played`, `/me/tracks/contains` for the library), never on the path of a command.
 6. **The same cached list feeds the speech engine.** The names of the top artists and songs are also what goes into the `prompt` field of Whisper (step 1 of the section above), so "Florence and the Machine" is more likely to be heard right, and then ranked right.
 
+## Dutch, Spanish and other languages
+
+The user listens to a lot of music in Dutch and Spanish, so titles and artists are often not English, while the command words ("play") are. (Unverified details are marked: check them before building.)
+
+- **Whisper is multilingual** (Dutch and Spanish among about a hundred languages), but it detects **one language per recording**. "Play Odio by Romeo Santos" is the hard case: English command words around a Spanish title. If it decides on English, the title may come out as an English approximation ("oh dee oh"); if on Spanish, "play" may be mangled.
+- **Do not force the `language` parameter** for Command: forcing English would anglicise every Dutch and Spanish title. Leave it on automatic.
+- **The prompt hint does most of the work.** The cached names of the user's top artists and songs (see "Playing the right song"), spelled correctly with their accents, go into Whisper's `prompt`, so "Odio" or a Dutch title is far more likely to be written right.
+- **Strip accents on both sides when matching.** Normalise with Unicode decomposition (NFD, drop the combining marks) in the scoring of the candidates, so "Señorita" matches "senorita" and "Beyoncé" matches "Beyonce".
+- **Match words fuzzily, not exactly.** A foreign title is often transcribed as an approximation, so each word is scored by edit distance (or a phonetic key such as Double Metaphone) instead of equality, and the threshold of "Did you mean ...?" is set with that in mind.
+- **The personalisation bonus matters more here:** a mis-heard title that is close to a song of one of the user's top Dutch or Spanish artists should beat an unrelated song with a better text match.
+- **Spotify's side needs nothing:** the catalogue holds the titles in their own language, and `market=from_token` already limits it to the user's country.
+- **Command words stay English** (the command book is English). Dutch or Spanish command words ("speel ...", "pon ...") would need phrases of their own in the book: a separate wish, not part of this item.
+- **The on-device fallback is weaker with mixed languages**, because the phone's recognizer works with one locale at a time. One more reason Whisper is the default.
+- **Dictate:** Whisper handles a whole message in Dutch or Spanish. Switching language in the middle of a sentence is weaker, so Dictate gets a **language** setting, automatic by default, for when it gets it wrong.
+
 ## The UI
 
 Everything is drawn by Bar, over the app, in windows that cannot take focus (as the bar, the menu and the search panel already are, `FLAG_NOT_FOCUSABLE` in `TYPE_ACCESSIBILITY_OVERLAY`), so the field keeps the input focus and the keyboard stays open throughout.
