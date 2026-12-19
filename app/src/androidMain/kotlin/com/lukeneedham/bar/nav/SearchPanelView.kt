@@ -73,7 +73,8 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         val fieldRow = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(6), 0, dp(6), dp(2))
+            // No side padding: the cancel key's left edge is the left edge of the first letter key's cell, and the app key's right edge the last's.
+            setPadding(0, 0, 0, dp(2))
             // Cancel on the left and the app key on the right are the same size, so the query is centred between them.
             addView(
                 ImageView(context).apply {
@@ -111,7 +112,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
                 if (isBottom) row.addView(key("", edge, context.getString(R.string.search_space)) { type(" ") })
                 else row.addView(spacer(edge))
             }
-            letters.forEach { row.addView(key(it.toString(), 1f, null) { type(it.toString()) }) }
+            letters.forEach { row.addView(key(it.toString(), 1f, null, plate = false) { type(it.toString()) }) }
             if (edge > 0f) {
                 if (isBottom) row.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, edge) { backspace() })
                 else row.addView(spacer(edge))
@@ -172,14 +173,15 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
 
     private fun spacer(weight: Float) = View(context).apply { layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight) }
 
-    private fun key(label: String, weight: Float, description: String?, onTap: () -> Unit): View =
+    /** A text key. A letter has no [plate]; the spacebar keeps one. */
+    private fun key(label: String, weight: Float, description: String?, plate: Boolean = true, onTap: () -> Unit): View =
         TextView(context).apply {
             text = label
             contentDescription = description
             setTextColor(Color.WHITE)
             textSize = 18f
             gravity = Gravity.CENTER
-            background = keyBackground()
+            if (plate) background = keyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         }
