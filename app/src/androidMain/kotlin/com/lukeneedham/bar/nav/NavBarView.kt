@@ -50,6 +50,10 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
     override val viewModelStore: ViewModelStore get() = store
 
+    private val icons = NavBarIcons(context)
+    /** The apps the bar has shown, by package, to hand the outside the [RecentApps.App] a touch was on. Only ever added to: a few entries at most. */
+    private var known = emptyMap<String, RecentApps.App>()
+
     private var state by mutableStateOf(NavBarState())
     private var searchOpenedAt = 0L
 
@@ -58,10 +62,10 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
         onCircleTap = { Haptics.tap(this); onSearchTap() },
         onCircleLongPress = { Haptics.longPress(this); onMenu?.invoke() },
         onCall = { Haptics.tap(this); onCall?.invoke() },
-        onApp = { Haptics.tap(this); onApp?.invoke(it) },
-        onAppLongPress = { app, left -> Haptics.longPress(this); onAppMenu?.invoke(app, screenLeft(left)) },
-        onResult = { Haptics.tap(this); onResult?.invoke(it) },
-        onResultLongPress = { app, left -> Haptics.longPress(this); onAppMenu?.invoke(app, screenLeft(left)) },
+        onApp = { Haptics.tap(this); known[it.packageName]?.let { app -> onApp?.invoke(app) } },
+        onAppLongPress = { app, left -> Haptics.longPress(this); known[app.packageName]?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
+        onResult = { Haptics.tap(this); known[it.packageName]?.let { app -> onResult?.invoke(app) } },
+        onResultLongPress = { app, left -> Haptics.longPress(this); known[app.packageName]?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
     )
 
     private fun screenLeft(leftInWindow: Int): Int {
@@ -125,7 +129,8 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
      * icon key beside the search text opens) on a lighter plate if [markFirst]. [hideResults] brings the usual bar back.
      */
     fun showResults(apps: List<RecentApps.App>, markFirst: Boolean) {
-        state = state.copy(results = apps, markFirst = markFirst)
+        known = known + apps.associateBy { it.packageName }
+        state = state.copy(results = apps.map(icons::of), markFirst = markFirst)
     }
 
     fun hideResults() {
@@ -144,6 +149,7 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
 
     /** Shows [apps], the recent ones other than the app on screen. */
     fun setApps(apps: List<RecentApps.App>) {
-        state = state.copy(apps = apps)
+        known = known + apps.associateBy { it.packageName }
+        state = state.copy(apps = apps.map(icons::of))
     }
 }
