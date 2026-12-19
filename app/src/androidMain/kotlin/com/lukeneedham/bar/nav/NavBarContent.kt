@@ -12,9 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,7 +31,7 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
     Row(
         modifier = modifier
             .fillMaxSize()
-            .background(colorResource(R.color.nav_bar_background)),
+            .background(AppTheme.current.navBar),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val results = state.results
@@ -64,10 +62,10 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
         }
         if (state.callOngoing) {
             NavBarButton(onClick = callbacks.onCall, description = stringResource(R.string.nav_call)) {
-                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(CallGreen), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.navBarCall), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
-        val circleTint = if (state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording) Color.Red else Color.White
+        val circleTint = if (state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording) AppTheme.current.navBarListening else AppTheme.current.onNavBar
         NavBarButton(
             onClick = callbacks.onCircleTap,
             onLongPress = { callbacks.onCircleLongPress() },
@@ -78,8 +76,6 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
         }
     }
 }
-
-private val CallGreen = Color(76, 217, 100)
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable

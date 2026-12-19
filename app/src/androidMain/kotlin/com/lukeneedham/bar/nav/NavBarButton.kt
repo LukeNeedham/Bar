@@ -49,6 +49,7 @@ internal fun NavBarButton(
     val view = LocalView.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val onNavBar = AppTheme.current.onNavBar
     val left = remember { intArrayOf(0) }
     Box(
         modifier = modifier
@@ -57,8 +58,8 @@ internal fun NavBarButton(
             .fillMaxHeight()
             .onGloballyPositioned { left[0] = it.positionInWindow().x.toInt() + windowLeft(view) }
             .clip(RoundedCornerShape(12.dp))
-            .background(if (plate) Color.White.copy(alpha = 0.18f) else Color.Transparent)
-            .background(if (pressed) Color.White.copy(alpha = 0.25f) else Color.Transparent, CircleShape)
+            .background(if (plate) onNavBar.copy(alpha = 0.18f) else Color.Transparent)
+            .background(if (pressed) onNavBar.copy(alpha = 0.25f) else Color.Transparent, CircleShape)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = null,
@@ -83,9 +84,9 @@ private val ButtonSize = 48.dp
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(Color.Black)) {
+        Box(Modifier.background(AppTheme.current.navBar)) {
             NavBarButton(onClick = {}, description = "Search") {
-                Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(Color.White), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(AppTheme.current.onNavBar), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
     }
@@ -95,9 +96,9 @@ private fun Preview() {
 @Composable
 private fun PreviewPlate() {
     AppTheme {
-        Box(Modifier.background(Color.Black)) {
+        Box(Modifier.background(AppTheme.current.navBar)) {
             NavBarButton(onClick = {}, description = "Search", plate = true) {
-                Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(Color.White), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(AppTheme.current.onNavBar), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
     }

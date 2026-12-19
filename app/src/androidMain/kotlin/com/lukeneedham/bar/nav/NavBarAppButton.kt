@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
@@ -55,7 +54,7 @@ private fun Drawable.toImageBitmap(sizePx: Int): ImageBitmap {
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(Color.Black)) {
+        Box(Modifier.background(AppTheme.current.navBar)) {
             NavBarAppButton(NavBarMockData.maps, grayscale = true, marked = false, onClick = {}, onLongPress = {})
         }
     }
@@ -65,7 +64,7 @@ private fun Preview() {
 @Composable
 private fun PreviewColour() {
     AppTheme {
-        Box(Modifier.background(Color.Black)) {
+        Box(Modifier.background(AppTheme.current.navBar)) {
             NavBarAppButton(NavBarMockData.maps, grayscale = false, marked = true, onClick = {}, onLongPress = {})
         }
     }

@@ -16,6 +16,12 @@ data class AppThemeValues(
     val outline: Color,
     val error: Color,
     val warning: Color,
+    /** The navigation bar is black with white icons in light and dark alike. */
+    val navBar: Color,
+    val onNavBar: Color,
+    /** The call button, and the circle while the microphone is open. */
+    val navBarCall: Color,
+    val navBarListening: Color,
     val fontFamily: FontFamily,
 )
 
@@ -29,6 +35,10 @@ internal val LightAppThemeValues = AppThemeValues(
     outline = Color(0xFF8A8A94),
     error = Color(0xFFB3261E),
     warning = Color(0xFF8D6E00),
+    navBar = Color(0xFF000000),
+    onNavBar = Color(0xFFFFFFFF),
+    navBarCall = Color(0xFF4CD964),
+    navBarListening = Color(0xFFFF0000),
     fontFamily = FontFamily.Default,
 )
 
@@ -42,5 +52,9 @@ internal val DarkAppThemeValues = AppThemeValues(
     outline = Color(0xFF8E8E98),
     error = Color(0xFFF2B8B5),
     warning = Color(0xFFE6C34A),
+    navBar = Color(0xFF000000),
+    onNavBar = Color(0xFFFFFFFF),
+    navBarCall = Color(0xFF4CD964),
+    navBarListening = Color(0xFFFF0000),
     fontFamily = FontFamily.Default,
 )
