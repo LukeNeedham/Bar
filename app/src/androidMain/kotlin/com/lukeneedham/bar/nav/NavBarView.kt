@@ -53,15 +53,22 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
     private var state by mutableStateOf(NavBarState())
     private var searchOpenedAt = 0L
 
+    /** The bar only reports touches. Here they get their haptic feedback, and a position in the window becomes one on the screen. */
     private val callbacks = NavBarCallbacks(
-        onCircleTap = ::onSearchTap,
-        onCircleLongPress = { onMenu?.invoke() },
-        onCall = { onCall?.invoke() },
-        onApp = { onApp?.invoke(it) },
-        onAppLongPress = { app, left -> onAppMenu?.invoke(app, left) },
-        onResult = { onResult?.invoke(it) },
-        onResultLongPress = { app, left -> onAppMenu?.invoke(app, left) },
+        onCircleTap = { Haptics.tap(this); onSearchTap() },
+        onCircleLongPress = { Haptics.longPress(this); onMenu?.invoke() },
+        onCall = { Haptics.tap(this); onCall?.invoke() },
+        onApp = { Haptics.tap(this); onApp?.invoke(it) },
+        onAppLongPress = { app, left -> Haptics.longPress(this); onAppMenu?.invoke(app, screenLeft(left)) },
+        onResult = { Haptics.tap(this); onResult?.invoke(it) },
+        onResultLongPress = { app, left -> Haptics.longPress(this); onAppMenu?.invoke(app, screenLeft(left)) },
     )
+
+    private fun screenLeft(leftInWindow: Int): Int {
+        val location = IntArray(2)
+        getLocationOnScreen(location)
+        return location[0] + leftInWindow
+    }
 
     init {
         savedStateController.performAttach()

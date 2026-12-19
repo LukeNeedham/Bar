@@ -1,6 +1,5 @@
 package com.lukeneedham.bar.nav
 
-import android.view.View
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,8 +31,9 @@ import com.lukeneedham.bar.R
 import com.lukeneedham.bar.ui.theme.AppTheme
 
 /**
- * A touch target of the bar: 48dp wide and as high as the bar, with a haptic tap and a light circle while pressed. A long press hands
- * [onLongPress] the left edge of the button on screen, which the menu it opens lines up with. [plate] puts it on a lighter plate.
+ * A touch target of the bar: 48dp wide and as high as the bar, with a light circle while pressed. A long press hands [onLongPress] the
+ * left edge of the button in its window, in px, which the menu it opens lines up with. [plate] puts it on a lighter plate.
+ * Pure UI: it knows nothing of views, windows or haptics. Whoever hosts it turns these callbacks into feedback and screen positions.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -46,7 +45,6 @@ internal fun NavBarButton(
     plate: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val view = LocalView.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val onNavBar = AppTheme.current.onNavBar
@@ -56,7 +54,7 @@ internal fun NavBarButton(
             .defaultMinSize(minWidth = ButtonSize, minHeight = ButtonSize)
             .width(ButtonSize)
             .fillMaxHeight()
-            .onGloballyPositioned { left[0] = it.positionInWindow().x.toInt() + windowLeft(view) }
+            .onGloballyPositioned { left[0] = it.positionInWindow().x.toInt() }
             .clip(RoundedCornerShape(12.dp))
             .background(if (plate) onNavBar.copy(alpha = 0.18f) else Color.Transparent)
             .background(if (pressed) onNavBar.copy(alpha = 0.25f) else Color.Transparent, CircleShape)
@@ -64,17 +62,11 @@ internal fun NavBarButton(
                 interactionSource = interaction,
                 indication = null,
                 onClickLabel = description,
-                onClick = { Haptics.tap(view); onClick() },
-                onLongClick = onLongPress?.let { { Haptics.longPress(view); it(left[0]) } },
+                onClick = onClick,
+                onLongClick = onLongPress?.let { { it(left[0]) } },
             ),
         contentAlignment = Alignment.Center,
     ) { content() }
-}
-
-private fun windowLeft(view: View): Int {
-    val location = IntArray(2)
-    view.getLocationOnScreen(location)
-    return location[0]
 }
 
 /** The smallest touch target: 48dp by 48dp. */
