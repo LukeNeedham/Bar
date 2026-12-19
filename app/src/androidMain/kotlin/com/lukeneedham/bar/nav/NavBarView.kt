@@ -129,7 +129,8 @@ class NavBarView(context: Context) : FrameLayout(context) {
         apps.forEachIndexed { index, app ->
             resultRow.addView(
                 button(null, null).apply {
-                    setImageDrawable(app.icon)
+                    setImageDrawable(ownIcon(app))
+                    clearColorFilter()
                     contentDescription = app.label
                     setPadding(dp(8), dp(8), dp(8), dp(8))
                     if (markFirst && index == 0) background = currentBackground()
@@ -164,7 +165,7 @@ class NavBarView(context: Context) : FrameLayout(context) {
         apps.forEach { app ->
             appRow.addView(
                 button(null, null).apply {
-                    setImageDrawable(app.icon)
+                    setImageDrawable(ownIcon(app))
                     colorFilter = grayscale
                     contentDescription = app.label
                     setPadding(dp(8), dp(8), dp(8), dp(8))
@@ -197,6 +198,9 @@ class NavBarView(context: Context) : FrameLayout(context) {
         content,
         GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) },
     )
+
+    /** A copy of the icon for one view: a colour filter sits on the drawable, so views must not share one. */
+    private fun ownIcon(app: RecentApps.App) = app.icon.constantState?.newDrawable(resources)?.mutate() ?: app.icon.mutate()
 
     /** The default bar's app icons are drawn in grey scale; the search results keep their colours. */
     private val grayscale = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
