@@ -47,7 +47,7 @@ the only place with fake apps. A long press reports the left edge of the button 
 A window the service adds has no activity, so it has no lifecycle, saved-state or view-model-store owner, and Compose looks for them on the **root view of the window**.
 `ComposeWindowView` is that root: a `FrameLayout` that is all three owners and sets them on itself (the lifecycle is resumed on attach, back to created on detach, and
 destroyed by `destroy()`), and `createComposeView { }` makes a `ComposeView` in `AppTheme` whose composition ends only with that lifecycle. `NavBarView` and `SearchPanelView`
-extend it, and so will any new Compose window (the menus): it holds no wiring of its own, and the composables never see it.
+extend it, as do the two menus: it holds no wiring of its own, and the composables never see it.
 
 Why the root view: Compose finds the owners by looking from its `ComposeView` up to the root view of the window, so the view added to the `WindowManager` has to be the one that holds them.
 A plain layout as the window's root, with the owners on a view inside it, is not found (not tested here; this is how Compose looks them up, and why the search panel is the root of its
@@ -81,6 +81,25 @@ the bitmap the bar has, never a drawable drawn on the main thread.
   their owners, not the first composition, which happens in the first frame of the window (still two frames after the bar changed, so the bar's animation has started).
   Not measured on a device. If the first frame of the slide drops, the next step is to add the window ahead of time, hidden.
 - **The slide** moves `keyboard` (not the window): `slideIn` in a pre-draw listener, `closeSearch` slides it down and then removes the window and calls `destroy()`.
+
+## The menus
+
+The long press on the circle (`CircleMenuView`: Speak, Tasks) and on an app icon (`AppMenuView`: the app's name, Open, App info, Nicknames, Force stop, Uninstall) are Compose, with the
+same three layers. `CircleMenuContent(callbacks)` and `AppMenuContent(state, callbacks)` are pure UI, made of `MenuCard` (the black rounded card with its thin outline) and `MenuItem` (a
+row of at least 160dp by 48dp), each in its own file with previews built from `MenuMockData`; `AppMenuState` is the title, `CircleMenuCallbacks` and `AppMenuCallbacks` only report taps.
+
+- **Each view is the root of its window** (`ComposeWindowView`): the whole area from the top of the screen down to the bar, so a tap outside the card closes the menu
+  (`setOnClickListener { onClose }`; the card's `ComposeView` is `isClickable`, so a tap on it that no item takes does not close it). The card is `WRAP_CONTENT` at the bottom, and **where it
+  sits is the view's alone**: bottom end for the circle, bottom start at `iconLeft` (screen px, at least 8dp) for an app, and 4dp above the bar. No composable knows a position.
+- **Haptics** are the view's: each callback is `Haptics.tap(this)` and then the action. The service still does the action (`closeMenu()` first, then open, app info, force stop, ...).
+- **Dismissal is the service's, unchanged**: `closeMenu()` removes the window and now calls `destroy()` on the view; the search opening, the lock screen and `removeViews` still call it, and opening
+  one menu closes the other. The bar window is never touched.
+- **A menu item is light** (`MenuItem`, like `NavBarButton`): one `pointerInput` (`detectTapGestures`) and one `semantics` node, no `combinedClickable`, interaction source or indication.
+- **No icons, nothing slow**: the menus show text only, so there is nothing to make off the main thread.
+- **The first composition happens in the first frame of the window.** Compose composes only once the window is attached, so a menu cannot be built ahead of time the way the search panel is (a spare view
+  would still compose when added). The menus open on a long press, so any slowness would show as a late card. Two things keep it small: the card is five text rows at most, no images, no lists and no animation,
+  and the long press has already given its haptic feedback, so the touch is answered before the card shows. Not measured on a device. If the card shows late, the next step is to add the window ahead of
+  time, hidden, and show it on the long press (as for the search panel), and to warm the first composition (a `ComposeView` in the bar window's tree that composes a `MenuItem` once).
 
 ## Windows and the system's bar
 
@@ -141,7 +160,6 @@ The icons of the keys are Material icons, solid and white, as vector drawables (
 - A new touch goes in `NavBarCallbacks`; `NavBarView` gives it its haptics and makes it work.
 - If a composable needs a `View`, a `Context` or a screen position, the need belongs in `NavBarView` instead.
 - A significant part is a composable of its own, in its own file, with a preview and its fake data in `NavBarMockData`.
-- The circle menu and the app menu are still plain views (`CircleMenuView`, `AppMenuView`); moving them is a later step.
 - The search panel follows the same rules: new things in `SearchPanelState`, new touches in `SearchPanelCallbacks`, and anything that needs a `View` in `SearchPanelView`.
 
 ## The start: first frame first
