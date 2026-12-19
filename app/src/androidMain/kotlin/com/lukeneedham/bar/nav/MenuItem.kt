@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lukeneedham.bar.R
 import com.lukeneedham.bar.ui.theme.AppTheme
 
 /**
@@ -56,6 +58,6 @@ internal fun MenuItem(label: String, onClick: () -> Unit, modifier: Modifier = M
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.navBar)) { MenuItem(label = "Open", onClick = {}) }
+        Box(Modifier.background(AppTheme.current.navBar)) { MenuItem(label = stringResource(R.string.nav_app_open), onClick = {}) }
     }
 }

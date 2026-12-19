@@ -23,7 +23,7 @@ internal fun AppMenuContent(state: AppMenuState, callbacks: AppMenuCallbacks, mo
         BasicText(
             text = state.title,
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 4.dp),
-            style = TextStyle(color = AppTheme.current.onNavBar.copy(alpha = TitleAlpha), fontSize = 13.sp, fontFamily = AppTheme.current.fontFamily),
+            style = TextStyle(color = AppTheme.current.onNavBar.copy(alpha = titleAlpha), fontSize = 13.sp, fontFamily = AppTheme.current.fontFamily),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -35,7 +35,7 @@ internal fun AppMenuContent(state: AppMenuState, callbacks: AppMenuCallbacks, mo
     }
 }
 
-private const val TitleAlpha = 160 / 255f
+private const val titleAlpha = 160 / 255f
 
 @Preview
 @Composable
