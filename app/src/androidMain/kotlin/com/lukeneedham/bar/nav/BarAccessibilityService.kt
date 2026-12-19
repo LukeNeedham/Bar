@@ -62,6 +62,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var refreshQueued = false
 
+    private val forceStopper = ForceStopper(this)
     private var menuView: android.view.View? = null
     private val lockScreen = LockScreenWatcher(this) { isLocked -> applyVisibility(isLocked) }
 
@@ -256,6 +257,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             onNicknames = {
                 closeMenu()
                 openNicknameEditor(app)
+            }
+            onForceStop = {
+                closeMenu()
+                forceStopper.forceStop(app.packageName)
             }
             onUninstall = {
                 closeMenu()
