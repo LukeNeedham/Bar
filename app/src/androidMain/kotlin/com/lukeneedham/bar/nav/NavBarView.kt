@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -83,7 +84,10 @@ class NavBarView(context: Context) : FrameLayout(context), LifecycleOwner, Saved
         setViewTreeSavedStateRegistryOwner(this)
         setViewTreeViewModelStoreOwner(this)
         addView(
-            ComposeView(context).apply { setContent { AppTheme { NavBarContent(state, callbacks) } } },
+            ComposeView(context).apply {
+                // Only the end of the lifecycle ends the composition: taking the window off and putting it back must not make it start from nothing.
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(this@NavBarView))
+                setContent { AppTheme { NavBarContent(state, callbacks) } } },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
         )
     }

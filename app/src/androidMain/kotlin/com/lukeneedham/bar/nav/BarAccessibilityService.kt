@@ -326,26 +326,23 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     /**
      * Swaps the bar for the search, a panel with its own keyboard that sits on the bar's matches. The window cannot take focus,
-     * so the system keyboard never shows. It covers the whole screen, so a tap above the panel closes the search.
+     * so the system keyboard never shows. It covers the screen down to the bar, so a tap above the panel closes the search. It ends
+     * where the bar starts, so the bar window is never touched, removed or added again: for a moment that would show the system's own
+     * navigation bar, and the bar would have to compose again from nothing.
      */
     private fun openSearch() {
         if (searchPanel != null) return
         val wm = getSystemService(WindowManager::class.java)
+        val barHeight = barParams?.height ?: return
         val panel = SearchPanelView(this)
         val root = FrameLayout(this).apply { setOnClickListener { closeSearch() } }
         root.addView(
             panel,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM),
         )
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-            PixelFormat.TRANSLUCENT,
-        )
+        val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, screenHeight(wm) - barHeight).apply {
+            gravity = Gravity.TOP
+        }
         panel.onQuery = ::showMatches
         panel.onOpen = { app ->
             closeSearch()
@@ -356,12 +353,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         wm.addView(root, params)
         searchRoot = root
         searchPanel = panel
-        // The panel sits on the bar, which shows the matches under the keys, and goes on again after the search window to stay on top.
-        navBar?.let { bar ->
-            wm.removeView(bar)
-            wm.addView(bar, barParams)
-        }
-        liftPanel(barParams?.height ?: 0)
         Thread {
             if (appSearch == null) appSearch = AppSearch.load(this)
             handler.post { if (searchPanel === panel) showMatches(panel.query()) }
@@ -374,15 +365,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val apps = if (typed) appSearch?.find(query, nicknames).orEmpty() else recentApps
         searchPanel?.firstMatch = if (typed) apps.firstOrNull() else null
         navBar?.showResults(apps, markFirst = typed)
-    }
-
-    /** Sits the panel [bottom] pixels up, on the bar. */
-    private fun liftPanel(bottom: Int) {
-        val panel = searchPanel ?: return
-        val layout = panel.layoutParams as FrameLayout.LayoutParams
-        if (layout.bottomMargin == bottom) return
-        layout.bottomMargin = bottom
-        panel.layoutParams = layout
     }
 
     private fun closeSearch() {

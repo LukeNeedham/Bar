@@ -31,6 +31,20 @@ the only place with fake apps. A long press reports the left edge of the button 
 - turns the apps of Android (`RecentApps.App`, with a `Drawable`) into `NavBarApp`s, and back: `NavBarIcons` draws each icon once into an `ImageBitmap` at the
   size of an icon in the bar and keeps it while the drawable is the same, and the view remembers the `RecentApps.App` of each package to give back.
 
+## Windows and the system's bar
+
+- **The bar window is added once and never touched again** while the service runs. Removing it, even to add it again at once, shows the system's own
+  navigation bar for a moment and makes Compose start from nothing (a blank frame, then the first composition). So nothing may re-add it, and its composition
+  ends only with its lifecycle (`ViewCompositionStrategy.DisposeOnLifecycleDestroyed`), not when the view is detached.
+- The search window (the panel and a tap-to-close area) ends where the bar starts (`screenHeight - barHeight`, like the menus), so it never has to be
+  put under the bar by re-adding the bar. The panel sits at the bottom of that window.
+
+## The search transition
+
+The recent apps and the matches are one keyed `LazyRow` (`AppButtons` in `NavBarContent.kt`, key = package), so opening the search animates instead of swapping:
+the icons that stay gain their colours (`NavBarAppButton` animates the saturation), the plate of the best match fades in, the apps that are new slide in from the
+right (`slidesIn`, only for an app that comes after the first frame, so the first drawing is still), the ones that go fade out and the rest move over (`animateItem`).
+
 ## Adding to the bar
 
 - A new thing to show goes in `NavBarState` as plain data (an `ImageBitmap`, not a `Drawable`; a `Dp` or px, not a view).

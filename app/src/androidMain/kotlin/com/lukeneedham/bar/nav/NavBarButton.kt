@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.nav
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -48,6 +49,7 @@ internal fun NavBarButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val onNavBar = AppTheme.current.onNavBar
+    val plateColour by animateColorAsState(if (plate) onNavBar.copy(alpha = 0.18f) else Color.Transparent, label = "plate")
     val left = remember { intArrayOf(0) }
     Box(
         modifier = modifier
@@ -56,7 +58,7 @@ internal fun NavBarButton(
             .fillMaxHeight()
             .onGloballyPositioned { left[0] = it.positionInWindow().x.toInt() }
             .clip(RoundedCornerShape(12.dp))
-            .background(if (plate) onNavBar.copy(alpha = 0.18f) else Color.Transparent)
+            .background(plateColour)
             .background(if (pressed) onNavBar.copy(alpha = 0.25f) else Color.Transparent, CircleShape)
             .combinedClickable(
                 interactionSource = interaction,
