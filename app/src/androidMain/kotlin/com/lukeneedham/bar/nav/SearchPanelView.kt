@@ -92,10 +92,8 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
                 setImageResource(R.drawable.ic_nav_no_match)
                 contentDescription = context.getString(R.string.search_no_match)
                 setPadding(dp(5), dp(5), dp(5), dp(5))
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(8).toFloat()
-                    setColor(Color.argb(60, 255, 255, 255))
-                }
+                // The same plate as the cancel key on the other side, so the two are symmetrical.
+                background = keyBackground()
                 setOnClickListener { firstMatch?.let { app -> Haptics.tap(it); onOpen?.invoke(app) } }
             }
             addView(appKey, LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { leftMargin = dp(6) })
