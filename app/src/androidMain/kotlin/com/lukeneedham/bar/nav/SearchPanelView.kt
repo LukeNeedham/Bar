@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -47,7 +46,6 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     private val appKey = ImageView(context)
     private val letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
     private val maxKeys = letterRows.maxOf { it.length }
-    private val keyRows = mutableListOf<View>()
 
     init {
         orientation = VERTICAL
@@ -74,14 +72,15 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         val fieldRow = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(6), 0, dp(6), dp(2))
+            // No side padding: the cancel key's left edge is the left edge of the first letter key's cell, and the app key's right edge the last's.
+            setPadding(0, 0, 0, dp(2))
             // Cancel on the left and the app key on the right are the same size, so the query is centred between them.
             addView(
                 ImageView(context).apply {
                     setImageResource(R.drawable.ic_nav_close)
                     contentDescription = context.getString(R.string.search_close)
                     scaleType = ImageView.ScaleType.CENTER
-                    background = keyBackground()
+                    background = topKeyBackground()
                     setOnClickListener { Haptics.tap(it); onClose?.invoke() }
                 },
                 LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { rightMargin = dp(6) },
@@ -92,10 +91,8 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
                 setImageResource(R.drawable.ic_nav_no_match)
                 contentDescription = context.getString(R.string.search_no_match)
                 setPadding(dp(5), dp(5), dp(5), dp(5))
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(8).toFloat()
-                    setColor(Color.argb(60, 255, 255, 255))
-                }
+                // The same full-size plate as the cancel key on the other side, so the two are symmetrical.
+                background = topKeyBackground()
                 setOnClickListener { firstMatch?.let { app -> Haptics.tap(it); onOpen?.invoke(app) } }
             }
             addView(appKey, LayoutParams(dp(TOP_KEY_DP), dp(TOP_KEY_DP)).apply { leftMargin = dp(6) })
@@ -103,35 +100,28 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
         // The row with the most keys sets the width of every key: the row's width divided by its number of keys. Every other key is
-        // that wide too, and as tall, so the shorter rows are centred with spacers at their ends. The keys touch, with the gap
-        // between them drawn inside each key, so no tap lands on a dead spot between two keys.
-        letterRows.forEach { letters ->
+        // that wide too, and every key is KEY_HEIGHT_DP tall, so the shorter rows are centred with spacers at their ends. The keys touch, so no tap lands
+        // on a dead spot between two keys.
+        letterRows.forEachIndexed { index, letters ->
             val row = keyRow()
             val edge = (maxKeys - letters.length) / 2f
-            if (edge > 0f) row.addView(spacer(edge))
-            letters.forEach { row.addView(key(it.toString(), 1f, null) { type(it.toString()) }) }
-            if (edge > 0f) row.addView(spacer(edge))
+            val isBottom = index == letterRows.lastIndex
+            // On the bottom row the free space either side of the letters holds the spacebar on the left and backspace on the right.
+            if (edge > 0f) {
+                if (isBottom) row.addView(key("", edge, context.getString(R.string.search_space)) { type(" ") })
+                else row.addView(spacer(edge))
+            }
+            letters.forEach { row.addView(key(it.toString(), 1f, null, plate = false) { type(it.toString()) }) }
+            if (edge > 0f) {
+                if (isBottom) row.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, edge) { backspace() })
+                else row.addView(spacer(edge))
+            }
             addRow(row)
         }
-        // The spacebar, which has no label, is as wide as five letters and centred; backspace takes half of the rest of the row.
-        val bottom = keyRow()
-        val sideWeight = (maxKeys - SPACE_KEYS) / 2f
-        bottom.addView(spacer(sideWeight))
-        bottom.addView(key("", SPACE_KEYS, context.getString(R.string.search_space)) { type(" ") })
-        bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, sideWeight) { backspace() })
-        addRow(bottom)
     }
 
     private fun addRow(row: View) {
-        keyRows += row
-        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, 0))
-    }
-
-    /** Sizes the key rows once the width is known: a key is square, as wide as the row is wide over the most keys in a row. */
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val keySize = (MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight) / maxKeys
-        keyRows.forEach { it.layoutParams.height = keySize }
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
     }
 
     /** What has been typed so far. */
@@ -165,25 +155,23 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
 
     private fun keyRow() = LinearLayout(context).apply { orientation = HORIZONTAL }
 
-    /** The look of a key: a rounded plate, inset by half the gap to its neighbours, which the key's own touch area includes. */
-    private fun keyBackground() = InsetDrawable(
-        GradientDrawable().apply {
-            cornerRadius = dp(8).toFloat()
-            setColor(Color.argb(60, 255, 255, 255))
-        },
-        dp(KEY_GAP_DP) / 2,
-    )
+    /** The plate of the cancel key, the app key, the spacebar and backspace: the whole key, with no inset, so their outer edges line up. */
+    private fun topKeyBackground() = GradientDrawable().apply {
+        cornerRadius = dp(8).toFloat()
+        setColor(Color.argb(60, 255, 255, 255))
+    }
 
     private fun spacer(weight: Float) = View(context).apply { layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight) }
 
-    private fun key(label: String, weight: Float, description: String?, onTap: () -> Unit): View =
+    /** A text key. A letter has no [plate]; the spacebar keeps one. */
+    private fun key(label: String, weight: Float, description: String?, plate: Boolean = true, onTap: () -> Unit): View =
         TextView(context).apply {
             text = label
             contentDescription = description
             setTextColor(Color.WHITE)
             textSize = 18f
             gravity = Gravity.CENTER
-            background = keyBackground()
+            if (plate) background = topKeyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         }
@@ -194,7 +182,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             setImageResource(icon)
             contentDescription = context.getString(description)
             scaleType = ImageView.ScaleType.CENTER
-            background = keyBackground()
+            background = topKeyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         }
@@ -202,12 +190,10 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     private fun dp(value: Int) = (value * density).toInt()
 
     private companion object {
-        const val KEY_GAP_DP = 6
+        /** The height of every key, the query box included. */
+        const val KEY_HEIGHT_DP = 50
 
         /** The size of the cancel key and the app key either side of the query. */
-        const val TOP_KEY_DP = 40
-
-        /** How many letter keys wide the spacebar is. */
-        const val SPACE_KEYS = 5f
+        const val TOP_KEY_DP = KEY_HEIGHT_DP
     }
 }
