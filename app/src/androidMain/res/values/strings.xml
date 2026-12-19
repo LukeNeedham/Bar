@@ -5,6 +5,9 @@
     <string name="nav_search">Search apps</string>
     <string name="search_hint">Search apps</string>
     <string name="search_close">Close search</string>
+    <string name="search_backspace">Backspace</string>
+    <string name="search_space">space</string>
+    <string name="search_no_match">No app matches</string>
     <string name="signal_accessibility_service_label">Bar: Signal voice messages</string>
     <string name="signal_accessibility_service_description">Only while a Bar voice message is being sent: picks the contact in Signal and taps send. It does nothing in any other app.</string>
     <string name="nav_menu_speak">Speak</string>
