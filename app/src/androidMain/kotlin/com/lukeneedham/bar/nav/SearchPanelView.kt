@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
@@ -27,10 +28,17 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     var firstMatch: RecentApps.App? = null
         set(value) {
             field = value
-            // The bar shows the same icon, so the key gets a copy of its own rather than sharing one drawable's state.
-            appKey.setImageDrawable(value?.icon?.constantState?.newDrawable()?.mutate() ?: value?.icon)
-            appKey.contentDescription = value?.label
-            appKey.alpha = if (value == null) 0.4f else 1f
+            if (value == null) {
+                // Say plainly that there is nothing to open, rather than leave the key blank.
+                appKey.setImageResource(R.drawable.ic_nav_no_match)
+                appKey.contentDescription = context.getString(R.string.search_no_match)
+                appKey.scaleType = ImageView.ScaleType.CENTER
+            } else {
+                // The bar shows the same icon, so the key gets a copy of its own rather than sharing one drawable's state.
+                appKey.setImageDrawable(value.icon.constantState?.newDrawable()?.mutate() ?: value.icon)
+                appKey.contentDescription = value.label
+                appKey.scaleType = ImageView.ScaleType.FIT_CENTER
+            }
         }
 
     private val density = resources.displayMetrics.density
@@ -65,30 +73,36 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
             setPadding(dp(6), 0, dp(6), dp(2))
             addView(queryView, LayoutParams(0, dp(40), 1f))
             appKey.apply {
-                scaleType = ImageView.ScaleType.FIT_CENTER
+                scaleType = ImageView.ScaleType.CENTER
+                setImageResource(R.drawable.ic_nav_no_match)
+                contentDescription = context.getString(R.string.search_no_match)
                 setPadding(dp(5), dp(5), dp(5), dp(5))
-                background = keyBackground()
-                alpha = 0.4f
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(8).toFloat()
+                    setColor(Color.argb(60, 255, 255, 255))
+                }
                 setOnClickListener { firstMatch?.let { app -> Haptics.tap(it); onOpen?.invoke(app) } }
             }
             addView(appKey, LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(6) })
         }
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
+        // Every key is a tenth of the row wide and as tall as the others. The shorter rows are centred with spacers at their ends,
+        // and the keys touch, with the gap between them drawn inside each key, so no tap lands on a dead spot between two keys.
         val letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
-        letterRows.forEachIndexed { index, letters ->
+        letterRows.forEach { letters ->
             val row = keyRow()
-            letters.forEach { row.addView(key(it.toString(), 1f) { type(it.toString()) }) }
-            // Pad the shorter rows so their keys line up under the top row's.
-            if (index == 1) row.setPadding(dp(14), 0, dp(14), 0)
-            if (index == 2) row.setPadding(dp(42), 0, dp(42), 0)
+            val edge = (KEYS_PER_ROW - letters.length) / 2f
+            if (edge > 0f) row.addView(spacer(edge))
+            letters.forEach { row.addView(key(it.toString(), 1f, null) { type(it.toString()) }) }
+            if (edge > 0f) row.addView(spacer(edge))
             addView(row, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
         }
-        // Cancel and Go have the same weight, which keeps the spacebar centred between them.
+        // Cancel and backspace are as wide as a letter, and the spacebar, which has no label, takes the rest of the row.
         val bottom = keyRow()
-        bottom.addView(iconKey(R.drawable.ic_nav_close, R.string.search_close, weight = 2f) { onClose?.invoke() })
-        bottom.addView(key(context.getString(R.string.search_space), 6f) { type(" ") })
-        bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace, weight = 2f) { backspace() })
+        bottom.addView(iconKey(R.drawable.ic_nav_close, R.string.search_close) { onClose?.invoke() })
+        bottom.addView(key("", KEYS_PER_ROW - 2f, context.getString(R.string.search_space)) { type(" ") })
+        bottom.addView(iconKey(R.drawable.ic_nav_backspace, R.string.search_backspace) { backspace() })
         addView(bottom, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
     }
 
@@ -123,36 +137,45 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
 
     private fun keyRow() = LinearLayout(context).apply { orientation = HORIZONTAL }
 
-    private fun keyBackground() = GradientDrawable().apply {
-        cornerRadius = dp(8).toFloat()
-        setColor(Color.argb(60, 255, 255, 255))
-    }
+    /** The look of a key: a rounded plate, inset by half the gap to its neighbours, which the key's own touch area includes. */
+    private fun keyBackground() = InsetDrawable(
+        GradientDrawable().apply {
+            cornerRadius = dp(8).toFloat()
+            setColor(Color.argb(60, 255, 255, 255))
+        },
+        dp(KEY_GAP_DP) / 2,
+    )
 
-    private fun key(label: String, weight: Float, onTap: () -> Unit): View =
+    private fun spacer(weight: Float) = View(context).apply { layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight) }
+
+    private fun key(label: String, weight: Float, description: String?, onTap: () -> Unit): View =
         TextView(context).apply {
             text = label
+            contentDescription = description
             setTextColor(Color.WHITE)
             textSize = 18f
             gravity = Gravity.CENTER
             background = keyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight)
         }
 
-    /** A key drawn as an icon, taking its [weight] of the row. */
-    private fun iconKey(icon: Int, description: Int, weight: Float, onTap: () -> Unit): View =
+    /** A key drawn as an icon, one letter wide. */
+    private fun iconKey(icon: Int, description: Int, onTap: () -> Unit): View =
         ImageView(context).apply {
             setImageResource(icon)
             contentDescription = context.getString(description)
             scaleType = ImageView.ScaleType.CENTER
             background = keyBackground()
             setOnClickListener { Haptics.tap(it); onTap() }
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, weight).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
         }
 
     private fun dp(value: Int) = (value * density).toInt()
 
     private companion object {
         const val KEY_HEIGHT_DP = 48
+        const val KEY_GAP_DP = 6
+        const val KEYS_PER_ROW = 10
     }
 }
