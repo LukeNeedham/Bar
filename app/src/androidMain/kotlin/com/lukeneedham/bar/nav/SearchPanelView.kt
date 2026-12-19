@@ -47,7 +47,6 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     private val appKey = ImageView(context)
     private val letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
     private val maxKeys = letterRows.maxOf { it.length }
-    private val keyRows = mutableListOf<View>()
 
     init {
         orientation = VERTICAL
@@ -101,7 +100,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
         addView(fieldRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
         // The row with the most keys sets the width of every key: the row's width divided by its number of keys. Every other key is
-        // that wide too, and as tall, so the shorter rows are centred with spacers at their ends. The keys touch, with the gap
+        // that wide too, and every key is KEY_HEIGHT_DP tall, so the shorter rows are centred with spacers at their ends. The keys touch, with the gap
         // between them drawn inside each key, so no tap lands on a dead spot between two keys.
         letterRows.forEachIndexed { index, letters ->
             val row = keyRow()
@@ -122,15 +121,7 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     }
 
     private fun addRow(row: View) {
-        keyRows += row
-        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, 0))
-    }
-
-    /** Sizes the key rows once the width is known: a key is square, as wide as the row is wide over the most keys in a row. */
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val keySize = (MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight) / maxKeys
-        keyRows.forEach { it.layoutParams.height = keySize }
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, dp(KEY_HEIGHT_DP)))
     }
 
     /** What has been typed so far. */
@@ -209,7 +200,10 @@ class SearchPanelView(context: Context) : LinearLayout(context) {
     private companion object {
         const val KEY_GAP_DP = 6
 
+        /** The height of every key, the query box included. */
+        const val KEY_HEIGHT_DP = 50
+
         /** The size of the cancel key and the app key either side of the query. */
-        const val TOP_KEY_DP = 40
+        const val TOP_KEY_DP = KEY_HEIGHT_DP
     }
 }
