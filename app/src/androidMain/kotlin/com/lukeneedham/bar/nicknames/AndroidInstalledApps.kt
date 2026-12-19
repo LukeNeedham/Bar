@@ -15,7 +15,6 @@ class AndroidInstalledApps(private val context: Context) : InstalledAppsGateway 
         val packages = context.packageManager
         packages.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .distinctBy { it.activityInfo.packageName }
-            .filter { it.activityInfo.packageName != context.packageName }
             .map { info ->
                 InstalledApp(info.activityInfo.packageName, info.loadLabel(packages).toString(), bitmapOf(info.loadIcon(packages)))
             }
