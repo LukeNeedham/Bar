@@ -31,7 +31,7 @@ import com.lukeneedham.bar.ui.theme.AppTheme
  */
 @Composable
 internal fun SearchKeyboard(callbacks: SearchPanelCallbacks, modifier: Modifier = Modifier) {
-    val onNavBar = AppTheme.current.colors.onNavBar
+    val onNavBar = AppTheme.current.colors.navBar.content
     val fontFamily = AppTheme.current.typefaces.body
     val letterStyle = TextStyle(color = onNavBar, fontSize = 18.sp, fontFamily = fontFamily)
     Column(modifier = modifier.fillMaxWidth()) {
@@ -75,6 +75,6 @@ private val MostKeys = Rows.maxOf { it.length }
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.colors.navBar)) { SearchKeyboard(SearchPanelCallbacks()) }
+        Box(Modifier.background(AppTheme.current.colors.navBar.background)) { SearchKeyboard(SearchPanelCallbacks()) }
     }
 }

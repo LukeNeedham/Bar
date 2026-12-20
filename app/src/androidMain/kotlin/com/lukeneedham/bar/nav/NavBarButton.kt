@@ -54,7 +54,7 @@ internal fun NavBarButton(
     plate: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val onNavBar = AppTheme.current.colors.onNavBar
+    val onNavBar = AppTheme.current.colors.navBar.content
     val placed = remember { arrayOfNulls<LayoutCoordinates>(1) }
     var pressed by remember { mutableStateOf(false) }
     val currentOnClick by rememberUpdatedState(onClick)
@@ -113,9 +113,9 @@ private val ButtonSize = 48.dp
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.colors.navBar)) {
+        Box(Modifier.background(AppTheme.current.colors.navBar.background)) {
             NavBarButton(onClick = {}, description = "Search") {
-                Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.onNavBar), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.content), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
     }
@@ -125,9 +125,9 @@ private fun Preview() {
 @Composable
 private fun PreviewPlate() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.colors.navBar)) {
+        Box(Modifier.background(AppTheme.current.colors.navBar.background)) {
             NavBarButton(onClick = {}, description = "Search", plate = true) {
-                Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.onNavBar), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.content), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
     }

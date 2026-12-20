@@ -21,8 +21,8 @@ internal fun MenuCard(modifier: Modifier = Modifier, content: @Composable Column
     val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
-            .background(theme.colors.navBar, shape)
-            .border(1.dp, theme.colors.onNavBar.copy(alpha = outlineAlpha), shape)
+            .background(theme.colors.navBar.background, shape)
+            .border(1.dp, theme.colors.navBar.content.copy(alpha = outlineAlpha), shape)
             .padding(4.dp),
         content = content,
     )

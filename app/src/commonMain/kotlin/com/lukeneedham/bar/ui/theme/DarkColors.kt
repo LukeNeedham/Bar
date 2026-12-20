@@ -18,8 +18,10 @@ internal val DarkColors = AppThemeValues.Colors(
         failed = Color(0xFFF2B8B5),
         warning = Color(0xFFE6C34A),
     ),
-    navBar = Color(0xFF000000),
-    onNavBar = Color(0xFFFFFFFF),
-    navBarCall = Color(0xFF4CD964),
-    navBarListening = Color(0xFFFF0000),
+    navBar = AppThemeValues.Colors.NavBar(
+        background = Color(0xFF000000),
+        content = Color(0xFFFFFFFF),
+        call = Color(0xFF4CD964),
+        listening = Color(0xFFFF0000),
+    ),
 )

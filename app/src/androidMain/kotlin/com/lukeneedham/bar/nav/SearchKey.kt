@@ -44,7 +44,7 @@ internal fun SearchKey(
     plate: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val onNavBar = AppTheme.current.colors.onNavBar
+    val onNavBar = AppTheme.current.colors.navBar.content
     var pressed by remember { mutableStateOf(false) }
     val currentOnClick by rememberUpdatedState(onClick)
     Box(
@@ -90,9 +90,9 @@ private val PlateRadius = 8.dp
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.colors.navBar)) {
+        Box(Modifier.background(AppTheme.current.colors.navBar.background)) {
             SearchKey(onClick = {}, modifier = Modifier.size(SearchKeySize), plate = true) {
-                BasicText("q", style = TextStyle(color = AppTheme.current.colors.onNavBar, fontSize = 18.sp, fontFamily = FontFamily.Default))
+                BasicText("q", style = TextStyle(color = AppTheme.current.colors.navBar.content, fontSize = 18.sp, fontFamily = FontFamily.Default))
             }
         }
     }

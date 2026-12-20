@@ -49,7 +49,7 @@ internal fun MenuItem(label: String, onClick: () -> Unit, modifier: Modifier = M
     ) {
         BasicText(
             text = label,
-            style = TextStyle(color = AppTheme.current.colors.onNavBar, fontSize = 16.sp, fontFamily = AppTheme.current.typefaces.body),
+            style = TextStyle(color = AppTheme.current.colors.navBar.content, fontSize = 16.sp, fontFamily = AppTheme.current.typefaces.body),
         )
     }
 }
@@ -58,6 +58,6 @@ internal fun MenuItem(label: String, onClick: () -> Unit, modifier: Modifier = M
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.colors.navBar)) { MenuItem(label = stringResource(R.string.nav_app_open), onClick = {}) }
+        Box(Modifier.background(AppTheme.current.colors.navBar.background)) { MenuItem(label = stringResource(R.string.nav_app_open), onClick = {}) }
     }
 }

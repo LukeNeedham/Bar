@@ -25,13 +25,18 @@ data class AppThemeValues(
         val accent: Accent,
         val border: Color,
         val status: Status,
-        /** The navigation bar is black with white icons in light and dark alike. */
-        val navBar: Color,
-        val onNavBar: Color,
-        /** The call button, and the circle while the microphone is open. */
-        val navBarCall: Color,
-        val navBarListening: Color,
+        val navBar: NavBar,
     ) {
+        @Immutable
+        data class NavBar(
+            /** The navigation bar is black with white icons in light and dark alike. */
+            val background: Color,
+            val content: Color,
+            /** The call button, and the circle while the microphone is open. */
+            val call: Color,
+            val listening: Color,
+        )
+
         @Immutable
         data class Card(
             val background: Color,

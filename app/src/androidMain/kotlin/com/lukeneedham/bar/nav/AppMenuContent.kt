@@ -23,7 +23,7 @@ internal fun AppMenuContent(state: AppMenuState, callbacks: AppMenuCallbacks, mo
         BasicText(
             text = state.title,
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 4.dp),
-            style = TextStyle(color = AppTheme.current.colors.onNavBar.copy(alpha = titleAlpha), fontSize = 13.sp, fontFamily = AppTheme.current.typefaces.body),
+            style = TextStyle(color = AppTheme.current.colors.navBar.content.copy(alpha = titleAlpha), fontSize = 13.sp, fontFamily = AppTheme.current.typefaces.body),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
