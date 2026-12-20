@@ -47,7 +47,7 @@ internal fun CommandsPageContent(state: CommandsUiState, onBack: () -> Unit) {
         BasicText(
             text = stringResource(Res.string.commands_title),
             style = TextStyle(
-                color = theme.colors.textPrimary,
+                color = theme.colors.text,
                 fontFamily = theme.typefaces.body,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
@@ -61,7 +61,7 @@ internal fun CommandsPageContent(state: CommandsUiState, onBack: () -> Unit) {
         if (state.politeWords.isNotEmpty()) {
             BasicText(
                 text = stringResource(Res.string.commands_polite, state.politeWords.joinToString(separator = " / ")),
-                style = TextStyle(color = theme.colors.textPrimary, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
+                style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
             )
         }
         state.items.forEach { item -> CommandCard(item = item) }

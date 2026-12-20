@@ -71,7 +71,7 @@ internal fun NicknamesPageContent(
         BasicText(
             text = stringResource(Res.string.nicknames_title),
             style = TextStyle(
-                color = theme.colors.textPrimary,
+                color = theme.colors.text,
                 fontFamily = theme.typefaces.body,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
@@ -92,7 +92,7 @@ internal fun NicknamesPageContent(
                     if (app.icon != null) {
                         Image(bitmap = app.icon, contentDescription = null, modifier = Modifier.size(40.dp))
                     } else {
-                        Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(theme.colors.card))
+                        Box(modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(theme.colors.card.background))
                     }
                     AppTextField(
                         label = app.label,

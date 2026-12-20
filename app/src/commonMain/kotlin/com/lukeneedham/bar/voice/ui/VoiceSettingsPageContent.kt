@@ -69,7 +69,7 @@ internal fun VoiceSettingsPageContent(
         BasicText(
             text = stringResource(Res.string.voice_settings_title),
             style = TextStyle(
-                color = theme.colors.textPrimary,
+                color = theme.colors.text,
                 fontFamily = theme.typefaces.body,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
@@ -82,7 +82,7 @@ internal fun VoiceSettingsPageContent(
         if (state.isHeadsetMissing) {
             BasicText(
                 text = stringResource(Res.string.settings_headset_missing),
-                style = TextStyle(color = theme.colors.failed, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
+                style = TextStyle(color = theme.colors.status.failed, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
             )
         }
 
@@ -109,7 +109,7 @@ internal fun VoiceSettingsPageContent(
         if (state.isSpotifyConnected) {
             BasicText(
                 text = stringResource(Res.string.settings_spotify_connected),
-                style = TextStyle(color = theme.colors.textPrimary, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
+                style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
             )
         }
         AppButton(text = stringResource(Res.string.settings_spotify_connect), onClick = onConnectSpotify)
@@ -150,7 +150,7 @@ private fun SectionTitle(text: String) {
     BasicText(
         text = text,
         style = TextStyle(
-            color = theme.colors.textPrimary,
+            color = theme.colors.text,
             fontFamily = theme.typefaces.body,
             fontSize = 18.sp,
             lineHeight = 24.sp,

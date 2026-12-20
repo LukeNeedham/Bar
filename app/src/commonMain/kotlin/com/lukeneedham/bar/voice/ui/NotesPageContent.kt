@@ -53,7 +53,7 @@ internal fun NotesPageContent(
         BasicText(
             text = stringResource(Res.string.notes_title),
             style = TextStyle(
-                color = theme.colors.textPrimary,
+                color = theme.colors.text,
                 fontFamily = theme.typefaces.body,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
@@ -88,7 +88,7 @@ private fun NoteCard(note: NoteItem, isCopied: Boolean, onCopy: () -> Unit, onDe
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(theme.colors.card)
+            .background(theme.colors.card.background)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -99,7 +99,7 @@ private fun NoteCard(note: NoteItem, isCopied: Boolean, onCopy: () -> Unit, onDe
         SelectionContainer {
             BasicText(
                 text = note.text,
-                style = TextStyle(color = theme.colors.onCard, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),
+                style = TextStyle(color = theme.colors.card.text, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

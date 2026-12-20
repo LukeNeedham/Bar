@@ -20,21 +20,36 @@ data class AppThemeValues(
     @Immutable
     data class Colors(
         val background: Color,
-        val textPrimary: Color,
-        val card: Color,
-        val onCard: Color,
-        val accent: Color,
-        val onAccent: Color,
+        val text: Color,
+        val card: Card,
+        val accent: Accent,
         val border: Color,
-        val failed: Color,
-        val warning: Color,
+        val status: Status,
         /** The navigation bar is black with white icons in light and dark alike. */
         val navBar: Color,
         val onNavBar: Color,
         /** The call button, and the circle while the microphone is open. */
         val navBarCall: Color,
         val navBarListening: Color,
-    )
+    ) {
+        @Immutable
+        data class Card(
+            val background: Color,
+            val text: Color,
+        )
+
+        @Immutable
+        data class Accent(
+            val background: Color,
+            val text: Color,
+        )
+
+        @Immutable
+        data class Status(
+            val failed: Color,
+            val warning: Color,
+        )
+    }
 
     /** Every typeface the app uses, read as `AppTheme.current.typefaces`. A typeface is named for what it is used for, without `font` or `family`. */
     @Immutable

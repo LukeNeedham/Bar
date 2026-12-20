@@ -52,14 +52,14 @@ internal fun AppTextField(
             },
             minLines = minLines,
             singleLine = minLines == 1,
-            textStyle = TextStyle(color = theme.colors.onCard, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),
-            cursorBrush = SolidColor(theme.colors.accent),
+            textStyle = TextStyle(color = theme.colors.card.text, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),
+            cursorBrush = SolidColor(theme.colors.accent.background),
             modifier = Modifier
                 .padding(top = 4.dp)
                 .fillMaxWidth()
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .clip(RoundedCornerShape(12.dp))
-                .background(theme.colors.card)
+                .background(theme.colors.card.background)
                 .padding(12.dp),
         )
     }
