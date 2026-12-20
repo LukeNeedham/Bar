@@ -45,7 +45,7 @@ internal fun NotesPageContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(theme.background)
+            .background(theme.colors.background)
             .safeDrawingPadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -53,8 +53,8 @@ internal fun NotesPageContent(
         BasicText(
             text = stringResource(Res.string.notes_title),
             style = TextStyle(
-                color = theme.onBackground,
-                fontFamily = theme.fontFamily,
+                color = theme.colors.text,
+                fontFamily = theme.typefaces.body,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -62,7 +62,7 @@ internal fun NotesPageContent(
         )
         BasicText(
             text = stringResource(if (state.notes.isEmpty()) Res.string.notes_empty else Res.string.notes_help),
-            style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -88,18 +88,18 @@ private fun NoteCard(note: NoteItem, isCopied: Boolean, onCopy: () -> Unit, onDe
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(theme.surface)
+            .background(theme.colors.card.background)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BasicText(
             text = note.createdText,
-            style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         SelectionContainer {
             BasicText(
                 text = note.text,
-                style = TextStyle(color = theme.onSurface, fontFamily = theme.fontFamily, fontSize = 16.sp, lineHeight = 22.sp),
+                style = TextStyle(color = theme.colors.card.text, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

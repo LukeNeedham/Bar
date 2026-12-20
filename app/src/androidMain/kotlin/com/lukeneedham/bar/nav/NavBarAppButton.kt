@@ -44,7 +44,7 @@ private val GrayScale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSatur
 @Composable
 private fun Preview() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.navBar)) {
+        Box(Modifier.background(AppTheme.current.colors.navBar.background)) {
             NavBarAppButton(NavBarMockData.maps, saturation = 0f, marked = false, onClick = {}, onLongPress = {})
         }
     }
@@ -54,7 +54,7 @@ private fun Preview() {
 @Composable
 private fun PreviewColour() {
     AppTheme {
-        Box(Modifier.background(AppTheme.current.navBar)) {
+        Box(Modifier.background(AppTheme.current.colors.navBar.background)) {
             NavBarAppButton(NavBarMockData.maps, saturation = 1f, marked = true, onClick = {}, onLongPress = {})
         }
     }
