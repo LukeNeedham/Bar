@@ -20,7 +20,17 @@ import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.settings_aliases
 import com.lukeneedham.bar.generated.resources.settings_aliases_help
 import com.lukeneedham.bar.generated.resources.settings_app_info
+import com.lukeneedham.bar.generated.resources.engine_phone
+import com.lukeneedham.bar.generated.resources.engine_whisper
+import com.lukeneedham.bar.generated.resources.settings_command_engine
 import com.lukeneedham.bar.generated.resources.settings_commands
+import com.lukeneedham.bar.generated.resources.settings_dictate_engine
+import com.lukeneedham.bar.generated.resources.settings_whisper_api_key
+import com.lukeneedham.bar.generated.resources.settings_whisper_base_url
+import com.lukeneedham.bar.generated.resources.settings_whisper_help
+import com.lukeneedham.bar.generated.resources.settings_whisper_language
+import com.lukeneedham.bar.generated.resources.settings_whisper_model
+import com.lukeneedham.bar.generated.resources.settings_whisper_title
 import com.lukeneedham.bar.generated.resources.settings_headset_missing
 import com.lukeneedham.bar.generated.resources.settings_llm_api_key
 import com.lukeneedham.bar.generated.resources.settings_llm_endpoint
@@ -36,6 +46,7 @@ import com.lukeneedham.bar.generated.resources.settings_spotify_title
 import com.lukeneedham.bar.generated.resources.settings_start
 import com.lukeneedham.bar.generated.resources.voice_settings_title
 import com.lukeneedham.bar.voice.permission.Permission
+import com.lukeneedham.bar.voice.whisper.SpeechEngine
 import com.lukeneedham.bar.voice.ui.components.AppButton
 import com.lukeneedham.bar.voice.ui.components.AppTextField
 import com.lukeneedham.bar.voice.ui.components.PermissionRow
@@ -114,6 +125,40 @@ internal fun VoiceSettingsPageContent(
         }
         AppButton(text = stringResource(Res.string.settings_spotify_connect), onClick = onConnectSpotify)
 
+        SectionTitle(stringResource(Res.string.settings_whisper_title))
+        BasicText(
+            text = stringResource(Res.string.settings_whisper_help),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+        )
+        AppButton(
+            text = stringResource(Res.string.settings_command_engine, engineName(settings.commandEngine)),
+            onClick = { onSettingsChange(settings.copy(commandEngine = settings.commandEngine.other())) },
+        )
+        AppButton(
+            text = stringResource(Res.string.settings_dictate_engine, engineName(settings.dictateEngine)),
+            onClick = { onSettingsChange(settings.copy(dictateEngine = settings.dictateEngine.other())) },
+        )
+        AppTextField(
+            label = stringResource(Res.string.settings_whisper_base_url),
+            value = settings.whisperBaseUrl,
+            onValueChange = { onSettingsChange(settings.copy(whisperBaseUrl = it)) },
+        )
+        AppTextField(
+            label = stringResource(Res.string.settings_whisper_model),
+            value = settings.whisperModel,
+            onValueChange = { onSettingsChange(settings.copy(whisperModel = it)) },
+        )
+        AppTextField(
+            label = stringResource(Res.string.settings_whisper_api_key),
+            value = settings.whisperApiKey,
+            onValueChange = { onSettingsChange(settings.copy(whisperApiKey = it)) },
+        )
+        AppTextField(
+            label = stringResource(Res.string.settings_whisper_language),
+            value = settings.whisperLanguage,
+            onValueChange = { onSettingsChange(settings.copy(whisperLanguage = it)) },
+        )
+
         SectionTitle(stringResource(Res.string.settings_aliases))
         BasicText(
             text = stringResource(Res.string.settings_aliases_help),
@@ -143,6 +188,14 @@ internal fun VoiceSettingsPageContent(
         )
     }
 }
+
+@Composable
+private fun engineName(engine: SpeechEngine): String = when (engine) {
+    SpeechEngine.Whisper -> stringResource(Res.string.engine_whisper)
+    SpeechEngine.Phone -> stringResource(Res.string.engine_phone)
+}
+
+private fun SpeechEngine.other() = if (this == SpeechEngine.Whisper) SpeechEngine.Phone else SpeechEngine.Whisper
 
 @Composable
 private fun SectionTitle(text: String) {
