@@ -1,12 +1,16 @@
 package com.lukeneedham.bar.voice.di
 
+import com.lukeneedham.bar.di.KoinQualifier
 import com.lukeneedham.bar.voice.VoiceSession
+import com.lukeneedham.bar.voice.dictation.DictationSession
 import com.lukeneedham.bar.voice.bike.BikeModeController
 import com.lukeneedham.bar.voice.bike.CommandExecutor
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.SilentSpeaker
+import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
 import com.lukeneedham.bar.voice.llm.KtorLlmClient
@@ -19,6 +23,7 @@ import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /** The platform independent bindings of the voice commands. The platform ones are in `AndroidVoiceModule`. */
@@ -32,7 +37,26 @@ object VoiceKoinModules {
         singleOf(::CommandExecutor)
         singleOf(::VoiceMessageFlow)
         singleOf(::BikeModeController)
-        singleOf(::VoiceSession)
+        single<Speaker>(named(KoinQualifier.silentSpeaker)) { SilentSpeaker() }
+        single(named(KoinQualifier.commandExecutor)) {
+            CommandExecutor(get(), get(), get(), get(), get(), get(named(KoinQualifier.silentSpeaker)), get(), get(), get(), get(), get())
+        }
+        single(named(KoinQualifier.commandMessages)) { VoiceMessageFlow(get(), get(named(KoinQualifier.silentSpeaker)), get(), get()) }
+        single {
+            VoiceSession(
+                get(named(KoinQualifier.commandSpeech)),
+                get(named(KoinQualifier.silentSpeaker)),
+                get(),
+                get(),
+                get(),
+                get(named(KoinQualifier.commandMessages)),
+                get(),
+                get(),
+                get(named(KoinQualifier.commandExecutor)),
+                get(),
+            )
+        }
+        single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get()) }
         single<LlmClient> { KtorLlmClient(get(), get()) }
     }
 

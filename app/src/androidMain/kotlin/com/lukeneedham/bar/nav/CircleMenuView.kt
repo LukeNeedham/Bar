@@ -13,13 +13,15 @@ import android.view.Gravity
 @SuppressLint("ViewConstructor")
 class CircleMenuView(context: Context) : ComposeWindowView(context) {
 
-    var onSpeak: (() -> Unit)? = null
+    var onCommand: (() -> Unit)? = null
+    var onDictate: (() -> Unit)? = null
     var onTasks: (() -> Unit)? = null
     var onClose: (() -> Unit)? = null
 
     /** The menu only reports taps. Here they get their haptic feedback. */
     private val callbacks = CircleMenuCallbacks(
-        onSpeak = { Haptics.tap(this); onSpeak?.invoke() },
+        onCommand = { Haptics.tap(this); onCommand?.invoke() },
+        onDictate = { Haptics.tap(this); onDictate?.invoke() },
         onTasks = { Haptics.tap(this); onTasks?.invoke() },
     )
 

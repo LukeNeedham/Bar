@@ -35,7 +35,8 @@ private const val outlineAlpha = 80 / 255f
 private fun Preview() {
     AppTheme {
         MenuCard {
-            MenuItem(label = stringResource(R.string.nav_menu_speak), onClick = {})
+            MenuItem(label = stringResource(R.string.nav_menu_command), onClick = {})
+            MenuItem(label = stringResource(R.string.nav_menu_dictate), onClick = {})
             MenuItem(label = stringResource(R.string.nav_menu_tasks), onClick = {})
         }
     }

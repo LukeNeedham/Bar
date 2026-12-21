@@ -20,6 +20,7 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
     var onCloseSearch: (() -> Unit)? = null
     var onTaskSwitcher: (() -> Unit)? = null
     var onPreviousApp: (() -> Unit)? = null
+    /** A tap on the mic beside the circle: it dictates, or stops whichever kind of voice input is going. */
     var onMic: (() -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var onApp: ((RecentApps.App) -> Unit)? = null
@@ -51,6 +52,7 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
         onCircleTap = { Haptics.tap(this); onSearchTap() },
         onCircleLongPress = { Haptics.longPress(this); onMenu?.invoke() },
         onCall = { Haptics.tap(this); onCall?.invoke() },
+        onMic = { Haptics.tap(this); onMic?.invoke() },
         onApp = { Haptics.tap(this); appOf(it)?.let { app -> onApp?.invoke(app) } },
         onAppLongPress = { app, left -> Haptics.longPress(this); appOf(app)?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
         onResult = { Haptics.tap(this); appOf(it)?.let { app -> onResult?.invoke(app) } },
@@ -72,10 +74,6 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
      * again and goes back to the previous app; a later one just closes it.
      */
     private fun onSearchTap() {
-        if (state.voice != VoiceSessionState.Idle) {
-            onMic?.invoke()
-            return
-        }
         if (state.searching) {
             val quick = SystemClock.uptimeMillis() - searchOpenedAt <= ViewConfiguration.getDoubleTapTimeout()
             onCloseSearch?.invoke()
@@ -102,6 +100,11 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
     /** The circle is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
     fun setVoiceState(voice: VoiceSessionState) {
         state = state.copy(voice = voice)
+    }
+
+    /** The mic beside the circle. */
+    fun setMic(shown: Boolean) {
+        if (state.mic != shown) state = state.copy(mic = shown)
     }
 
     /** The green phone at the right of the bar, shown while a call is going on. */

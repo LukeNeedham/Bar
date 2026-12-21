@@ -1,6 +1,10 @@
 package com.lukeneedham.bar.nav
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -51,15 +55,39 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
                 Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.call), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
-        val circleTint = if (state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording) AppTheme.current.colors.navBar.listening else AppTheme.current.colors.navBar.content
+        if (state.mic && !state.searching) MicButton(state, callbacks)
         NavBarButton(
             onClick = callbacks.onCircleTap,
             onLongPress = { callbacks.onCircleLongPress() },
             description = stringResource(R.string.nav_search),
-            modifier = Modifier.alpha(if (state.voice == VoiceSessionState.Working) 0.5f else 1f),
         ) {
-            Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(circleTint), modifier = Modifier.padding(10.dp).fillMaxSize())
+            // The circle is white whatever the voice input does: the mic beside it shows that.
+            Image(painterResource(R.drawable.ic_nav_search), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.content), modifier = Modifier.padding(10.dp).fillMaxSize())
         }
+    }
+}
+
+/**
+ * The mic beside the circle: it dictates, and stops whichever voice input is going. White while idle, red while the phone listens or records
+ * (Command and Dictate alike), and dimmed and spinning while the answer is worked out or the text goes in.
+ */
+@Composable
+private fun MicButton(state: NavBarState, callbacks: NavBarCallbacks) {
+    val listening = state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording
+    val working = state.voice == VoiceSessionState.Working
+    val spin = rememberInfiniteTransition(label = "mic")
+    val angle by spin.animateFloat(0f, 360f, infiniteRepeatable(tween(SpinMs, easing = LinearEasing)), label = "angle")
+    NavBarButton(
+        onClick = callbacks.onMic,
+        description = stringResource(R.string.nav_dictate),
+        modifier = Modifier.alpha(if (working) 0.5f else 1f),
+    ) {
+        Image(
+            painterResource(R.drawable.ic_nav_mic),
+            null,
+            colorFilter = ColorFilter.tint(if (listening) AppTheme.current.colors.navBar.listening else AppTheme.current.colors.navBar.content),
+            modifier = Modifier.padding(10.dp).fillMaxSize().graphicsLayer { rotationZ = if (working) angle else 0f },
+        )
     }
 }
 
@@ -145,6 +173,7 @@ private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier:
 private class LastSearch(var results: List<NavBarApp> = emptyList(), var markFirst: Boolean = false)
 
 private const val AnimationMs = 250
+private const val SpinMs = 1000
 
 @Preview(widthDp = 360, heightDp = 48)
 @Composable
@@ -162,6 +191,34 @@ private fun PreviewSearching() {
 @Composable
 private fun PreviewVoice() {
     AppTheme {
-        NavBarContent(NavBarState(apps = NavBarMockData.apps, voice = VoiceSessionState.Listening, callOngoing = true), NavBarCallbacks())
+        NavBarContent(NavBarState(apps = NavBarMockData.apps, mic = true, voice = VoiceSessionState.Listening, callOngoing = true), NavBarCallbacks())
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 48)
+@Composable
+private fun PreviewMicIdle() {
+    AppTheme { NavBarContent(NavBarState(apps = NavBarMockData.apps, mic = true), NavBarCallbacks()) }
+}
+
+@Preview(widthDp = 360, heightDp = 48)
+@Composable
+private fun PreviewMicListening() {
+    AppTheme {
+        NavBarContent(
+            NavBarState(apps = NavBarMockData.apps, mic = true, voice = VoiceSessionState.Listening),
+            NavBarCallbacks(),
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 48)
+@Composable
+private fun PreviewMicWorking() {
+    AppTheme {
+        NavBarContent(
+            NavBarState(apps = NavBarMockData.apps, mic = true, voice = VoiceSessionState.Working),
+            NavBarCallbacks(),
+        )
     }
 }

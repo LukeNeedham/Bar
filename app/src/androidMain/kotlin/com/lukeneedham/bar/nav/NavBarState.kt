@@ -10,6 +10,11 @@ data class NavBarState(
     /** Whether the first of [results] is the best match, the one the search panel's icon key opens: it sits on a lighter plate. */
     val markFirst: Boolean = false,
     val voice: VoiceSessionState = VoiceSessionState.Idle,
+    /**
+     * The mic beside the circle, which starts dictation and stops any voice input that is going: there while a keyboard is up over a field that
+     * can be typed into, and while the phone listens. It is red while listening. The circle itself never changes colour.
+     */
+    val mic: Boolean = false,
     val callOngoing: Boolean = false,
 ) {
     val searching: Boolean get() = results != null

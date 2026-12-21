@@ -8,6 +8,7 @@ class NavBarCallbacks(
     val onCircleTap: () -> Unit = {},
     val onCircleLongPress: () -> Unit = {},
     val onCall: () -> Unit = {},
+    val onMic: () -> Unit = {},
     val onApp: (NavBarApp) -> Unit = {},
     /** Long press of an app icon: the app, and the left edge of the icon in the window, in px, which the menu lines up with once the host has made it a position on the screen. */
     val onAppLongPress: (NavBarApp, Int) -> Unit = { _, _ -> },

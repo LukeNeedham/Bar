@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.di
 
+import com.lukeneedham.bar.di.KoinQualifier
 import com.lukeneedham.bar.voice.bike.AppLauncher
 import com.lukeneedham.bar.voice.bike.AudioFocus
 import com.lukeneedham.bar.voice.bike.BikeModeForeground
@@ -13,9 +14,11 @@ import com.lukeneedham.bar.voice.bike.SignalSender
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.bar.voice.bike.VoicePlayer
+import com.lukeneedham.bar.voice.dictation.FieldInserter
 import com.lukeneedham.bar.voice.notes.ClipboardGateway
 import com.lukeneedham.bar.voice.notes.NoteRepository
 import com.lukeneedham.bar.voice.permission.PermissionsGateway
+import com.lukeneedham.bar.voice.platform.AccessibilityFieldInserter
 import com.lukeneedham.bar.voice.platform.AndroidAppLauncher
 import com.lukeneedham.bar.voice.platform.AndroidAudioFocus
 import com.lukeneedham.bar.voice.platform.AndroidBikeModeForeground
@@ -44,6 +47,7 @@ import com.lukeneedham.bar.voice.spotify.SpotifyAuthStore
 import kotlinx.coroutines.CoroutineScope
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /** The Android side of the ports that the voice commands are written against. */
@@ -55,6 +59,12 @@ object AndroidVoiceModule {
         single<ClipboardGateway> { AndroidClipboardGateway(androidContext()) }
         single { ListeningCue(androidContext()) }
         single<SpeechToText> { AndroidSpeechToText(androidContext(), get()) }
+        single<SpeechToText>(named(KoinQualifier.commandSpeech)) { AndroidSpeechToText(androidContext(), get(), playsCue = false) }
+        single<SpeechToText>(named(KoinQualifier.dictationSpeech)) {
+            AndroidSpeechToText(androidContext(), get(), playsCue = false, endsOnTimeout = false)
+        }
+        single { AccessibilityFieldInserter(get()) }
+        single<FieldInserter> { get<AccessibilityFieldInserter>() }
         single<MessageRecorder> { AndroidMessageRecorder(androidContext()) }
         single<Speaker> { AndroidSpeaker(androidContext(), get()) }
         single<AudioFocus> { AndroidAudioFocus(androidContext()) }

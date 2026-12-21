@@ -21,9 +21,16 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.widget.Toast
 import com.lukeneedham.bar.MainActivity
+import com.lukeneedham.bar.R
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
+import com.lukeneedham.bar.voice.VoiceSessionState
+import com.lukeneedham.bar.voice.dictation.DictationEvent
+import com.lukeneedham.bar.voice.dictation.DictationPhase
+import com.lukeneedham.bar.voice.dictation.DictationSession
+import com.lukeneedham.bar.voice.platform.AccessibilityFieldInserter
 import com.lukeneedham.bar.voice.platform.BikeNotificationListener
 import com.lukeneedham.bar.voice.platform.MicPermissionActivity
 import com.lukeneedham.common.logger.Logger
@@ -32,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.Executors
@@ -41,12 +49,15 @@ import org.koin.core.component.inject
 /**
  * Covers the system's 3-button navigation bar with a [NavBarView] of the mic, recent apps and search, and puts a thin [EdgeSwipeView]
  * down each side edge whose inward swipe goes Back. All of it only in portrait, only with 3-button navigation, and not on the
- * lock screen. A mic button on the bar runs one voice command at a time. The search button swaps the bar for a
+ * lock screen. The long press menu of the circle runs one voice command at a time (Command), or dictates into the field that has
+ * the focus (Dictate), whose mic button is on the bar while a keyboard is up. The search button swaps the bar for a
  * [SearchPanelView] with its own keyboard, to open any installed app by name.
  */
 class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val voice: VoiceSession by inject()
+    private val dictation: DictationSession by inject()
+    private val fieldInserter: AccessibilityFieldInserter by inject()
     private val nicknameRepository: NicknameRepository by inject()
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var voiceStateJob: Job? = null
@@ -86,6 +97,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 searchPanel?.let { panel -> showMatches(panel.query()) }
             }
             .launchIn(uiScope)
+        fieldInserter.attach(this)
+        dictation.events.onEach(::onDictationEvent).launchIn(uiScope)
         lockScreen.start()
         isConnected = true
         sync()
@@ -119,7 +132,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 closeSearch()
                 openApp(app)
             }
-            onMic = ::onMic
+            onMic = ::onDictateEntry
             onMenu = ::openMenu
             onAppMenu = ::openAppMenu
             onCall = ::returnToCall
@@ -129,7 +142,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         barParams = params
         navBar = bar
         voiceStateJob?.cancel()
-        voiceStateJob = voice.state.onEach { bar.setVoiceState(it) }.launchIn(uiScope)
+        voiceStateJob = combine(voice.state, dictation.state) { _, _ -> }.onEach {
+            pushVoiceState()
+            updateMic()
+        }.launchIn(uiScope)
         callJob?.cancel()
         callJob = BikeNotificationListener.call.onEach { bar.setCallOngoing(it != null) }.launchIn(uiScope)
         addEdgeSwipes(wm, height)
@@ -146,6 +162,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         voiceStateJob?.cancel()
         callJob?.cancel()
         voice.cancel()
+        dictation.cancel()
         navBar?.let { wm.removeView(it); it.destroy() }
         navBar = null
         sparePanel?.destroy()
@@ -254,9 +271,13 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val barHeight = barParams?.height ?: return
         val menu = CircleMenuView(this).apply {
             onClose = ::closeMenu
-            onSpeak = {
+            onCommand = {
                 closeMenu()
-                onMic()
+                onCommandEntry()
+            }
+            onDictate = {
+                closeMenu()
+                onDictateEntry()
             }
             onTasks = {
                 closeMenu()
@@ -333,9 +354,60 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         menu.destroy()
     }
 
-    /** The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it did. */
-    private fun onMic() {
-        if (MicPermissionActivity.hasMicPermission(this)) voice.onMicTap() else MicPermissionActivity.launch(this)
+    private fun isDictating() = dictation.state.value.phase != DictationPhase.Idle
+
+    /**
+     * The entry of Command. The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it
+     * did. A mode is never changed while it listens, so while dictating this only stops the dictation.
+     */
+    private fun onCommandEntry() {
+        when {
+            isDictating() -> dictation.onTap()
+            MicPermissionActivity.hasMicPermission(this) -> voice.onMicTap()
+            else -> MicPermissionActivity.launch(this)
+        }
+    }
+
+    /** The entry of Dictate, from the menu and from the mic on the bar. While a command is going this only stops the command. */
+    private fun onDictateEntry() {
+        when {
+            voice.state.value != VoiceSessionState.Idle -> voice.onMicTap()
+            MicPermissionActivity.hasMicPermission(this) -> dictation.onTap()
+            else -> MicPermissionActivity.launch(this)
+        }
+    }
+
+    /** The mic on the bar shows the state of whichever kind of voice input is going: the circle itself never changes. */
+    private fun pushVoiceState() {
+        val bar = navBar ?: return
+        val phase = dictation.state.value.phase
+        val state = when {
+            phase == DictationPhase.Listening -> VoiceSessionState.Listening
+            phase == DictationPhase.Working -> VoiceSessionState.Working
+            else -> voice.state.value
+        }
+        bar.setVoiceState(state)
+    }
+
+    /** The mic is on the bar while a keyboard is showing over a field that can be typed into, and while any voice input is going. */
+    private fun updateMic() {
+        val bar = navBar ?: return
+        val keyboard = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        val going = isDictating() || voice.state.value != VoiceSessionState.Idle
+        bar.setMic(going || (keyboard && fieldInserter.focusedField() != null))
+    }
+
+    /** A haptic tick when listening starts and when the text is in; the text on the clipboard is said with a toast, since nothing else shows it. */
+    private fun onDictationEvent(event: DictationEvent) {
+        when (event) {
+            DictationEvent.Started, DictationEvent.Inserted -> Haptics.tap(navBar)
+            DictationEvent.Copied -> {
+                Haptics.tap(navBar)
+                Toast.makeText(this, R.string.dictation_copied, Toast.LENGTH_SHORT).show()
+            }
+
+            DictationEvent.NotHeard -> Unit
+        }
     }
 
     /**
@@ -529,9 +601,14 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
-        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) updateEdgeHeight()
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            updateEdgeHeight()
+            updateMic()
+        }
+        if (event?.eventType == AccessibilityEvent.TYPE_VIEW_FOCUSED) updateMic()
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             updateEdgeHeight()
+            updateMic()
             lockScreen.checkSoon()
             scheduleRefresh()
         }
@@ -548,6 +625,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         Logger.i("service unbound")
         isConnected = false
         lockScreen.stop()
+        fieldInserter.detach()
         removeViews(getSystemService(WindowManager::class.java))
         uiScope.cancel()
         return super.onUnbind(intent)
