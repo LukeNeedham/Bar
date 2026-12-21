@@ -4,57 +4,62 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 
-/** Every colour and typeface the app uses. Read them with `AppTheme.current`. No text styles: each composable sets its own size. */
+/**
+ * What the theme holds, in groups: the [colors] and the [typefaces]. Read with `AppTheme.current`, so a colour is
+ * `AppTheme.current.colors.background` and a typeface `AppTheme.current.typefaces.body`. No text styles: each composable sets its own size.
+ */
 @Immutable
 data class AppThemeValues(
-    val background: Color,
-    val onBackground: Color,
-    val surface: Color,
-    val onSurface: Color,
-    val primary: Color,
-    val onPrimary: Color,
-    val outline: Color,
-    val error: Color,
-    val warning: Color,
-    /** The navigation bar is black with white icons in light and dark alike. */
-    val navBar: Color,
-    val onNavBar: Color,
-    /** The call button, and the circle while the microphone is open. */
-    val navBarCall: Color,
-    val navBarListening: Color,
-    val fontFamily: FontFamily,
-)
+    val colors: Colors,
+    val typefaces: Typefaces,
+) {
+    /**
+     * Every colour the app uses, read as `AppTheme.current.colors`. A colour is named for what it is used for, never for a Material slot:
+     * add a name when a colour has a new meaning.
+     */
+    @Immutable
+    data class Colors(
+        val background: Color,
+        val text: Color,
+        val card: Card,
+        val accent: Accent,
+        val border: Color,
+        val status: Status,
+        val navBar: NavBar,
+    ) {
+        @Immutable
+        data class NavBar(
+            /** The navigation bar is black with white icons in light and dark alike. */
+            val background: Color,
+            val content: Color,
+            /** The call button, and the circle while the microphone is open. */
+            val call: Color,
+            val listening: Color,
+        )
 
-internal val LightAppThemeValues = AppThemeValues(
-    background = Color(0xFFFFFFFF),
-    onBackground = Color(0xFF1B1B1F),
-    surface = Color(0xFFEEEEF3),
-    onSurface = Color(0xFF1B1B1F),
-    primary = Color(0xFF3F51B5),
-    onPrimary = Color(0xFFFFFFFF),
-    outline = Color(0xFF8A8A94),
-    error = Color(0xFFB3261E),
-    warning = Color(0xFF8D6E00),
-    navBar = Color(0xFF000000),
-    onNavBar = Color(0xFFFFFFFF),
-    navBarCall = Color(0xFF4CD964),
-    navBarListening = Color(0xFFFF0000),
-    fontFamily = FontFamily.Default,
-)
+        @Immutable
+        data class Card(
+            val background: Color,
+            val text: Color,
+        )
 
-internal val DarkAppThemeValues = AppThemeValues(
-    background = Color(0xFF121214),
-    onBackground = Color(0xFFE4E1E6),
-    surface = Color(0xFF1F1F24),
-    onSurface = Color(0xFFE4E1E6),
-    primary = Color(0xFFBAC3FF),
-    onPrimary = Color(0xFF1B2278),
-    outline = Color(0xFF8E8E98),
-    error = Color(0xFFF2B8B5),
-    warning = Color(0xFFE6C34A),
-    navBar = Color(0xFF000000),
-    onNavBar = Color(0xFFFFFFFF),
-    navBarCall = Color(0xFF4CD964),
-    navBarListening = Color(0xFFFF0000),
-    fontFamily = FontFamily.Default,
-)
+        @Immutable
+        data class Accent(
+            val background: Color,
+            val text: Color,
+        )
+
+        @Immutable
+        data class Status(
+            val failed: Color,
+            val warning: Color,
+        )
+    }
+
+    /** Every typeface the app uses, read as `AppTheme.current.typefaces`. A typeface is named for what it is used for, without `font` or `family`. */
+    @Immutable
+    data class Typefaces(
+        /** All text. */
+        val body: FontFamily,
+    )
+}

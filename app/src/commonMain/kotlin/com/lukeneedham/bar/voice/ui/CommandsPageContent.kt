@@ -38,7 +38,7 @@ internal fun CommandsPageContent(state: CommandsUiState, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(theme.background)
+            .background(theme.colors.background)
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
@@ -47,8 +47,8 @@ internal fun CommandsPageContent(state: CommandsUiState, onBack: () -> Unit) {
         BasicText(
             text = stringResource(Res.string.commands_title),
             style = TextStyle(
-                color = theme.onBackground,
-                fontFamily = theme.fontFamily,
+                color = theme.colors.text,
+                fontFamily = theme.typefaces.body,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -56,18 +56,18 @@ internal fun CommandsPageContent(state: CommandsUiState, onBack: () -> Unit) {
         )
         BasicText(
             text = stringResource(Res.string.commands_intro),
-            style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         if (state.politeWords.isNotEmpty()) {
             BasicText(
                 text = stringResource(Res.string.commands_polite, state.politeWords.joinToString(separator = " / ")),
-                style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 15.sp, lineHeight = 20.sp),
+                style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
             )
         }
         state.items.forEach { item -> CommandCard(item = item) }
         BasicText(
             text = stringResource(Res.string.commands_llm_fallback),
-            style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         AppButton(text = stringResource(Res.string.commands_back), onClick = onBack)
     }

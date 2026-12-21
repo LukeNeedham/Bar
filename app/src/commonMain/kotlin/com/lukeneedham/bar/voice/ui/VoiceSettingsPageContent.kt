@@ -60,7 +60,7 @@ internal fun VoiceSettingsPageContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(theme.background)
+            .background(theme.colors.background)
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
@@ -69,8 +69,8 @@ internal fun VoiceSettingsPageContent(
         BasicText(
             text = stringResource(Res.string.voice_settings_title),
             style = TextStyle(
-                color = theme.onBackground,
-                fontFamily = theme.fontFamily,
+                color = theme.colors.text,
+                fontFamily = theme.typefaces.body,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -82,14 +82,14 @@ internal fun VoiceSettingsPageContent(
         if (state.isHeadsetMissing) {
             BasicText(
                 text = stringResource(Res.string.settings_headset_missing),
-                style = TextStyle(color = theme.error, fontFamily = theme.fontFamily, fontSize = 15.sp, lineHeight = 20.sp),
+                style = TextStyle(color = theme.colors.status.failed, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
             )
         }
 
         SectionTitle(stringResource(Res.string.settings_permissions_title))
         BasicText(
             text = stringResource(Res.string.settings_restricted_help),
-            style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         AppButton(text = stringResource(Res.string.settings_app_info), onClick = onOpenAppInfo)
         state.permissions.forEach { item ->
@@ -99,7 +99,7 @@ internal fun VoiceSettingsPageContent(
         SectionTitle(stringResource(Res.string.settings_spotify_title))
         BasicText(
             text = stringResource(Res.string.settings_spotify_help),
-            style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         AppTextField(
             label = stringResource(Res.string.settings_spotify_client_id),
@@ -109,7 +109,7 @@ internal fun VoiceSettingsPageContent(
         if (state.isSpotifyConnected) {
             BasicText(
                 text = stringResource(Res.string.settings_spotify_connected),
-                style = TextStyle(color = theme.onBackground, fontFamily = theme.fontFamily, fontSize = 15.sp, lineHeight = 20.sp),
+                style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
             )
         }
         AppButton(text = stringResource(Res.string.settings_spotify_connect), onClick = onConnectSpotify)
@@ -117,7 +117,7 @@ internal fun VoiceSettingsPageContent(
         SectionTitle(stringResource(Res.string.settings_aliases))
         BasicText(
             text = stringResource(Res.string.settings_aliases_help),
-            style = TextStyle(color = theme.outline, fontFamily = theme.fontFamily, fontSize = 13.sp, lineHeight = 18.sp),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         AppTextField(
             label = stringResource(Res.string.settings_aliases),
@@ -150,8 +150,8 @@ private fun SectionTitle(text: String) {
     BasicText(
         text = text,
         style = TextStyle(
-            color = theme.onBackground,
-            fontFamily = theme.fontFamily,
+            color = theme.colors.text,
+            fontFamily = theme.typefaces.body,
             fontSize = 18.sp,
             lineHeight = 24.sp,
             fontWeight = FontWeight.Medium,

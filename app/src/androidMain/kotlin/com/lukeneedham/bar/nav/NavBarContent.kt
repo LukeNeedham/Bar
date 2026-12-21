@@ -47,17 +47,17 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
     Row(
         modifier = modifier
             .fillMaxSize()
-            .background(AppTheme.current.navBar),
+            .background(AppTheme.current.colors.navBar.background),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppButtons(state, callbacks, Modifier.weight(1f).fillMaxHeight())
         if (state.callOngoing) {
             NavBarButton(onClick = callbacks.onCall, description = stringResource(R.string.nav_call)) {
-                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.navBarCall), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.call), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
         if (state.dictationMic && !state.searching) DictationMic(state, callbacks)
-        val circleTint = if (state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording) AppTheme.current.navBarListening else AppTheme.current.onNavBar
+        val circleTint = if (state.voice == VoiceSessionState.Listening || state.voice == VoiceSessionState.Recording) AppTheme.current.colors.navBar.listening else AppTheme.current.colors.navBar.content
         NavBarButton(
             onClick = callbacks.onCircleTap,
             onLongPress = { callbacks.onCircleLongPress() },
@@ -88,7 +88,7 @@ private fun DictationMic(state: NavBarState, callbacks: NavBarCallbacks) {
         Image(
             painterResource(R.drawable.ic_nav_mic),
             null,
-            colorFilter = ColorFilter.tint(if (listening) AppTheme.current.navBarListening else AppTheme.current.onNavBar),
+            colorFilter = ColorFilter.tint(if (listening) AppTheme.current.colors.navBar.listening else AppTheme.current.colors.navBar.content),
             modifier = Modifier.padding(10.dp).fillMaxSize().graphicsLayer { rotationZ = if (working) angle else 0f },
         )
     }
