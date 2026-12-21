@@ -31,12 +31,10 @@ class DictationSessionTest {
     private class FakeFields(var focused: FieldRef?) : FieldInserter {
         val inserted = mutableListOf<String>()
         override fun focusedField() = focused
-        override fun insert(field: FieldRef, text: String): InsertReceipt? {
+        override fun insert(field: FieldRef, text: String): Boolean {
             inserted += text
-            return InsertReceipt(field, before = "", after = text, start = 0)
+            return true
         }
-
-        override fun undo(receipt: InsertReceipt) = true
     }
 
     private class FakeClipboard : ClipboardGateway {

@@ -6,7 +6,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.lukeneedham.bar.voice.dictation.FieldInserter
 import com.lukeneedham.bar.voice.dictation.FieldRef
 import com.lukeneedham.bar.voice.dictation.InsertMethod
-import com.lukeneedham.bar.voice.dictation.InsertReceipt
 import com.lukeneedham.bar.voice.dictation.InsertStrategy
 import com.lukeneedham.bar.voice.dictation.TextSplicer
 import com.lukeneedham.bar.voice.notes.ClipboardGateway
@@ -33,14 +32,13 @@ class AccessibilityFieldInserter(private val clipboard: ClipboardGateway) : Fiel
         return finder.find()?.let(finder::refOf)
     }
 
-    override fun insert(field: FieldRef, text: String): InsertReceipt? {
-        val finder = finder ?: return null
-        val node = finder.find()?.takeIf { finder.refOf(it) == field } ?: return null
+    override fun insert(field: FieldRef, text: String): Boolean {
+        val finder = finder ?: return false
+        val node = finder.find()?.takeIf { finder.refOf(it) == field } ?: return false
         val before = finder.textOf(node)
         val selectionStart = node.textSelectionStart
         val selectionEnd = node.textSelectionEnd
         val spliced = TextSplicer.splice(before, selectionStart, selectionEnd, text)
-        val start = if (selectionStart >= 0 && selectionEnd >= 0) minOf(selectionStart, selectionEnd, before.length) else before.length
         val method = InsertStrategy.run(
             paste = {
                 clipboard.copy(text)
@@ -49,17 +47,7 @@ class AccessibilityFieldInserter(private val clipboard: ClipboardGateway) : Fiel
             setText = { writeText(node, spliced.text, spliced.cursor) },
         )
         Logger.i("Dictation inserted by $method", tag = "Dictation")
-        if (method == null) return null
-        node.refresh()
-        val after = if (method == InsertMethod.SetText) spliced.text else finder.textOf(node)
-        return InsertReceipt(field = field, before = before, after = after, start = start)
-    }
-
-    override fun undo(receipt: InsertReceipt): Boolean {
-        val finder = finder ?: return false
-        val node = finder.find()?.takeIf { finder.refOf(it) == receipt.field } ?: return false
-        if (finder.textOf(node) != receipt.after) return false
-        return writeText(node, receipt.before, receipt.start)
+        return method != null
     }
 
     /** Writes [text] as the whole text of [node], with the cursor at [cursor]. */

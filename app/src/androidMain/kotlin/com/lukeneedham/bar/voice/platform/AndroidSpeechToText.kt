@@ -14,8 +14,6 @@ import android.speech.SpeechRecognizer
 import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Speech recognition on the device when the phone offers it. Only used on the main thread.
@@ -29,9 +27,6 @@ class AndroidSpeechToText(
     /** Whether the listening cue sounds when the recognizer is ready: Dictate is silent, so it is made without. */
     private val playsCue: Boolean = true,
 ) : SpeechToText {
-
-    private val _level = MutableStateFlow(0f)
-    override val level: Flow<Float> = _level
 
     private var recognizer: SpeechRecognizer? = null
     private var result = CompletableDeferred<String?>()
@@ -53,7 +48,6 @@ class AndroidSpeechToText(
         result = CompletableDeferred()
         partial = null
         peakLevel = Float.NEGATIVE_INFINITY
-        _level.value = 0f
         segments.clear()
         stopRequested = false
         cued = false
@@ -148,7 +142,6 @@ class AndroidSpeechToText(
         override fun onBeginningOfSpeech() = Logger.d("Speech began", tag = "BikeMode")
         override fun onRmsChanged(rmsdB: Float) {
             peakLevel = maxOf(peakLevel, rmsdB)
-            _level.value = ((rmsdB - quietDb) / (loudDb - quietDb)).coerceIn(0f, 1f)
         }
 
         override fun onBufferReceived(buffer: ByteArray?) = Unit
@@ -182,9 +175,6 @@ class AndroidSpeechToText(
         getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
 
     private companion object {
-        /** The recognizer's level runs from about -2 dB (quiet) to 10 dB (loud). */
-        const val quietDb = -2f
-        const val loudDb = 10f
         const val silenceMs = 30_000L
         const val maxListenMs = 30_000L
         const val quickMs = 300L
