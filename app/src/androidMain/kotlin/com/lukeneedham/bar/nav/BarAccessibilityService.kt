@@ -25,7 +25,6 @@ import android.widget.Toast
 import com.lukeneedham.bar.MainActivity
 import com.lukeneedham.bar.R
 import com.lukeneedham.bar.nicknames.NicknameRepository
-import com.lukeneedham.bar.voice.VoiceMode
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.VoiceSessionState
 import com.lukeneedham.bar.voice.dictation.DictationEvent
@@ -133,8 +132,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 closeSearch()
                 openApp(app)
             }
-            onMic = ::onCircleVoiceTap
-            onDictationMic = ::onDictateEntry
+            onMic = ::onDictateEntry
             onMenu = ::openMenu
             onAppMenu = ::openAppMenu
             onCall = ::returnToCall
@@ -146,7 +144,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         voiceStateJob?.cancel()
         voiceStateJob = combine(voice.state, dictation.state) { _, _ -> }.onEach {
             pushVoiceState()
-            updateDictationMic()
+            updateMic()
         }.launchIn(uiScope)
         callJob?.cancel()
         callJob = BikeNotificationListener.call.onEach { bar.setCallOngoing(it != null) }.launchIn(uiScope)
@@ -358,11 +356,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private fun isDictating() = dictation.state.value.phase != DictationPhase.Idle
 
-    /** A tap on the circle while the phone listens or works: it stops whichever kind of voice input is going. */
-    private fun onCircleVoiceTap() {
-        if (isDictating()) dictation.onTap() else onCommandEntry()
-    }
-
     /**
      * The entry of Command. The microphone is only asked for here, at the first tap: until then the bar needs no more permissions than it
      * did. A mode is never changed while it listens, so while dictating this only stops the dictation.
@@ -384,23 +377,24 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         }
     }
 
-    /** The circle and the dictation mic show the state of whichever kind of voice input is going. */
+    /** The mic on the bar shows the state of whichever kind of voice input is going: the circle itself never changes. */
     private fun pushVoiceState() {
         val bar = navBar ?: return
         val phase = dictation.state.value.phase
-        if (phase == DictationPhase.Idle) {
-            bar.setVoiceState(voice.state.value, VoiceMode.Command)
-            return
+        val state = when {
+            phase == DictationPhase.Listening -> VoiceSessionState.Listening
+            phase == DictationPhase.Working -> VoiceSessionState.Working
+            else -> voice.state.value
         }
-        val voiceState = if (phase == DictationPhase.Listening) VoiceSessionState.Listening else VoiceSessionState.Working
-        bar.setVoiceState(voiceState, VoiceMode.Dictation)
+        bar.setVoiceState(state)
     }
 
-    /** The mic is on the bar while a keyboard is showing over a field that can be typed into, and while dictating. */
-    private fun updateDictationMic() {
+    /** The mic is on the bar while a keyboard is showing over a field that can be typed into, and while any voice input is going. */
+    private fun updateMic() {
         val bar = navBar ?: return
         val keyboard = windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-        bar.setDictationMic(isDictating() || (keyboard && fieldInserter.focusedField() != null))
+        val going = isDictating() || voice.state.value != VoiceSessionState.Idle
+        bar.setMic(going || (keyboard && fieldInserter.focusedField() != null))
     }
 
     /** A haptic tick when listening starts and when the text is in; the text on the clipboard is said with a toast, since nothing else shows it. */
@@ -609,12 +603,12 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         // Something new came to the front: the apps on the bar are out of date, and the lock screen may have come or gone.
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             updateEdgeHeight()
-            updateDictationMic()
+            updateMic()
         }
-        if (event?.eventType == AccessibilityEvent.TYPE_VIEW_FOCUSED) updateDictationMic()
+        if (event?.eventType == AccessibilityEvent.TYPE_VIEW_FOCUSED) updateMic()
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             updateEdgeHeight()
-            updateDictationMic()
+            updateMic()
             lockScreen.checkSoon()
             scheduleRefresh()
         }

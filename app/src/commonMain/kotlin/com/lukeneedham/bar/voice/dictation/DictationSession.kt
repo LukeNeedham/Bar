@@ -8,7 +8,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +16,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 /**
- * One dictation at a time: listen, then put the transcript into the field that had the focus. Tap to start, tap to stop (and insert); there is no way to cancel, the text can be deleted after.
+ * One dictation at a time: listen, then put the transcript into the field that had the focus. Tap to start, tap to stop (and insert). It never ends by itself, however long it takes or silent it is: only a tap ends it. There is no way to cancel, the text can be deleted after.
  *
  * It only types. The transcript goes through no intent parser and no command executor, so nothing said can run anything; there is no
  * spoken answer and no audio focus either. It finds the focused field when it starts and again when the text is back, and only types
@@ -57,13 +56,8 @@ class DictationSession(
         speech.start()
         job = scope.launch {
             val own = currentCoroutineContext()[Job]
-            val cap = launch {
-                delay(maxDurationMs)
-                speech.stopListening()
-            }
             try {
                 val text = speech.awaitResult()
-                cap.cancel()
                 _state.value = DictationState(DictationPhase.Working)
                 deliver(text)
             } catch (e: CancellationException) {
@@ -72,7 +66,6 @@ class DictationSession(
                 Logger.e("Dictation failed", e, tag = "Dictation")
                 _events.trySend(DictationEvent.NotHeard)
             } finally {
-                cap.cancel()
                 // A cancel followed by a new start must not be set back to idle by the old run ending.
                 if (job === own) _state.value = DictationState()
             }
@@ -103,10 +96,5 @@ class DictationSession(
             return
         }
         _events.trySend(DictationEvent.Inserted)
-    }
-
-    companion object {
-        /** The longest recording: the recognizer's own limit is the same, so it ends here at the latest. */
-        const val maxDurationMs = 30_000L
     }
 }

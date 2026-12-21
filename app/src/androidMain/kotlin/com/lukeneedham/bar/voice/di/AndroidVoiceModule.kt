@@ -59,7 +59,10 @@ object AndroidVoiceModule {
         single<ClipboardGateway> { AndroidClipboardGateway(androidContext()) }
         single { ListeningCue(androidContext()) }
         single<SpeechToText> { AndroidSpeechToText(androidContext(), get()) }
-        single<SpeechToText>(named(KoinQualifier.dictationSpeech)) { AndroidSpeechToText(androidContext(), get(), playsCue = false) }
+        single<SpeechToText>(named(KoinQualifier.commandSpeech)) { AndroidSpeechToText(androidContext(), get(), playsCue = false) }
+        single<SpeechToText>(named(KoinQualifier.dictationSpeech)) {
+            AndroidSpeechToText(androidContext(), get(), playsCue = false, endsOnTimeout = false)
+        }
         single { AccessibilityFieldInserter(get()) }
         single<FieldInserter> { get<AccessibilityFieldInserter>() }
         single<MessageRecorder> { AndroidMessageRecorder(androidContext()) }

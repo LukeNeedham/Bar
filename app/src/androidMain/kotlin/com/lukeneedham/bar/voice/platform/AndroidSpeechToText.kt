@@ -19,13 +19,15 @@ import kotlinx.coroutines.CompletableDeferred
  * Speech recognition on the device when the phone offers it. Only used on the main thread.
  *
  * The recognizer ends a recording by itself after a pause in speech, but the rider ends it with the button: whenever it stops on its own, it
- * is started again and the pieces are joined. Only [stopListening] (or [maxListenMs] with no press) ends it.
+ * is started again and the pieces are joined. Only [stopListening] (or [maxListenMs] with no press, unless [endsOnTimeout] is off) ends it.
  */
 class AndroidSpeechToText(
     private val context: Context,
     private val cue: ListeningCue,
     /** Whether the listening cue sounds when the recognizer is ready: Dictate is silent, so it is made without. */
     private val playsCue: Boolean = true,
+    /** Whether a recording ends by itself after [maxListenMs]. Dictate never does: only [stopListening] ends it. */
+    private val endsOnTimeout: Boolean = true,
 ) : SpeechToText {
 
     private var recognizer: SpeechRecognizer? = null
@@ -62,7 +64,7 @@ class AndroidSpeechToText(
         recognizer = created
         created.setRecognitionListener(listener)
         startSegment(created)
-        handler.postDelayed(timeout, maxListenMs)
+        if (endsOnTimeout) handler.postDelayed(timeout, maxListenMs)
     }
 
     override suspend fun awaitResult(): String? = result.await()
