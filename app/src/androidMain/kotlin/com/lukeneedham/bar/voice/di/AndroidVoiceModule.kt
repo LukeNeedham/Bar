@@ -41,6 +41,7 @@ import com.lukeneedham.bar.voice.platform.DataStoreNoteRepository
 import com.lukeneedham.bar.voice.platform.DataStoreSettingsRepository
 import com.lukeneedham.bar.voice.platform.DataStoreSpotifyAuthStore
 import com.lukeneedham.bar.voice.platform.ListeningCue
+import com.lukeneedham.bar.voice.platform.ListeningRecordingCue
 import com.lukeneedham.bar.voice.platform.SignalHandoff
 import com.lukeneedham.bar.voice.platform.SpotifyWebApiFactory
 import com.lukeneedham.bar.voice.platform.TouchShieldOverlay
@@ -48,6 +49,7 @@ import com.lukeneedham.bar.voice.spotify.SpotifyAccount
 import com.lukeneedham.bar.voice.spotify.SpotifyAuthStore
 import com.lukeneedham.bar.voice.whisper.AudioRecorder
 import com.lukeneedham.bar.voice.whisper.NetworkStatus
+import com.lukeneedham.bar.voice.whisper.RecordingCue
 import com.lukeneedham.bar.voice.whisper.SpeechUse
 import com.lukeneedham.bar.voice.whisper.WhisperClient
 import com.lukeneedham.bar.voice.whisper.WhisperJson
@@ -74,9 +76,9 @@ object AndroidVoiceModule {
         factory<AudioRecorder> { AndroidAudioRecorder() }
         single<NetworkStatus> { AndroidNetworkStatus(androidContext()) }
         single { WhisperClient(get(), WhisperJson.json) }
+        single<RecordingCue> { ListeningRecordingCue(get()) }
         single<SpeechToText> {
-            val cue = get<ListeningCue>()
-            WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(named(KoinQualifier.phoneSpeech)), get(), onRecording = cue::ready)
+            WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(named(KoinQualifier.phoneSpeech)), get(), get<RecordingCue>())
         }
         single<SpeechToText>(named(KoinQualifier.commandSpeech)) {
             WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(named(KoinQualifier.phoneCommandSpeech)), get())

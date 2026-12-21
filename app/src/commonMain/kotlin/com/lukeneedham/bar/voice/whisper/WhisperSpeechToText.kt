@@ -25,8 +25,8 @@ class WhisperSpeechToText(
     private val network: NetworkStatus,
     private val phone: SpeechToText,
     private val scope: CoroutineScope,
-    /** Called when the microphone is open: the cue of Bike Mode. */
-    private val onRecording: () -> Unit = {},
+    /** Sounds when the microphone is open: Bike Mode only. */
+    private val cue: RecordingCue? = null,
 ) : SpeechToText {
 
     private var result = CompletableDeferred<String?>()
@@ -60,7 +60,7 @@ class WhisperSpeechToText(
             try {
                 recorder.start()
                 isRecording = true
-                onRecording()
+                cue?.ready()
             } catch (e: Exception) {
                 Logger.e("Could not open the microphone", e, tag = "Whisper")
                 mine.complete(null)
