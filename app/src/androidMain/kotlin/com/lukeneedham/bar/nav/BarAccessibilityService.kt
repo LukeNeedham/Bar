@@ -83,6 +83,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val forceStopper = ForceStopper(this)
     private var menuView: ComposeWindowView? = null
     private val lockScreen = LockScreenWatcher(this) { isLocked -> applyVisibility(isLocked) }
+    private val packageChanges = PackageChangeWatcher(this) { reloadSearch() }
+    /** Counts the times the installed apps changed, so a load that started before a change is thrown away. */
+    private var searchGeneration = 0
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -100,6 +103,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         fieldInserter.attach(this)
         dictation.events.onEach(::onDictationEvent).launchIn(uiScope)
         lockScreen.start()
+        packageChanges.start()
         isConnected = true
         sync()
     }
@@ -494,15 +498,31 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         searchLoaded.add(afterwards)
         if (searchLoading) return
         searchLoading = true
+        val generation = searchGeneration
         Thread {
             val search = AppSearch.load(this)
             navBar?.warmIcons(search.apps)
             handler.post {
-                appSearch = search
                 searchLoading = false
+                if (generation != searchGeneration) {
+                    // The installed apps changed while this was loading: what it found is out of date, so load again.
+                    loadSearch()
+                    return@post
+                }
+                appSearch = search
                 searchLoaded.toList().also { searchLoaded.clear() }.forEach { it() }
             }
         }.start()
+    }
+
+    /** Throws away the apps the search looks through, as an app was installed, updated or removed, and loads them again. */
+    private fun reloadSearch() {
+        Logger.i("installed apps changed: loading the search again")
+        searchGeneration++
+        appSearch = null
+        if (navBar == null) return
+        loadSearch { searchPanel?.let { showMatches(it.query()) } }
+        refreshApps()
     }
 
     /**
@@ -625,6 +645,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         Logger.i("service unbound")
         isConnected = false
         lockScreen.stop()
+        packageChanges.stop()
         fieldInserter.detach()
         removeViews(getSystemService(WindowManager::class.java))
         uiScope.cancel()
