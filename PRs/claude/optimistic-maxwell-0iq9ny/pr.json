@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23rvGqZwtm2a117BjH",
+  "description": "Search now notices when an app is installed, updated or removed.\n\n- **The bug:** the list of apps the search looks through was loaded once, when the bar came up, and never again. An app installed afterwards showed in the bar once it had been run (recents are read fresh each time) but could not be found by typing its name, until the accessibility service restarted. Uninstalled apps stayed findable, and renamed apps kept their old name.\n- **The fix:** a new `PackageChangeWatcher` listens for the system's package added, removed, replaced and changed broadcasts (gathered into one call, as an update sends several in a row). `BarAccessibilityService` then throws away the loaded list and loads it again, and refreshes the bar's recents. A load that was already running when the change came is discarded and repeated, so it cannot bring back a stale list.\n- **Search covers every app:** the search lists every app with a launcher icon on the device (`AppSearch.load` asks the package manager, not the usage history), so an app does not need to have been opened. With this change that list is also kept current.\n\nNot built or run here (CI only).",
+  "testing": [
+    "With Bar's accessibility service on, install an app that is not on the device yet (through AppHub or adb), without opening it.",
+    "Open the search from the bar and type the new app's name: it is listed and opens.",
+    "Uninstall that app, open the search and type its name again: it is no longer listed.",
+    "Search for an app you have never opened since the service started: it is listed and opens."
+  ]
+}
