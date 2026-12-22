@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24yo3o55yWJDUky7Ra",
+  "description": "App search results are now ordered by how recently each app was used (from the system's usage stats), instead of by match score. The match score only breaks ties, e.g. between apps never used. Without usage access the order falls back to the match score.\n\nWhen the search results change, the list scrolls back to its first result.\n\nThe wishlist item is removed. Not built or run by Claude.",
+  "testing": [
+    "Tap the search circle and type a letter that several apps match.",
+    "Check the app you used most recently comes first in the results, then older ones.",
+    "Open a different matching app, then search again and check it now comes first.",
+    "Scroll the results along, then type another letter and check the list jumps back to the first result."
+  ]
+}
