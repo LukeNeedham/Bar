@@ -46,7 +46,8 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
     Row(
         modifier = modifier
             .fillMaxSize()
-            .background(AppTheme.current.colors.navBar.background),
+            .background(AppTheme.current.colors.navBar.background)
+            .padding(start = 40.dp, end = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppButtons(state, callbacks, Modifier.weight(1f).fillMaxHeight())
