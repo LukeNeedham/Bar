@@ -9,7 +9,7 @@ A navigation bar made of your recent apps, with app search.
 
 ## Description
 
-Bar replaces the system's 3-button navigation bar with one of its own: your three most recent apps (not the one on
+Bar replaces the system's 3-button navigation bar with one of its own: your four most recent apps (not the one on
 screen; Bar counts too, but only its settings page, so they are one tap away), so switching apps is one tap at the bottom of the screen, listed from the left edge, with a search circle on the
 right. Long press an app icon for its options (open, app info, nicknames, force stop, uninstall); Nicknames opens Bar's settings on that app's nicknames with the keyboard up. Double tap the circle to jump back to the app you were in before, or long press it for a menu with Command (a voice command), Dictate (voice typing into the app on screen) and Tasks (the system's task switcher). Tap the circle and type part of an app's name with the on-screen keyboard (the app's own, so no system keyboard shows): the apps that match (letters in order, found much as the KISS launcher finds them), the most recently used first, scroll along the bar in place of the usual icons (your recent apps, in order, while nothing is typed). Tap one, or tap the icon of the best match beside the text to open it. Each app can be given nicknames on the App nicknames page of the settings, and searching for a nickname finds the app too. Swipe in from either side edge to go Back, as gesture
 navigation does.
