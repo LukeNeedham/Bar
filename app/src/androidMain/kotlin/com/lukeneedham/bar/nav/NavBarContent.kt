@@ -47,13 +47,13 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
         modifier = modifier
             .fillMaxSize()
             .background(AppTheme.current.colors.navBar.background)
-            .padding(start = 40.dp, end = 20.dp),
+            .padding(start = 20.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppButtons(state, callbacks, Modifier.weight(1f).fillMaxHeight())
         if (state.callOngoing) {
             NavBarButton(onClick = callbacks.onCall, description = stringResource(R.string.nav_call)) {
-                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.call), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.content), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
         if (state.mic && !state.searching) MicButton(state, callbacks)

@@ -1,10 +1,11 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj23Va9WFygtcMeNWw6X",
-  "description": "The nav bar buttons sat too close to the screen edges, and the bar showed only three recent apps.\n\n- **More padding at the sides of the bar:** 40dp on the left and 20dp on the right.\n- **Four recent apps** (was three) are shown in the normal bar.\n- Previews and `readme.yml` follow.",
+  "description": "The nav bar buttons sat too close to the screen edges, and the bar showed only three recent apps.\n\n- **More padding at the sides of the bar:** 20dp on the left and 10dp on the right.\n- **Four recent apps** (was three) are shown in the normal bar.\n- **The call icon is white** like the other icons (was green).\n- Previews and `readme.yml` follow.",
   "testing": [
     "Look at the bar: the first icon has clearly more space from the left edge than before, and the search button has more space from the right edge.",
     "With several apps used recently, the bar shows four recent app icons (not the one on screen).",
+    "Start a call: the phone icon on the bar is white, not green.",
     "Open the search: the matches still scroll and open apps."
   ]
 }
