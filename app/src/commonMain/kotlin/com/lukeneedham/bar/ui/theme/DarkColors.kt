@@ -21,7 +21,6 @@ internal val DarkColors = AppThemeValues.Colors(
     navBar = AppThemeValues.Colors.NavBar(
         background = Color(0xFF000000),
         content = Color(0xFFFFFFFF),
-        call = Color(0xFF4CD964),
         listening = Color(0xFFFF0000),
     ),
 )

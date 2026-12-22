@@ -26,11 +26,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lukeneedham.bar.R
 import com.lukeneedham.bar.ui.theme.AppTheme
@@ -46,13 +52,14 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
     Row(
         modifier = modifier
             .fillMaxSize()
-            .background(AppTheme.current.colors.navBar.background),
+            .background(AppTheme.current.colors.navBar.background)
+            .padding(start = 20.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppButtons(state, callbacks, Modifier.weight(1f).fillMaxHeight())
         if (state.callOngoing) {
             NavBarButton(onClick = callbacks.onCall, description = stringResource(R.string.nav_call)) {
-                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.call), modifier = Modifier.padding(10.dp).fillMaxSize())
+                Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.content), modifier = Modifier.padding(10.dp).fillMaxSize())
             }
         }
         if (state.mic && !state.searching) MicButton(state, callbacks)
@@ -151,7 +158,10 @@ private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier:
         LazyRow(
             state = listState,
             // A layer only while the matches fade out: a layer round a list that scrolls is drawn again whole each frame
-            modifier = if (leaving) Modifier.fillMaxSize().graphicsLayer { alpha = 1f - (closing?.value ?: 0f) } else Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (searching || leaving) Modifier.fadeOutAtEnd(FadeWidth) else Modifier)
+                .then(if (leaving) Modifier.graphicsLayer { alpha = 1f - (closing?.value ?: 0f) } else Modifier),
             verticalAlignment = Alignment.CenterVertically,
             userScrollEnabled = searching,
         ) {
@@ -174,9 +184,25 @@ private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier:
     }
 }
 
+/**
+ * Fades the last [width] of the line to nothing, so the apps that scroll under the buttons beside the list fade out before them instead of being cut
+ * off in a straight line. Drawn in its own layer, as the mask needs one; only used while the matches show, not for the recent apps, which never reach the buttons.
+ */
+private fun Modifier.fadeOutAtEnd(width: Dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val fade = width.toPx()
+        drawRect(
+            brush = Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fade, endX = size.width),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+
 /** What the search showed last, kept for the end of it, when the matches are held on screen while they fade out. Not state: nothing draws from it. */
 private class LastSearch(var results: List<NavBarApp> = emptyList(), var markFirst: Boolean = false)
 
+private val FadeWidth = 32.dp
 private const val AnimationMs = 250
 private const val SpinMs = 1000
 

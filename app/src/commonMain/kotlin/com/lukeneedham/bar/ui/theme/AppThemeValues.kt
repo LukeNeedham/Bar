@@ -32,8 +32,6 @@ data class AppThemeValues(
             /** The navigation bar is black with white icons in light and dark alike. */
             val background: Color,
             val content: Color,
-            /** The call button, and the circle while the microphone is open. */
-            val call: Color,
             val listening: Color,
         )
 
