@@ -32,7 +32,7 @@ import com.lukeneedham.bar.generated.resources.voice_test_mic_stop
 import com.lukeneedham.bar.generated.resources.voice_test_nothing_heard
 import com.lukeneedham.bar.generated.resources.voice_test_phrase
 import com.lukeneedham.bar.generated.resources.voice_test_result_command
-import com.lukeneedham.bar.generated.resources.voice_test_result_llm
+import com.lukeneedham.bar.generated.resources.voice_test_result_no_match
 import com.lukeneedham.bar.generated.resources.voice_test_result_no_parameters
 import com.lukeneedham.bar.generated.resources.voice_test_result_title
 import com.lukeneedham.bar.generated.resources.voice_test_slot_cleaned
@@ -71,6 +71,7 @@ import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.voice.bike.IntentAttempt
+import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.IntentTrace
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.ui.components.AppButton
@@ -199,8 +200,8 @@ private fun Trace(choice: SpeechChoice, model: String?, trace: IntentTrace, para
 
     val result = mutableListOf<TestRow>()
     val matched = trace.attempts.lastOrNull { it.command != null }
-    if (trace.command is VoiceCommand.LlmFallback || matched == null) {
-        result += TestRow(label = null, value = stringResource(Res.string.voice_test_result_llm))
+    if (trace.command == null || matched == null) {
+        result += TestRow(label = null, value = stringResource(Res.string.voice_test_result_no_match))
     } else {
         result += TestRow(stringResource(Res.string.voice_test_result_command), stringResource(matched.action.titleResource()))
     }
@@ -301,7 +302,7 @@ private fun Preview() {
                                 command = VoiceCommand.PlaySong("dog days are over by florence and the machine"),
                             ),
                         ),
-                        command = VoiceCommand.PlaySong("dog days are over by florence and the machine"),
+                        result = IntentResult.Matched(VoiceCommand.PlaySong("dog days are over by florence and the machine")),
                     ),
                     parameters = listOf("query" to "dog days are over by florence and the machine"),
                     ranking = SongRankingReport.Found(
@@ -364,10 +365,38 @@ private fun PreviewRankingFailed() {
                         politeRemoved = emptyList(),
                         text = "play $query",
                         attempts = listOf(IntentAttempt(CommandAction.playSong, "play {query}", query, query, command)),
-                        command = command,
+                        result = IntentResult.Matched(command),
                     ),
                     parameters = listOf("query" to query),
                     ranking = SongRankingReport.Failed("Timed out after 10 s while getting the access token"),
+                ),
+            ),
+            onChoose = {},
+            onMicTap = {},
+            onRetryRanking = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewNoMatch() {
+    AppTheme {
+        VoiceTestPageContent(
+            state = VoiceTestUiState(
+                outcome = VoiceTestOutcome.Heard(
+                    choice = SpeechChoice.Groq,
+                    model = "whisper-large-v3-turbo",
+                    trace = IntentTrace(
+                        transcript = "What is the capital of France?",
+                        normalized = "what is the capital of france",
+                        politeRemoved = emptyList(),
+                        text = "what is the capital of france",
+                        attempts = emptyList(),
+                        result = IntentResult.NoMatch("What is the capital of France?"),
+                    ),
+                    parameters = emptyList(),
                 ),
             ),
             onChoose = {},

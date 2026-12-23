@@ -23,5 +23,6 @@ sealed interface VoiceCommand {
     data object CancelAlarm : VoiceCommand
     data object ListAlarms : VoiceCommand
     data object ShowAlarms : VoiceCommand
-    data class LlmFallback(val transcript: String) : VoiceCommand
+    /** The language model command: [question] is what came after its trigger word. */
+    data class AskLlm(val question: String) : VoiceCommand
 }

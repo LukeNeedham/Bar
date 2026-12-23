@@ -58,6 +58,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val notes = FakeNotes()
     val recorder = FakeRecorder()
     val signal = FakeSignal()
+    val llm = FakeLlm()
 
     val controller: BikeModeController
     val session: VoiceSession
@@ -66,7 +67,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         val player = FakePlayer()
         val contacts = ContactResolver(settings)
         val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser())
-        val executor = CommandExecutor(music, navigation, apps, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes, clock, songs)
+        val executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
         session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), executor, scope)
         controller = BikeModeController(
@@ -297,7 +298,12 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         override fun bringToFront() = Unit
     }
 
-    private class FakeLlm : LlmClient {
-        override suspend fun ask(transcript: String): LlmAnswer = LlmAnswer.Reply("It is sunny.")
+    class FakeLlm : LlmClient {
+        val asked = mutableListOf<String>()
+
+        override suspend fun ask(transcript: String): LlmAnswer {
+            asked += transcript
+            return LlmAnswer.Reply("It is sunny.")
+        }
     }
 }

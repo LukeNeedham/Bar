@@ -128,8 +128,9 @@ class VoiceTestViewModel(
         is ExplicitSpeechResult.Text -> {
             val trace = intentParser.explain(result.text)
             val command = trace.command
+            if (command == null) Logger.w("No command matched: ${result.text}", tag = "Voice")
             val ranking = if (command is VoiceCommand.PlaySong) rankingExplainer.explain(command.query) else null
-            VoiceTestOutcome.Heard(choice, model, trace, parameters.of(command), ranking)
+            VoiceTestOutcome.Heard(choice, model, trace, command?.let { parameters.of(it) }.orEmpty(), ranking)
         }
     }
 

@@ -313,13 +313,26 @@ class BikeModeControllerTest {
     }
 
     @Test
-    fun anythingElseIsAnsweredByTheLanguageModel() = runTest {
+    fun theLanguageModelIsAskedWithATriggerWord() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("Gemini what is the weather like")
+        advanceUntilIdle()
+        assertEquals(listOf("what is the weather like"), rig.llm.asked)
+        assertEquals(listOf("It is sunny."), rig.speaker.texts)
+    }
+
+    @Test
+    fun aTranscriptThatFitsNoCommandIsNotUnderstoodAndNeverAsksTheLanguageModel() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("what is the weather like")
         advanceUntilIdle()
-        assertEquals(listOf("It is sunny."), rig.speaker.texts)
+        assertEquals(emptyList(), rig.llm.asked)
+        assertEquals(emptyList(), rig.speaker.texts)
+        assertEquals(listOf(Phrase.NotUnderstood), rig.speaker.said)
     }
 
     @Test

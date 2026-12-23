@@ -5,7 +5,7 @@ import com.lukeneedham.bar.voice.whisper.SpeechEngine
 import com.lukeneedham.bar.voice.whisper.WhisperProfile
 import com.lukeneedham.bar.voice.whisper.WhisperProvider
 
-/** What the user configures: the aliases (see [AliasBook]) and the language model that answers everything else. */
+/** What the user configures: the aliases (see [AliasBook]) and the language model that answers the trigger-word command. */
 data class BikeSettings(
     val aliasesText: String = "",
     val llmEndpoint: String = "",

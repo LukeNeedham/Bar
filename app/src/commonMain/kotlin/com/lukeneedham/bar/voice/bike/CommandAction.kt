@@ -26,4 +26,5 @@ enum class CommandAction {
     cancelAlarm,
     listAlarms,
     showAlarms,
+    askLlm,
 }

@@ -3,6 +3,7 @@ package com.lukeneedham.bar.voice
 import com.lukeneedham.bar.voice.bike.CommandBookDto
 import com.lukeneedham.bar.voice.bike.CommandDefinitions
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.PhraseCompiler
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import kotlinx.serialization.json.Json
@@ -54,7 +55,7 @@ class PhraseCompilerTest {
     @Test
     fun aCustomCommandBook() {
         val parser = IntentParser("""{"commands":[{"action":"next","say":["hop"]}]}""")
-        assertEquals(VoiceCommand.NextTrack, parser.parse("Hop!"))
-        assertEquals(VoiceCommand.LlmFallback("pause"), parser.parse("pause"))
+        assertEquals(IntentResult.Matched(VoiceCommand.NextTrack), parser.parse("Hop!"))
+        assertEquals(IntentResult.NoMatch("pause"), parser.parse("pause"))
     }
 }

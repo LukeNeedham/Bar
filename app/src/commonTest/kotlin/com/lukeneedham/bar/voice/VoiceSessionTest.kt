@@ -40,6 +40,18 @@ class VoiceSessionTest {
     }
 
     @Test
+    fun aTranscriptThatFitsNoCommandRunsNothingAndNeverAsksTheLanguageModel() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.session.onMicTap()
+        rig.speech.result.complete("what is the weather like")
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), rig.llm.asked)
+        assertEquals(emptyList(), rig.speaker.texts)
+        assertEquals(VoiceSessionState.Idle, rig.session.state.value)
+    }
+
+    @Test
     fun aTapWhileItIsWorkingCutsItShort() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.speaker.speaking = kotlinx.coroutines.CompletableDeferred()
