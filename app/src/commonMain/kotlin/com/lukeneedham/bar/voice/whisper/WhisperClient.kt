@@ -1,5 +1,8 @@
 package com.lukeneedham.bar.voice.whisper
 
+import com.lukeneedham.bar.voice.usage.SpeechCall
+import com.lukeneedham.bar.voice.usage.SpeechPricing
+import com.lukeneedham.bar.voice.usage.SpeechUsageRepository
 import com.lukeneedham.common.logger.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.formData
@@ -18,6 +21,8 @@ import kotlinx.serialization.json.Json
 class WhisperClient(
     private val client: HttpClient,
     private val json: Json,
+    private val usage: SpeechUsageRepository,
+    private val pricing: SpeechPricing = SpeechPricing(),
 ) : Transcriber {
     override suspend fun transcribe(wav: ByteArray, endpoint: WhisperEndpoint, hints: List<String>, timeoutMs: Long): TranscribeResult = try {
         withTimeout(timeoutMs) { send(wav, endpoint, hints) }
@@ -58,8 +63,30 @@ class WhisperClient(
             return TranscribeResult.Failed("HTTP ${response.status.value}: ${dto?.error?.message ?: response.status.description}")
         }
         if (dto == null) return TranscribeResult.Failed("The answer could not be read")
+        recordUsage(wav, endpoint, dto.usage)
         val transcription = dto.toDomain() ?: return TranscribeResult.Empty
         return TranscribeResult.Text(transcription.text)
+    }
+
+    /** A call that went through is billed, whether or not anything was heard. Never throws. */
+    private suspend fun recordUsage(wav: ByteArray, endpoint: WhisperEndpoint, reported: TranscriptionUsageDto?) {
+        try {
+            val seconds = reported?.seconds ?: WavEncoder.durationSeconds(wav, WhisperConfig.sampleRate)
+            usage.add(
+                SpeechCall(
+                    provider = endpoint.provider,
+                    model = endpoint.model,
+                    audioSeconds = seconds,
+                    inputTokens = reported?.inputTokens,
+                    outputTokens = reported?.outputTokens,
+                    costUsd = pricing.costUsd(endpoint.model, seconds, reported),
+                ),
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Could not record the speech usage", e, tag = "Whisper")
+        }
     }
 
     private fun parse(body: String): TranscriptionDto? = try {

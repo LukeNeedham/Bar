@@ -1,5 +1,7 @@
 package com.lukeneedham.bar.voice.whisper
 
+import kotlin.math.max
+
 /** Puts the header of a WAV file in front of mono 16-bit PCM. */
 object WavEncoder {
     private const val headerSize = 44
@@ -22,6 +24,9 @@ object WavEncoder {
         pcm.copyInto(out, headerSize)
         return out
     }
+
+    /** The length of a WAV made by [encode], in seconds. */
+    fun durationSeconds(wav: ByteArray, sampleRate: Int): Double = max(0, wav.size - headerSize) / (sampleRate * 2.0)
 
     private fun writeInt(out: ByteArray, at: Int, value: Int) {
         for (i in 0 until 4) out[at + i] = (value shr (8 * i)).toByte()

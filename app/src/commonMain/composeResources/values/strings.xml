@@ -144,6 +144,17 @@
 
     <string name="settings_test_voice">Test voice commands</string>
 
+    <string name="usage_title">Speech usage</string>
+    <string name="usage_empty">Nothing has been sent to a speech service yet.</string>
+    <string name="usage_model">%1$s, %2$s</string>
+    <string name="usage_requests">%1$d requests, %2$s minutes of audio</string>
+    <string name="usage_tokens">%1$s tokens in, %2$s tokens out</string>
+    <string name="usage_cost">About $%1$s</string>
+    <string name="usage_cost_unknown">The price of this model is not known</string>
+    <string name="usage_total">All together: about $%1$s</string>
+    <string name="usage_note">These are estimates: the services report tokens or audio length, and Bar multiplies them by prices written in the app, which can be out of date. The on-device recognizer is free and not counted.</string>
+    <string name="usage_reset">Reset usage</string>
+
     <string name="voice_test_title">Test voice commands</string>
 
     <string name="voice_test_intro">Press the button, say a command, press it again. Nothing is carried out: you only see how the words were understood.</string>

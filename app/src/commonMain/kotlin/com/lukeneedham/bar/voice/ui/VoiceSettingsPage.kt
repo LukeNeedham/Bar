@@ -38,5 +38,6 @@ fun VoiceSettingsPage(onOpenBikeMode: () -> Unit, onOpenCommands: () -> Unit, on
         onOpenAppInfo = viewModel::onOpenAppInfo,
         onConnectSpotify = viewModel::onConnectSpotify,
         onSettingsChange = viewModel::onSettingsChange,
+        onResetUsage = viewModel::onResetUsage,
     )
 }

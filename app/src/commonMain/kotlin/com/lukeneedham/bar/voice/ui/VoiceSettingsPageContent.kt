@@ -58,6 +58,7 @@ import com.lukeneedham.bar.voice.whisper.MicSource
 import com.lukeneedham.bar.voice.whisper.SpeechEngine
 import com.lukeneedham.bar.voice.whisper.WhisperProvider
 import com.lukeneedham.bar.voice.ui.components.AppButton
+import com.lukeneedham.bar.voice.ui.components.SpeechUsageCard
 import com.lukeneedham.bar.voice.ui.components.AppTextField
 import com.lukeneedham.bar.voice.ui.components.PermissionRow
 import com.lukeneedham.bar.ui.theme.AppTheme
@@ -76,6 +77,7 @@ internal fun VoiceSettingsPageContent(
     onOpenAppInfo: () -> Unit,
     onConnectSpotify: () -> Unit,
     onSettingsChange: (BikeSettings) -> Unit,
+    onResetUsage: () -> Unit,
 ) {
     val theme = AppTheme.current
     val settings = state.settings
@@ -183,6 +185,8 @@ internal fun VoiceSettingsPageContent(
             onValueChange = { onSettingsChange(settings.copy(whisperLanguage = it)) },
         )
 
+        SpeechUsageCard(totals = state.usage, onReset = onResetUsage)
+
         SectionTitle(stringResource(Res.string.settings_aliases))
         BasicText(
             text = stringResource(Res.string.settings_aliases_help),
@@ -270,6 +274,7 @@ private fun Preview() {
             onOpenAppInfo = {},
             onConnectSpotify = {},
             onSettingsChange = {},
+            onResetUsage = {},
         )
     }
 }

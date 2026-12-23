@@ -47,7 +47,7 @@ class VoiceSettingsViewModelTest {
     private fun viewModel(isHeadsetConnected: Boolean = true): Pair<VoiceSettingsViewModel, BikeModeTestRig> {
         val rig = BikeModeTestRig(scope, isHeadsetConnected)
         val permissions = FakePermissions(setOf(Permission.Microphone))
-        return VoiceSettingsViewModel(rig.settings, permissions, rig.controller, FakeSpotify()) to rig
+        return VoiceSettingsViewModel(rig.settings, permissions, rig.controller, FakeSpotify(), FakeSpeechUsage()) to rig
     }
 
     @Test
