@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#3F51B5</color>
+    <color name="ic_launcher_background">#00796B</color>
     <!-- The bar over the system navigation bar: opaque, so none of the system's buttons show through. -->
     <color name="nav_bar_background">#FF000000</color>
 </resources>
