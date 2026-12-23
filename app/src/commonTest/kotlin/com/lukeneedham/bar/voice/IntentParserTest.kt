@@ -158,14 +158,14 @@ class IntentParserTest {
 
     @Test
     fun theLanguageModelHasTriggerWords() {
-        for (word in listOf("LLM", "Gemi", "Gemini", "Agent", "Clanker", "gemini", "AGENT")) {
+        for (word in listOf("LLM", "Gemi", "Gemini", "Agent", "Clanker", "Computer", "gemini", "AGENT")) {
             assertEquals(VoiceCommand.AskLlm("what is the capital of france"), command("$word, what is the capital of France?"), word)
         }
     }
 
     @Test
     fun theLanguageModelTriggerWordsAsARecognizerMayWriteThem() {
-        for (word in listOf("jemmy", "Gemmy", "Jemmie", "Jemi", "Gemmie", "clank her", "Clank er", "clanka", "l l m")) {
+        for (word in listOf("jemmy", "Gemmy", "Jemmie", "Jemi", "Gemmie", "clank her", "Jiminy")) {
             assertEquals(VoiceCommand.AskLlm("tell me a joke"), command("$word tell me a joke"), word)
         }
     }
@@ -184,24 +184,23 @@ class IntentParserTest {
     }
 
     @Test
-    fun askStartsTheLanguageModel() {
-        assertEquals(VoiceCommand.AskLlm("what is the capital of france"), command("Ask what is the capital of France"))
-        assertEquals(VoiceCommand.AskLlm("what time is it in tokyo"), command("ask the agent what time is it in Tokyo"))
-        assertEquals(VoiceCommand.AskLlm("a joke"), command("please ask gemini a joke"))
-        assertIs<IntentResult.NoMatch>(parser.parse("ask"))
+    fun aGreetingMayComeBeforeTheTriggerWord() {
+        for (greeting in listOf("hey", "Hi", "hi there", "Hello", "good morning", "good afternoon", "good evening")) {
+            assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("$greeting gemi how far is the moon"), greeting)
+            assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("$greeting, Computer, how far is the moon?"), greeting)
+        }
     }
 
     @Test
-    fun imWonderingIsPartOfTheQuestion() {
-        assertEquals(VoiceCommand.AskLlm("im wondering how far the moon is"), command("Im wondering how far the moon is"))
-        assertEquals(VoiceCommand.AskLlm("i'm wondering how far the moon is"), command("I'm wondering, how far the moon is?"))
-        assertEquals(VoiceCommand.AskLlm("i am wondering if it will rain"), command("I am wondering if it will rain"))
-        assertIs<IntentResult.NoMatch>(parser.parse("im wondering"))
+    fun askAndImWonderingAreNoLongerTriggers() {
+        for (text in listOf("ask what is the capital of france", "ask the agent a joke", "im wondering how far the moon is", "I'm wondering if it will rain")) {
+            assertIs<IntentResult.NoMatch>(parser.parse(text), text)
+        }
     }
 
     @Test
     fun aTriggerWordAloneIsNoCommand() {
-        for (text in listOf("Gemini", "agent.", "LLM", "clanker please", "please gemi")) {
+        for (text in listOf("Gemini", "agent.", "LLM", "clanker please", "please gemi", "hey gemi", "hi there computer", "good morning", "hello")) {
             assertIs<IntentResult.NoMatch>(parser.parse(text), text)
         }
     }

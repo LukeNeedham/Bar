@@ -259,7 +259,7 @@
 
     <string name="command_ask_llm_title">Ask the language model</string>
 
-    <string name="command_ask_llm_description">Starts with LLM, Gemi, Gemini, Agent or Clanker (or a way a speech recognizer may write them), or with Ask, then your question; "I'm wondering" also starts it, and is sent as part of the question. The answer is read aloud. A trigger word on its own is not understood.</string>
+    <string name="command_ask_llm_description">Starts with Gemi, Gemini, LLM, Agent, Clanker or Computer (or a way a speech recognizer may write them), after an optional Hey, Hi, Hello or Good morning, then your question; the answer is read aloud. A trigger word on its own is not understood.</string>
 
     <string name="command_play_song_title">Play a song</string>
 

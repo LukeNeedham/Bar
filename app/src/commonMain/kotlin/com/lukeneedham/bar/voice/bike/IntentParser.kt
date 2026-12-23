@@ -65,7 +65,7 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         CommandAction.listAlarms -> VoiceCommand.ListAlarms
         CommandAction.showAlarms -> VoiceCommand.ShowAlarms
         // A trigger word with nothing after it has no slot, so it matches nothing
-        CommandAction.askLlm -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.AskLlm(if (command.keepSaid) text else it) }
+        CommandAction.askLlm -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.AskLlm(it) }
     }
 
     private fun steps(command: CommandDto, text: String): Int {
