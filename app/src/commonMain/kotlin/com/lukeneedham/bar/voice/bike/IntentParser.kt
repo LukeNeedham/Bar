@@ -4,7 +4,8 @@ import kotlinx.serialization.json.Json
 
 /**
  * Turns a transcript into a [VoiceCommand] with the phrases of the command book ([CommandDefinitions]): free, offline and predictable.
- * Anything else is left to the language model.
+ * The commands are a closed set and there is no default: a transcript that fits none of them is [IntentResult.NoMatch].
+ * The language model is a command like the others ([CommandAction.askLlm]), with trigger words in the book.
  */
 class IntentParser(commandBookJson: String = CommandDefinitions.json) {
 
@@ -19,7 +20,7 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         }
     }
 
-    fun parse(transcript: String): VoiceCommand = explain(transcript).command
+    fun parse(transcript: String): IntentResult = explain(transcript).result
 
     /** Parses [transcript] as [parse] does, and keeps every step on the way: what was cleaned off, every phrase that fitted and what became of it. */
     fun explain(transcript: String): IntentTrace {
@@ -35,10 +36,10 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
                 val slot = rawSlot?.let { cleanSlot(it, entry.command.dropSuffix) }
                 val command = build(entry.command, slot, text)
                 attempts += IntentAttempt(entry.command.action, entry.command.say[index], rawSlot, slot, command)
-                if (command != null) return IntentTrace(transcript, normalized, politeRemoved, text, attempts, command)
+                if (command != null) return IntentTrace(transcript, normalized, politeRemoved, text, attempts, IntentResult.Matched(command))
             }
         }
-        return IntentTrace(transcript, normalized, politeRemoved, text, attempts, VoiceCommand.LlmFallback(transcript.trim()))
+        return IntentTrace(transcript, normalized, politeRemoved, text, attempts, IntentResult.NoMatch(transcript.trim()))
     }
 
     private fun build(command: CommandDto, slot: String?, text: String): VoiceCommand? = when (command.action) {
@@ -63,6 +64,8 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         CommandAction.cancelAlarm -> VoiceCommand.CancelAlarm
         CommandAction.listAlarms -> VoiceCommand.ListAlarms
         CommandAction.showAlarms -> VoiceCommand.ShowAlarms
+        // A trigger word with nothing after it has no slot, so it matches nothing
+        CommandAction.askLlm -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.AskLlm(it) }
     }
 
     private fun steps(command: CommandDto, text: String): Int {

@@ -5,6 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.voice.bike.IntentAttempt
+import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.IntentTrace
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.songs.SongCandidate
@@ -34,7 +35,7 @@ private fun VoiceTestPageScreenshot() {
                 politeRemoved = listOf("please"),
                 text = "play $query",
                 attempts = listOf(IntentAttempt(CommandAction.playSong, "play {query}", query, query, command)),
-                command = command,
+                result = IntentResult.Matched(command),
             ),
             parameters = listOf("query" to query),
             ranking = SongRankingReport.Found(

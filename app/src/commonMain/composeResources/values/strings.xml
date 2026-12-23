@@ -190,7 +190,7 @@
     <string name="voice_test_attempt_rejected">Rejected: the slot is empty or could not be read, so the next phrase was tried.</string>
     <string name="voice_test_result_title">4. Result</string>
     <string name="voice_test_result_command">Command</string>
-    <string name="voice_test_result_llm">No command matched: the text would be sent to the language model.</string>
+    <string name="voice_test_result_no_match">No command matched. Nothing would be carried out, and nothing would be sent to the language model.</string>
     <string name="voice_test_result_no_parameters">This command has no parameters.</string>
 
     <string name="voice_test_retry">Search Spotify again</string>
@@ -213,7 +213,7 @@
 
     <string name="commands_variant">Add %1$s for a step size of %2$d instead of %3$d.</string>
 
-    <string name="commands_llm_fallback">Anything else is sent to your language model, and the answer is read aloud.</string>
+    <string name="commands_not_understood">Only these commands are understood. Anything that fits none of them is not understood: nothing is carried out and nothing is sent to your language model. To ask the language model, start with one of the trigger words of Ask the language model.</string>
 
     <string name="commands_back">Back</string>
 
@@ -256,6 +256,10 @@
     <string name="command_volume_down_title">Volume down</string>
 
     <string name="command_volume_down_description">Makes the music quieter.</string>
+
+    <string name="command_ask_llm_title">Ask the language model</string>
+
+    <string name="command_ask_llm_description">Starts with LLM, Gemi, Gemini, Agent or Clanker (or a way a speech recognizer may write them), then your question; the answer is read aloud. A trigger word on its own is not understood.</string>
 
     <string name="command_play_song_title">Play a song</string>
 

@@ -17,7 +17,7 @@ class VoiceCommandParameters {
             "minute" to command.time.minute.toString(),
             "isAmbiguous" to command.time.isAmbiguous.toString(),
         )
-        is VoiceCommand.LlmFallback -> listOf("transcript" to command.transcript)
+        is VoiceCommand.AskLlm -> listOf("question" to command.question)
         VoiceCommand.PauseMusic, VoiceCommand.ResumeMusic, VoiceCommand.NextTrack, VoiceCommand.PreviousTrack, VoiceCommand.RestartTrack,
         VoiceCommand.CurrentTime, VoiceCommand.CurrentDate, VoiceCommand.CurrentWeekday, VoiceCommand.CancelTimer, VoiceCommand.CancelAlarm,
         VoiceCommand.ListAlarms, VoiceCommand.ShowAlarms,

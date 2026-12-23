@@ -5,6 +5,7 @@ import com.lukeneedham.bar.voice.bike.CommandExecutor
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.MessageRecorder
 import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.bike.Speaker
@@ -112,7 +113,15 @@ class VoiceSession(
             return false
         }
         Logger.d("Heard: $text", tag = "Voice")
-        val command = intentParser.parse(text)
+        val command = when (val result = intentParser.parse(text)) {
+            is IntentResult.Matched -> result.command
+            is IntentResult.NoMatch -> {
+                // Nothing runs, and the language model is not asked; the silent speaker of Command says nothing
+                Logger.w("No command matched: ${result.transcript}", tag = "Voice")
+                speaker.say(Phrase.NotUnderstood)
+                return false
+            }
+        }
         if (command is VoiceCommand.SendSignalVoice) {
             messages.begin(contacts.contactName(command.contact))
             return startRecording()

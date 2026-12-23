@@ -1,16 +1,22 @@
 package com.lukeneedham.bar.voice.bike
 
 /**
- * The phrase book: every command that is understood without the language model. Add a phrase here, nothing else.
+ * The phrase book: every command there is; a transcript that fits none of them is not understood (there is no default). Add a phrase here, nothing else.
  * Syntax: `word`, `[optional]`, `(a|b choice)`, `{slot}` for the rest of the words. Lower case, no punctuation.
  * `politeWords` may be said before or after any command, so no phrase needs them.
  * The first command with a matching phrase wins, so put the specific ones before the general ones.
+ * The language model command (`askLlm`) is first: its trigger words must start the transcript, and the rest is the question. The spellings
+ * besides the real words (jemmy, clank her ...) are what a speech recognizer is likely to write down; add more to the list when a test shows one.
  */
 object CommandDefinitions {
     const val json = """
 {
   "politeWords": ["please"],
   "commands": [
+    { "action": "askLlm",
+      "say": [
+        "(llm|l l m|el el em|gemi|gemini|jemi|jemmy|jemmie|gemmy|gemmie|geminy|gemeni|jiminy|agent|clanker|clank her|clank er|clanka|clankers) {question}"
+      ] },
     { "action": "currentTime",
       "say": [
         "(what is|whats|what's|tell me|say|give me) the [current] time [now|right now]",

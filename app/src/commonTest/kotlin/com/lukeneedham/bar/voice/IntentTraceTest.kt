@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import kotlin.test.Test
@@ -33,29 +34,29 @@ class IntentTraceTest {
         val trace = parser.explain("set a timer for banana")
         assertTrue(trace.attempts.isNotEmpty())
         assertNull(trace.attempts.last().command)
-        assertEquals(VoiceCommand.LlmFallback("set a timer for banana"), trace.command)
+        assertEquals(IntentResult.NoMatch("set a timer for banana"), trace.result)
     }
 
     @Test
     fun aPhraseOfNoCommandHasNoAttempts() {
         val trace = parser.explain("what is the weather like")
         assertTrue(trace.attempts.isEmpty())
-        assertEquals(VoiceCommand.LlmFallback("what is the weather like"), trace.command)
+        assertEquals(IntentResult.NoMatch("what is the weather like"), trace.result)
     }
 
     @Test
     fun parseGivesTheCommandOfTheTrace() {
         for (text in listOf("pause the music", "set a timer for 5 minutes", "turn the volume way up", "nonsense words")) {
-            assertEquals(parser.explain(text).command, parser.parse(text))
+            assertEquals(parser.explain(text).result, parser.parse(text))
         }
     }
 
     @Test
     fun theParametersOfACommandAreListed() {
         val parameters = VoiceCommandParameters()
-        assertEquals(listOf("seconds" to "300"), parameters.of(parser.explain("set a timer for 5 minutes").command))
-        assertEquals(listOf("destination" to "home"), parameters.of(parser.explain("take me to home").command))
-        assertTrue(parameters.of(parser.explain("pause the music").command).isEmpty())
-        assertNotNull(parameters.of(parser.explain("set an alarm for 7").command).singleOrNull { it.first == "hour" })
+        assertEquals(listOf("seconds" to "300"), parameters.of(parser.explain("set a timer for 5 minutes").command!!))
+        assertEquals(listOf("destination" to "home"), parameters.of(parser.explain("take me to home").command!!))
+        assertTrue(parameters.of(parser.explain("pause the music").command!!).isEmpty())
+        assertNotNull(parameters.of(parser.explain("set an alarm for 7").command!!).singleOrNull { it.first == "hour" })
     }
 }

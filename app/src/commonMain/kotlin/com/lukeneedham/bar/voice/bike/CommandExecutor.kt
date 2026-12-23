@@ -128,7 +128,7 @@ class CommandExecutor(
 
             is VoiceCommand.Navigate -> navigate(command.destination)
             is VoiceCommand.OpenApp -> openApp(command.appName)
-            is VoiceCommand.LlmFallback -> answer(command.transcript)
+            is VoiceCommand.AskLlm -> answer(command.question)
             is VoiceCommand.SendSignalVoice -> Unit // The controller records the message itself
         }
     }
@@ -177,8 +177,8 @@ class CommandExecutor(
         }
     }
 
-    private suspend fun answer(transcript: String) {
-        when (val answer = llm.ask(transcript)) {
+    private suspend fun answer(question: String) {
+        when (val answer = llm.ask(question)) {
             is LlmAnswer.Reply -> speaker.speakText(answer.text)
             LlmAnswer.NotConfigured -> speaker.say(Phrase.LlmNotConfigured)
             LlmAnswer.Failed -> speaker.say(Phrase.LlmFailed)

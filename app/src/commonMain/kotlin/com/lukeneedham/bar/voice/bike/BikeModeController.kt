@@ -171,14 +171,22 @@ class BikeModeController(
         } else if (kind == RecordingKind.Confirmation) {
             runAction { if (messages.handle(confirmationParser.parse(text))) recordMessage() }
         } else {
-            val command = intentParser.parse(text)
-            Logger.d("Command: $command", tag = "BikeMode")
-            runAction {
-                if (command is VoiceCommand.SendSignalVoice) {
-                    messages.begin(contacts.contactName(command.contact))
-                    recordMessage()
-                } else {
-                    executor.execute(command)
+            when (val result = intentParser.parse(text)) {
+                is IntentResult.NoMatch -> {
+                    Logger.w("No command matched: ${result.transcript}", tag = "BikeMode")
+                    runAction { speaker.say(Phrase.NotUnderstood) }
+                }
+                is IntentResult.Matched -> {
+                    val command = result.command
+                    Logger.d("Command: $command", tag = "BikeMode")
+                    runAction {
+                        if (command is VoiceCommand.SendSignalVoice) {
+                            messages.begin(contacts.contactName(command.contact))
+                            recordMessage()
+                        } else {
+                            executor.execute(command)
+                        }
+                    }
                 }
             }
         }

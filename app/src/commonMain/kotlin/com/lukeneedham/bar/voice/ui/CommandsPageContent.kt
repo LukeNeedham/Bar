@@ -22,7 +22,7 @@ import com.lukeneedham.bar.voice.bike.PhrasePartKind
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.commands_back
 import com.lukeneedham.bar.generated.resources.commands_intro
-import com.lukeneedham.bar.generated.resources.commands_llm_fallback
+import com.lukeneedham.bar.generated.resources.commands_not_understood
 import com.lukeneedham.bar.generated.resources.commands_polite
 import com.lukeneedham.bar.generated.resources.commands_title
 import com.lukeneedham.bar.voice.ui.components.AppButton
@@ -66,7 +66,7 @@ internal fun CommandsPageContent(state: CommandsUiState, onBack: () -> Unit) {
         }
         state.items.forEach { item -> CommandCard(item = item) }
         BasicText(
-            text = stringResource(Res.string.commands_llm_fallback),
+            text = stringResource(Res.string.commands_not_understood),
             style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
         AppButton(text = stringResource(Res.string.commands_back), onClick = onBack)
