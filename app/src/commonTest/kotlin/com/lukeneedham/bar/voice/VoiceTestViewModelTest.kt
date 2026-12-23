@@ -21,7 +21,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -75,14 +74,14 @@ class VoiceTestViewModelTest {
         val viewModel = VoiceTestViewModel(
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), rig.settings,
         )
-        advanceUntilIdle()
+        settle()
         viewModel.onChoose(SpeechChoice.OnDevice)
-        advanceUntilIdle()
+        settle()
 
         viewModel.onMicTap()
-        advanceUntilIdle()
+        settle()
         viewModel.onMicTap()
-        advanceUntilIdle()
+        settle()
 
         val first = viewModel.uiState.value
         assertEquals(VoiceTestPhase.Idle, first.phase)
@@ -92,7 +91,7 @@ class VoiceTestViewModelTest {
 
         rig.music.searchAnswer = null
         viewModel.onRetryRanking()
-        advanceUntilIdle()
+        settle()
 
         val second = viewModel.uiState.value
         assertFalse(second.isRetryingRanking)
