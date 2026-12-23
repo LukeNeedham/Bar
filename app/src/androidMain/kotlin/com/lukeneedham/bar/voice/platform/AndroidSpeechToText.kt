@@ -45,7 +45,7 @@ class AndroidSpeechToText(
         stopListening()
     }
 
-    override fun start() {
+    override fun start(hints: List<String>) {
         cancel()
         result = CompletableDeferred()
         partial = null

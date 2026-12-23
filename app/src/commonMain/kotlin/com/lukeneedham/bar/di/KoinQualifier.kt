@@ -8,6 +8,11 @@ object KoinQualifier {
     /** The speech recognizer of Command: silent, where the one of Bike Mode sounds a cue. */
     const val commandSpeech = "commandSpeech"
 
+    /** The phone's own recognizers, which the Whisper ones fall back to: one for Bike Mode (with the cue), Command and Dictate. */
+    const val phoneSpeech = "phoneSpeech"
+    const val phoneCommandSpeech = "phoneCommandSpeech"
+    const val phoneDictationSpeech = "phoneDictationSpeech"
+
     /** The speaker of Command, which says nothing: only Bike Mode speaks. */
     const val silentSpeaker = "silentSpeaker"
 

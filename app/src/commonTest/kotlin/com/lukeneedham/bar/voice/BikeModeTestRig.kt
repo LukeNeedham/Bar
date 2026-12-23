@@ -84,7 +84,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     class FakeSpeech : SpeechToText {
         var result = CompletableDeferred<String?>()
         var stopRequested = false
-        override fun start() {
+        override fun start(hints: List<String>) {
             result = CompletableDeferred()
         }
 

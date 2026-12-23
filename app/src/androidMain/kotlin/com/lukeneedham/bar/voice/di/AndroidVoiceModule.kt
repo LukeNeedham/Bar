@@ -21,6 +21,8 @@ import com.lukeneedham.bar.voice.permission.PermissionsGateway
 import com.lukeneedham.bar.voice.platform.AccessibilityFieldInserter
 import com.lukeneedham.bar.voice.platform.AndroidAppLauncher
 import com.lukeneedham.bar.voice.platform.AndroidAudioFocus
+import com.lukeneedham.bar.voice.platform.AndroidAudioRecorder
+import com.lukeneedham.bar.voice.platform.AndroidNetworkStatus
 import com.lukeneedham.bar.voice.platform.AndroidBikeModeForeground
 import com.lukeneedham.bar.voice.platform.AndroidClipboardGateway
 import com.lukeneedham.bar.voice.platform.AndroidClockLauncher
@@ -39,11 +41,19 @@ import com.lukeneedham.bar.voice.platform.DataStoreNoteRepository
 import com.lukeneedham.bar.voice.platform.DataStoreSettingsRepository
 import com.lukeneedham.bar.voice.platform.DataStoreSpotifyAuthStore
 import com.lukeneedham.bar.voice.platform.ListeningCue
+import com.lukeneedham.bar.voice.platform.ListeningRecordingCue
 import com.lukeneedham.bar.voice.platform.SignalHandoff
 import com.lukeneedham.bar.voice.platform.SpotifyWebApiFactory
 import com.lukeneedham.bar.voice.platform.TouchShieldOverlay
 import com.lukeneedham.bar.voice.spotify.SpotifyAccount
 import com.lukeneedham.bar.voice.spotify.SpotifyAuthStore
+import com.lukeneedham.bar.voice.whisper.AudioRecorder
+import com.lukeneedham.bar.voice.whisper.NetworkStatus
+import com.lukeneedham.bar.voice.whisper.RecordingCue
+import com.lukeneedham.bar.voice.whisper.SpeechUse
+import com.lukeneedham.bar.voice.whisper.WhisperClient
+import com.lukeneedham.bar.voice.whisper.WhisperJson
+import com.lukeneedham.bar.voice.whisper.WhisperSpeechToText
 import kotlinx.coroutines.CoroutineScope
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
@@ -58,10 +68,23 @@ object AndroidVoiceModule {
         single<NoteRepository> { DataStoreNoteRepository(androidContext()) }
         single<ClipboardGateway> { AndroidClipboardGateway(androidContext()) }
         single { ListeningCue(androidContext()) }
-        single<SpeechToText> { AndroidSpeechToText(androidContext(), get()) }
-        single<SpeechToText>(named(KoinQualifier.commandSpeech)) { AndroidSpeechToText(androidContext(), get(), playsCue = false) }
-        single<SpeechToText>(named(KoinQualifier.dictationSpeech)) {
+        single<SpeechToText>(named(KoinQualifier.phoneSpeech)) { AndroidSpeechToText(androidContext(), get()) }
+        single<SpeechToText>(named(KoinQualifier.phoneCommandSpeech)) { AndroidSpeechToText(androidContext(), get(), playsCue = false) }
+        single<SpeechToText>(named(KoinQualifier.phoneDictationSpeech)) {
             AndroidSpeechToText(androidContext(), get(), playsCue = false, endsOnTimeout = false)
+        }
+        factory<AudioRecorder> { AndroidAudioRecorder() }
+        single<NetworkStatus> { AndroidNetworkStatus(androidContext()) }
+        single { WhisperClient(get(), WhisperJson.json) }
+        single<RecordingCue> { ListeningRecordingCue(get()) }
+        single<SpeechToText> {
+            WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(named(KoinQualifier.phoneSpeech)), get(), get<RecordingCue>())
+        }
+        single<SpeechToText>(named(KoinQualifier.commandSpeech)) {
+            WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(named(KoinQualifier.phoneCommandSpeech)), get())
+        }
+        single<SpeechToText>(named(KoinQualifier.dictationSpeech)) {
+            WhisperSpeechToText(SpeechUse.Dictate, get(), get(), get(), get(), get(named(KoinQualifier.phoneDictationSpeech)), get())
         }
         single { AccessibilityFieldInserter(get()) }
         single<FieldInserter> { get<AccessibilityFieldInserter>() }

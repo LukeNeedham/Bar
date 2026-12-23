@@ -14,7 +14,7 @@ class DictationSessionTest {
     private class FakeSpeech : SpeechToText {
         var result = CompletableDeferred<String?>()
         var stopRequested = false
-        override fun start() {
+        override fun start(hints: List<String>) {
             result = CompletableDeferred()
         }
 
