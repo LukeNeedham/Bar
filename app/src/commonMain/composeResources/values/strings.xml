@@ -172,6 +172,15 @@
     <string name="voice_test_result_llm">No command matched: the text would be sent to the language model.</string>
     <string name="voice_test_result_no_parameters">This command has no parameters.</string>
 
+    <string name="voice_test_ranking_title">5. Spotify ranking</string>
+    <string name="voice_test_ranking_not_connected">Spotify is not connected, so the song could not be searched.</string>
+    <string name="voice_test_ranking_failed">Spotify could not be reached, so the song could not be searched.</string>
+    <string name="voice_test_ranking_score">Explains %1$d%% of the words</string>
+    <string name="voice_test_ranking_artist">%1$s (artist)</string>
+    <string name="voice_test_ranking_plays">It would play: %1$s</string>
+    <string name="voice_test_ranking_asks">It would ask: Did you mean %1$s, or %2$s?</string>
+    <string name="voice_test_ranking_none">Nothing explains the words: it would say it could not play that.</string>
+
     <string name="commands_title">Voice commands</string>
 
     <string name="commands_intro">What you can say after holding the button on your earphones. Grey words are optional, the coloured part is yours to fill in.</string>

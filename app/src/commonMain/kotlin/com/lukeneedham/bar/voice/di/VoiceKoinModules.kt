@@ -13,6 +13,7 @@ import com.lukeneedham.bar.voice.bike.SilentSpeaker
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
 import com.lukeneedham.bar.voice.songs.SongRanker
+import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.TitleNormalizer
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SystemCurrentTime
@@ -45,6 +46,7 @@ object VoiceKoinModules {
         singleOf(::VoiceMessageFlow)
         singleOf(::TitleNormalizer)
         singleOf(::SongRanker)
+        singleOf(::SongRankingExplainer)
         singleOf(::SongChoiceParser)
         single { SongChoiceFlow(get(), get(), get(), get(), get()) }
         singleOf(::BikeModeController)
@@ -78,7 +80,7 @@ object VoiceKoinModules {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
-        viewModel { VoiceTestViewModel(get(named(KoinQualifier.commandSpeech)), get(), get()) }
+        viewModel { VoiceTestViewModel(get(named(KoinQualifier.commandSpeech)), get(), get(), get()) }
         singleOf(::VoiceCommandParameters)
         singleOf(::CommandSheetBuilder)
         viewModelOf(::NotesViewModel)

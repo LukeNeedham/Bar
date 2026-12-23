@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.SpeechToText
+import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
+import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -15,12 +17,13 @@ import kotlinx.coroutines.launch
 
 /**
  * Listens once, on the engine the voice commands use, and shows how the text was understood. Nothing is carried out: no command runs and the
- * language model is not asked.
+ * language model is not asked. A song to play is searched and ranked, but not played.
  */
 class VoiceTestViewModel(
     private val speech: SpeechToText,
     private val intentParser: IntentParser,
     private val parameters: VoiceCommandParameters,
+    private val rankingExplainer: SongRankingExplainer,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VoiceTestUiState())
@@ -57,10 +60,12 @@ class VoiceTestViewModel(
         }
     }
 
-    private fun outcomeOf(text: String?): VoiceTestOutcome {
+    private suspend fun outcomeOf(text: String?): VoiceTestOutcome {
         if (text.isNullOrBlank()) return VoiceTestOutcome.NothingHeard
         val trace = intentParser.explain(text)
-        return VoiceTestOutcome.Heard(trace, parameters.of(trace.command))
+        val command = trace.command
+        val ranking = if (command is VoiceCommand.PlaySong) rankingExplainer.explain(command.query) else null
+        return VoiceTestOutcome.Heard(trace, parameters.of(command), ranking)
     }
 
     override fun onCleared() {

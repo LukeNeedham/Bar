@@ -40,6 +40,19 @@ import com.lukeneedham.bar.generated.resources.voice_test_slot_raw
 import com.lukeneedham.bar.generated.resources.voice_test_status_listening
 import com.lukeneedham.bar.generated.resources.voice_test_status_working
 import com.lukeneedham.bar.generated.resources.voice_test_title
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_artist
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_asks
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_failed
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_none
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_not_connected
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_plays
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_score
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_title
+import com.lukeneedham.bar.voice.songs.SongCandidate
+import com.lukeneedham.bar.voice.songs.SongMatch
+import com.lukeneedham.bar.voice.songs.SongRanker
+import com.lukeneedham.bar.voice.songs.SongRankingReport
+import kotlin.math.roundToInt
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.voice.bike.IntentAttempt
@@ -90,7 +103,7 @@ internal fun VoiceTestPageContent(state: VoiceTestUiState, onMicTap: () -> Unit,
         when (val outcome = state.outcome) {
             VoiceTestOutcome.None -> Unit
             VoiceTestOutcome.NothingHeard -> Status(stringResource(Res.string.voice_test_nothing_heard))
-            is VoiceTestOutcome.Heard -> Trace(outcome.trace, outcome.parameters)
+            is VoiceTestOutcome.Heard -> Trace(outcome.trace, outcome.parameters, outcome.ranking)
         }
         AppButton(text = stringResource(Res.string.voice_test_back), onClick = onBack)
     }
@@ -105,9 +118,9 @@ private fun Status(text: String) {
     )
 }
 
-/** The four steps: what was heard, what was cleaned off it, the phrases that fitted, and what came out. */
+/** The steps: what was heard, what was cleaned off it, the phrases that fitted, what came out and, for a song, how Spotify's results were ranked. */
 @Composable
-private fun Trace(trace: IntentTrace, parameters: List<Pair<String, String>>) {
+private fun Trace(trace: IntentTrace, parameters: List<Pair<String, String>>, ranking: SongRankingReport?) {
     TestSectionCard(
         title = stringResource(Res.string.voice_test_heard_title),
         rows = listOf(TestRow(label = null, value = trace.transcript)),
@@ -137,7 +150,37 @@ private fun Trace(trace: IntentTrace, parameters: List<Pair<String, String>>) {
         result += TestRow(label = null, value = stringResource(Res.string.voice_test_result_no_parameters))
     }
     TestSectionCard(title = stringResource(Res.string.voice_test_result_title), rows = result)
+    if (ranking != null) TestSectionCard(title = stringResource(Res.string.voice_test_ranking_title), rows = rankingRows(ranking))
 }
+
+/** The best results of the search with their scores, and what Bar would do with them. */
+@Composable
+private fun rankingRows(ranking: SongRankingReport): List<TestRow> = when (ranking) {
+    SongRankingReport.NotConnected -> listOf(TestRow(null, stringResource(Res.string.voice_test_ranking_not_connected)))
+    SongRankingReport.Failed -> listOf(TestRow(null, stringResource(Res.string.voice_test_ranking_failed)))
+    is SongRankingReport.Found -> {
+        val rows = ranking.ranked.take(maxRankedShown).map { scored ->
+            val name = if (scored.candidate.isArtist) {
+                stringResource(Res.string.voice_test_ranking_artist, scored.candidate.title)
+            } else {
+                scored.candidate.spoken
+            }
+            TestRow(stringResource(Res.string.voice_test_ranking_score, (scored.score * 100).roundToInt()), name)
+        }
+        val decision = when (val match = ranking.match) {
+            is SongMatch.Confident -> stringResource(Res.string.voice_test_ranking_plays, match.candidate.spoken)
+            is SongMatch.Unsure -> stringResource(
+                Res.string.voice_test_ranking_asks,
+                match.options.getOrNull(0)?.spoken.orEmpty(),
+                match.options.getOrNull(1)?.spoken.orEmpty(),
+            )
+            SongMatch.None -> stringResource(Res.string.voice_test_ranking_none)
+        }
+        rows + TestRow(null, decision)
+    }
+}
+
+private const val maxRankedShown = 5
 
 @Composable
 private fun attemptRows(attempt: IntentAttempt): List<TestRow> {
@@ -181,6 +224,13 @@ private fun Preview() {
                         command = VoiceCommand.PlaySong("dog days are over by florence and the machine"),
                     ),
                     parameters = listOf("query" to "dog days are over by florence and the machine"),
+                    ranking = SongRankingReport.Found(
+                        ranked = listOf(
+                            SongRanker.Scored(SongCandidate("spotify:track:1", "Dog Days Are Over", "Florence + The Machine"), 1.0),
+                            SongRanker.Scored(SongCandidate("spotify:artist:2", "Florence + The Machine", "", isArtist = true), 0.62),
+                        ),
+                        match = SongMatch.Confident(SongCandidate("spotify:track:1", "Dog Days Are Over", "Florence + The Machine")),
+                    ),
                 ),
             ),
             onMicTap = {},
