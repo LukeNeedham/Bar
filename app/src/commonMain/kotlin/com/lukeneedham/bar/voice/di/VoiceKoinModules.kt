@@ -23,9 +23,12 @@ import com.lukeneedham.bar.voice.bike.CommandSheetBuilder
 import com.lukeneedham.bar.voice.ui.BikeModeViewModel
 import com.lukeneedham.bar.voice.ui.CommandsViewModel
 import com.lukeneedham.bar.voice.ui.NotesViewModel
+import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
+import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -75,6 +78,8 @@ object VoiceKoinModules {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
+        viewModel { VoiceTestViewModel(get(named(KoinQualifier.commandSpeech)), get(), get()) }
+        singleOf(::VoiceCommandParameters)
         singleOf(::CommandSheetBuilder)
         viewModelOf(::NotesViewModel)
     }

@@ -19,6 +19,9 @@ sealed interface Route : NavKey {
     data object Commands : Route
 
     @Serializable
+    data object VoiceTest : Route
+
+    @Serializable
     data object Notes : Route
 
     /** The nicknames of every app; the field of [focusPackage], if there is one, is scrolled to and has the keyboard. */

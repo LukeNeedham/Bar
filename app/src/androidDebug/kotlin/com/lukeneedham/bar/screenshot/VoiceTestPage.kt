@@ -1,0 +1,36 @@
+package com.lukeneedham.bar.screenshot
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import com.lukeneedham.bar.ui.theme.AppTheme
+import com.lukeneedham.bar.voice.bike.CommandAction
+import com.lukeneedham.bar.voice.bike.IntentAttempt
+import com.lukeneedham.bar.voice.bike.IntentTrace
+import com.lukeneedham.bar.voice.bike.VoiceCommand
+import com.lukeneedham.bar.voice.ui.VoiceTestOutcome
+import com.lukeneedham.bar.voice.ui.VoiceTestPageContent
+import com.lukeneedham.bar.voice.ui.VoiceTestUiState
+
+/** Rendered by CI to docs/screenshots/<position in order.txt>-VoiceTestPage.png. */
+@Preview
+@Composable
+private fun VoiceTestPageScreenshot() {
+    val query = "dog days are over by florence and the machine"
+    val command = VoiceCommand.PlaySong(query)
+    val state = VoiceTestUiState(
+        outcome = VoiceTestOutcome.Heard(
+            trace = IntentTrace(
+                transcript = "Please play Dog Days Are Over by Florence and the Machine",
+                normalized = "please play $query",
+                politeRemoved = listOf("please"),
+                text = "play $query",
+                attempts = listOf(IntentAttempt(CommandAction.playSong, "play {query}", query, query, command)),
+                command = command,
+            ),
+            parameters = listOf("query" to query),
+        ),
+    )
+    AppTheme {
+        VoiceTestPageContent(state = state, onMicTap = {}, onBack = {})
+    }
+}

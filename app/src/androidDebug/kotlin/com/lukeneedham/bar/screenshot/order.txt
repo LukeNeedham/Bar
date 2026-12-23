@@ -3,3 +3,4 @@ VoiceSettingsPage
 CommandsPage
 NotesPage
 NicknamesPage
+VoiceTestPage
