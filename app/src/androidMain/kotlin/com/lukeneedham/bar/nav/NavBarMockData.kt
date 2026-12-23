@@ -12,9 +12,10 @@ internal object NavBarMockData {
     val maps = app("Maps", Color(0xFF4CAF50))
     val mail = app("Mail", Color(0xFFF44336))
     val music = app("Music", Color(0xFF2196F3))
+    val notes = app("Notes", Color(0xFFFFC107))
 
-    /** Three recent apps, most recent first. */
-    val apps = listOf(maps, mail, music)
+    /** Four recent apps, most recent first. */
+    val apps = listOf(maps, mail, music, notes)
 
     private fun app(label: String, color: Color): NavBarApp {
         val icon = ImageBitmap(96, 96)

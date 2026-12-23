@@ -661,8 +661,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         const val refreshMs = 400L
         /** How long the keyboard takes to slide in or out. */
         const val slideMs = 220L
-        /** Only the three most recent apps other than the one on screen are on the bar. */
-        const val recentsMax = 3
+        /** Only the four most recent apps other than the one on screen are on the bar. */
+        const val recentsMax = 4
         /** How many recent apps are kept: the bar shows the first [recentsMax], the search the rest too. */
         const val appsMax = 12
     }
