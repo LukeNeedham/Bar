@@ -11,9 +11,10 @@ data class WhisperEndpoint(
     val language: String?,
 )
 
+/** The endpoint of the selected speech service. */
 fun BikeSettings.toWhisperEndpoint() = WhisperEndpoint(
-    baseUrl = whisperBaseUrl.trim().ifEmpty { WhisperConfig.defaultBaseUrl }.trimEnd('/'),
-    model = whisperModel.trim().ifEmpty { WhisperConfig.defaultModel },
-    apiKey = whisperApiKey.trim(),
+    baseUrl = activeProfile.baseUrl.trim().ifEmpty { whisperProvider.defaultBaseUrl }.trimEnd('/'),
+    model = activeProfile.model.trim().ifEmpty { whisperProvider.defaultModel },
+    apiKey = activeProfile.apiKey.trim(),
     language = whisperLanguage.trim().ifEmpty { null },
 )

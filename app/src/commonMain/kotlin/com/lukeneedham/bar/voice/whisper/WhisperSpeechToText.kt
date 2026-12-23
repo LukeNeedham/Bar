@@ -47,7 +47,7 @@ class WhisperSpeechToText(
             val saved = settings.load()
             val engine = SpeechEngineChooser.choose(
                 preferred = if (use == SpeechUse.Command) saved.commandEngine else saved.dictateEngine,
-                hasKey = saved.whisperApiKey.isNotBlank(),
+                hasKey = saved.activeProfile.apiKey.isNotBlank(),
                 isOnline = network.isOnline(),
             )
             usesPhone = engine == SpeechEngine.Phone
@@ -58,7 +58,7 @@ class WhisperSpeechToText(
             }
             endpoint = saved.toWhisperEndpoint()
             try {
-                recorder.start()
+                recorder.start(saved.micSource)
                 isRecording = true
                 cue?.ready()
             } catch (e: Exception) {
@@ -110,7 +110,7 @@ class WhisperSpeechToText(
             return
         }
         call = scope.launch {
-            val wav = withContext(Dispatchers.Default) { WavEncoder.encode(pcm, WhisperConfig.sampleRate) }
+            val wav = withContext(Dispatchers.Default) { WavEncoder.encode(VolumeNormalizer.normalize(pcm), WhisperConfig.sampleRate) }
             unsent = wav
             when (val outcome = client.transcribe(wav, chosen, hints, WhisperConfig.timeoutMs(use))) {
                 is TranscribeResult.Text -> {

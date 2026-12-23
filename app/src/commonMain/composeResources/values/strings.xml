@@ -79,15 +79,27 @@
 
     <string name="settings_whisper_title">Speech engine</string>
 
-    <string name="settings_whisper_help">Whisper records what you say and sends the audio to the speech service below (and only then). Any OpenAI-compatible endpoint works: leave the address and model empty for Groq, or use OpenAI or your own server. With no key or no network, the phone\'s recognizer is used.</string>
+    <string name="settings_whisper_help">Whisper records what you say and sends the audio to the speech service below (and only then). Groq and OpenAI each keep their own address, model and key, so one tap switches between them. Leave the address and model empty for the default shown. With no key or no network, the phone\'s recognizer is used.</string>
 
-    <string name="settings_whisper_base_url">Speech service address (base URL)</string>
+    <string name="settings_whisper_base_url">Address, base URL (empty: %1$s)</string>
 
-    <string name="settings_whisper_model">Speech model name</string>
+    <string name="settings_whisper_model">Model name (empty: %1$s)</string>
 
     <string name="settings_whisper_api_key">Speech service API key</string>
 
     <string name="settings_whisper_language">Language code (empty for automatic)</string>
+
+    <string name="settings_whisper_provider">Speech service: %1$s</string>
+
+    <string name="settings_mic_source">Microphone: %1$s</string>
+
+    <string name="provider_groq">Groq</string>
+
+    <string name="provider_openai">OpenAI</string>
+
+    <string name="mic_voice_recognition">Voice recognition input</string>
+
+    <string name="mic_plain">Plain input</string>
 
     <string name="settings_command_engine">Voice commands: %1$s</string>
 

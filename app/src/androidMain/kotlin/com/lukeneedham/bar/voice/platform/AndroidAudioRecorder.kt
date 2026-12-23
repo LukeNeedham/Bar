@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import com.lukeneedham.bar.voice.whisper.AudioRecorder
+import com.lukeneedham.bar.voice.whisper.MicSource
 import com.lukeneedham.bar.voice.whisper.PcmBuffer
 import com.lukeneedham.bar.voice.whisper.WhisperConfig
 import com.lukeneedham.common.logger.Logger
@@ -20,11 +21,11 @@ class AndroidAudioRecorder : AudioRecorder {
     private var isRunning = false
 
     @SuppressLint("MissingPermission")
-    override fun start() {
+    override fun start(source: MicSource) {
         cancel()
         val minSize = AudioRecord.getMinBufferSize(WhisperConfig.sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val target = AudioRecord(
-            MediaRecorder.AudioSource.VOICE_RECOGNITION,
+            if (source == MicSource.Plain) MediaRecorder.AudioSource.MIC else MediaRecorder.AudioSource.VOICE_RECOGNITION,
             WhisperConfig.sampleRate,
             AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT,

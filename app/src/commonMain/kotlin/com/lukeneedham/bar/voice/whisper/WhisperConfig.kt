@@ -2,9 +2,6 @@ package com.lukeneedham.bar.voice.whisper
 
 /** The fixed numbers of the Whisper engine. */
 object WhisperConfig {
-    const val defaultBaseUrl = "https://api.groq.com/openai/v1"
-    const val defaultModel = "whisper-large-v3-turbo"
-
     /** 16 kHz mono 16-bit: all that speech recognition needs, 32 KB for a second of speech. */
     const val sampleRate = 16_000
     const val bytesPerSample = 2
