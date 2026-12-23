@@ -25,6 +25,7 @@ import com.lukeneedham.bar.generated.resources.engine_phone
 import com.lukeneedham.bar.generated.resources.engine_whisper
 import com.lukeneedham.bar.generated.resources.settings_command_engine
 import com.lukeneedham.bar.generated.resources.settings_commands
+import com.lukeneedham.bar.generated.resources.settings_test_voice
 import com.lukeneedham.bar.generated.resources.settings_dictate_engine
 import com.lukeneedham.bar.generated.resources.mic_plain
 import com.lukeneedham.bar.generated.resources.mic_voice_recognition
@@ -68,6 +69,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun VoiceSettingsPageContent(
     state: VoiceSettingsUiState,
     onOpenCommands: () -> Unit,
+    onOpenVoiceTest: () -> Unit,
     onOpenNotes: () -> Unit,
     onStartBikeMode: () -> Unit,
     onGrant: (Permission) -> Unit,
@@ -98,6 +100,7 @@ internal fun VoiceSettingsPageContent(
         )
         AppButton(text = stringResource(Res.string.settings_start), onClick = onStartBikeMode)
         AppButton(text = stringResource(Res.string.settings_commands), onClick = onOpenCommands)
+        AppButton(text = stringResource(Res.string.settings_test_voice), onClick = onOpenVoiceTest)
         AppButton(text = stringResource(Res.string.settings_notes), onClick = onOpenNotes)
         if (state.isHeadsetMissing) {
             BasicText(
@@ -260,6 +263,7 @@ private fun Preview() {
                 settings = BikeSettings(aliasesText = "judith = Judith | 1 Example Road"),
             ),
             onOpenCommands = {},
+            onOpenVoiceTest = {},
             onOpenNotes = {},
             onStartBikeMode = {},
             onGrant = {},

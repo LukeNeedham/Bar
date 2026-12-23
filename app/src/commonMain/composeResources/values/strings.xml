@@ -140,6 +140,36 @@
 
     <string name="permission_granted">Granted</string>
 
+    <string name="settings_test_voice">Test voice commands</string>
+
+    <string name="voice_test_title">Test voice commands</string>
+
+    <string name="voice_test_intro">Press the button, say a command, press it again. Nothing is carried out: you only see how the words were understood.</string>
+
+    <string name="voice_test_mic_start">Start listening</string>
+    <string name="voice_test_mic_stop">Stop listening</string>
+    <string name="voice_test_status_listening">Listening…</string>
+    <string name="voice_test_status_working">Waiting for the text…</string>
+    <string name="voice_test_nothing_heard">Nothing was understood. Try again.</string>
+    <string name="voice_test_back">Back</string>
+
+    <string name="voice_test_heard_title">1. What was heard</string>
+    <string name="voice_test_cleaned_title">2. Cleaned up</string>
+    <string name="voice_test_cleaned_normalized">Lower case, no punctuation</string>
+    <string name="voice_test_cleaned_polite">Polite words cut off</string>
+    <string name="voice_test_cleaned_text">Text that is matched</string>
+    <string name="voice_test_attempts_title">3. Phrases that fitted</string>
+    <string name="voice_test_attempts_none">No phrase of the command book fits this text.</string>
+    <string name="voice_test_phrase">Command: %1$s</string>
+    <string name="voice_test_slot_raw">Filled in the slot</string>
+    <string name="voice_test_slot_cleaned">Slot after the cleaning of the command</string>
+    <string name="voice_test_attempt_accepted">Accepted: this is the command.</string>
+    <string name="voice_test_attempt_rejected">Rejected: the slot is empty or could not be read, so the next phrase was tried.</string>
+    <string name="voice_test_result_title">4. Result</string>
+    <string name="voice_test_result_command">Command</string>
+    <string name="voice_test_result_llm">No command matched: the text would be sent to the language model.</string>
+    <string name="voice_test_result_no_parameters">This command has no parameters.</string>
+
     <string name="commands_title">Voice commands</string>
 
     <string name="commands_intro">What you can say after holding the button on your earphones. Grey words are optional, the coloured part is yours to fill in.</string>

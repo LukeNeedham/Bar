@@ -19,19 +19,26 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         }
     }
 
-    fun parse(transcript: String): VoiceCommand {
-        val text = withoutPoliteWords(normalize(transcript))
+    fun parse(transcript: String): VoiceCommand = explain(transcript).command
+
+    /** Parses [transcript] as [parse] does, and keeps every step on the way: what was cleaned off, every phrase that fitted and what became of it. */
+    fun explain(transcript: String): IntentTrace {
+        val normalized = normalize(transcript)
+        val (text, politeRemoved) = withoutPoliteWords(normalized)
         // The compiled phrases expect a space in front of every word
         val padded = " $text"
+        val attempts = mutableListOf<IntentAttempt>()
         for (entry in entries) {
-            for (phrase in entry.phrases) {
+            for ((index, phrase) in entry.phrases.withIndex()) {
                 val match = phrase.matchEntire(padded) ?: continue
-                val slot = match.groupValues.getOrNull(1)?.let { cleanSlot(it, entry.command.dropSuffix) }
+                val rawSlot = match.groupValues.getOrNull(1)
+                val slot = rawSlot?.let { cleanSlot(it, entry.command.dropSuffix) }
                 val command = build(entry.command, slot, text)
-                if (command != null) return command
+                attempts += IntentAttempt(entry.command.action, entry.command.say[index], rawSlot, slot, command)
+                if (command != null) return IntentTrace(transcript, normalized, politeRemoved, text, attempts, command)
             }
         }
-        return VoiceCommand.LlmFallback(transcript.trim())
+        return IntentTrace(transcript, normalized, politeRemoved, text, attempts, VoiceCommand.LlmFallback(transcript.trim()))
     }
 
     private fun build(command: CommandDto, slot: String?, text: String): VoiceCommand? = when (command.action) {
@@ -74,18 +81,19 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         return result
     }
 
-    /** "please" in front of or behind a command changes nothing (but a transcript of only "please" stays as it is). */
-    private fun withoutPoliteWords(text: String): String {
+    /** "please" in front of or behind a command changes nothing (but a transcript of only "please" stays as it is). Returns the text and the words cut off. */
+    private fun withoutPoliteWords(text: String): Pair<String, List<String>> {
         var result = text
+        val removed = mutableListOf<String>()
         for (word in book.politeWords.map { it.lowercase() }) {
             val rest = result.removePrefix("$word ")
-            if (rest != result) { result = rest.trim(); break }
+            if (rest != result) { result = rest.trim(); removed += word; break }
         }
         for (word in book.politeWords.map { it.lowercase() }) {
             val rest = result.removeSuffix(" $word")
-            if (rest != result) { result = rest.trim(); break }
+            if (rest != result) { result = rest.trim(); removed += word; break }
         }
-        return result
+        return result to removed
     }
 
     private fun normalize(transcript: String): String =
