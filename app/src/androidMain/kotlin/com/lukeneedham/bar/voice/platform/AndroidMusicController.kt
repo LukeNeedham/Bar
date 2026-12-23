@@ -9,6 +9,8 @@ import android.media.session.PlaybackState
 import android.view.KeyEvent
 import com.lukeneedham.bar.voice.bike.MusicController
 import com.lukeneedham.bar.voice.bike.PlayResult
+import com.lukeneedham.bar.voice.songs.SongCandidate
+import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.bar.voice.spotify.SpotifyWebApi
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.delay
@@ -77,7 +79,9 @@ class AndroidMusicController(
     }
 
     /** Spotify plays the search in the background (Web API): its screens never open and Bike Mode stays in front. */
-    override suspend fun playFromSearch(query: String): PlayResult = spotify.playSearch(query)
+    override suspend fun searchSongs(query: String): SongSearch = spotify.searchSongs(query)
+
+    override suspend fun play(candidate: SongCandidate): PlayResult = spotify.playSong(candidate)
 
     private fun activeController(): MediaController? {
         val sessions = context.getSystemService(MediaSessionManager::class.java)

@@ -2,6 +2,8 @@ package com.lukeneedham.bar.voice.spotify
 
 import com.lukeneedham.bar.voice.bike.PlayResult
 import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.songs.SongCandidate
+import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.common.logger.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -57,10 +59,25 @@ class SpotifyWebApi(
         }
     }
 
-    /** Searches [query]: an artist when the name is the same, else the best song. Plays it on the phone. */
-    suspend fun playSearch(query: String): PlayResult {
+    /** Searches [query] once and returns the tracks and artists found, for Bar to rank. Nothing plays. */
+    suspend fun searchSongs(query: String): SongSearch {
         return try {
             withTimeoutOrNull(timeoutMs) { search(query) } ?: run {
+                Logger.w("Spotify timed out", tag = "BikeMode")
+                SongSearch.Failed
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("Spotify search failed", e, tag = "BikeMode")
+            SongSearch.Failed
+        }
+    }
+
+    /** Plays [candidate] on the phone. */
+    suspend fun playSong(candidate: SongCandidate): PlayResult {
+        return try {
+            withTimeoutOrNull(timeoutMs) { playCandidate(candidate) } ?: run {
                 Logger.w("Spotify timed out", tag = "BikeMode")
                 PlayResult.Failed
             }
@@ -72,32 +89,32 @@ class SpotifyWebApi(
         }
     }
 
-    private suspend fun search(query: String): PlayResult {
+    private suspend fun playCandidate(candidate: SongCandidate): PlayResult {
         val token = accessToken() ?: return PlayResult.NotConnected
+        val request = if (candidate.isArtist) {
+            SpotifyPlayRequestDto(contextUri = candidate.uri)
+        } else {
+            SpotifyPlayRequestDto(uris = listOf(candidate.uri))
+        }
+        Logger.i("Spotify plays: $request", tag = "BikeMode")
+        return play(token, request)
+    }
+
+    private suspend fun search(query: String): SongSearch {
+        val token = accessToken() ?: return SongSearch.NotConnected
         val response = client.get("$apiUrl/search") {
             header(HttpHeaders.Authorization, "Bearer $token")
             parameter("q", query)
             parameter("type", "track,artist")
-            parameter("limit", 1)
+            parameter("limit", searchLimit)
+            // What is not available in the user's country is dropped
+            parameter("market", "from_token")
         }
         if (!response.status.isSuccess()) {
             Logger.w("Spotify search answered ${response.status}", tag = "BikeMode")
-            return PlayResult.Failed
+            return SongSearch.Failed
         }
-        val result = response.body<SpotifySearchDto>()
-        val artist = result.artists?.items?.firstOrNull { it?.uri != null }
-        val track = result.tracks?.items?.firstOrNull { it?.uri != null }
-        val request = when {
-            artist != null && (track == null || artist.name.orEmpty().trim().equals(query.trim(), ignoreCase = true)) ->
-                SpotifyPlayRequestDto(contextUri = artist.uri)
-            track != null -> SpotifyPlayRequestDto(uris = listOf(track.uri.orEmpty()))
-            else -> {
-                Logger.w("Spotify found nothing for: $query", tag = "BikeMode")
-                return PlayResult.Failed
-            }
-        }
-        Logger.i("Spotify plays: $request for: $query", tag = "BikeMode")
-        return play(token, request)
+        return SongSearch.Found(response.body<SpotifySearchDto>().toCandidates())
     }
 
     private suspend fun play(token: String, request: SpotifyPlayRequestDto): PlayResult {
@@ -172,6 +189,9 @@ class SpotifyWebApi(
         private const val tokenUrl = "https://accounts.spotify.com/api/token"
         private const val apiUrl = "https://api.spotify.com/v1"
         private const val timeoutMs = 10000L
+
+        /** The most results per type that the search answers with today. */
+        private const val searchLimit = 10
         private const val marginMs = 60000L
         private const val defaultLifetimeSeconds = 3600L
     }

@@ -26,6 +26,8 @@
     <string name="speak_app_not_found">I could not find an app called %1$s.</string>
     <string name="speak_spotify_not_connected">Spotify is not connected. Connect it in the Bike Mode settings.</string>
     <string name="speak_play_failed">I could not play that. Check that Spotify is open and try again.</string>
+    <string name="speak_song_choice">Did you mean %1$s, or %2$s? Hold the button, then say the first, the second, or no.</string>
+    <string name="speak_song_choice_help">Hold the button, then say the first, the second, or no.</string>
     <string name="speak_current_time">%1$s</string>
     <string name="speak_current_date">%1$s</string>
     <string name="speak_current_weekday">%1$s</string>

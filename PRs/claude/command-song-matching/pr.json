@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj25AGqjW9FCeAoftTug",
+  "description": "Step 3 of the voice build order: **Play the right song**.\n\n- One Spotify search (`limit=10`, `market=from_token`) returns several tracks and artists; Bar ranks them itself in the pure `SongRanker` (with `TitleNormalizer`): coverage of the spoken words by title plus artist, and of title plus artist by the words, with fuzzy word matching, no accents, no `(Remastered)`, `feat.` or `- Single Version`, and an unmatched \"by\" not held against a song. So \"Stand by Me by Ben E. King\" needs no split.\n- A clear winner plays; otherwise Bike Mode asks \"Did you mean A, or B?\" (`SongChoiceFlow`, answered with the first, the second or no, like the voice message confirmation). Command mode is silent and cannot ask, so it plays the best candidate. Nothing explaining the words at all says it could not play it.\n- An artist whose name was said still plays as an artist.\n- Unit tests for the ranker, the normaliser, the answer parser and the Bike Mode question. Thresholds (`0.3`, `0.85`, gap `0.03`, weights `0.6/0.4`) are first guesses to tune with real transcripts. Fuzzy matching uses edit distance only, no phonetic key yet.\n\nNot built or run here (CI only). The wishlist file is deleted.",
+  "testing": [
+    "In Bike Mode say 'play Dog Days Are Over by Florence and the Machine': that song plays, with no question.",
+    "Say 'play Stand by Me by Ben E. King': it plays the Ben E. King version.",
+    "Say 'play Florence and the Machine': the artist plays.",
+    "Say 'play Hello': Bike Mode asks 'Did you mean ..., or ...?'. Hold the button and say 'the second': the second song plays. Ask again and say 'no': it says Cancelled and plays nothing.",
+    "Say 'play' and a Dutch or Spanish title with a slight mis-hearing: the right song plays, or you are asked.",
+    "Use Command (long press the circle) with 'play Hello': it plays the best match silently."
+  ]
+}

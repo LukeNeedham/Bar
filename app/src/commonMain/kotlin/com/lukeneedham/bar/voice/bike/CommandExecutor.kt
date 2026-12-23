@@ -20,6 +20,7 @@ class CommandExecutor(
     private val time: CurrentTime,
     private val notes: NoteRepository,
     private val clock: ClockLauncher,
+    private val songs: SongChoiceFlow,
 ) {
 
     suspend fun execute(command: VoiceCommand) {
@@ -46,8 +47,8 @@ class CommandExecutor(
             is VoiceCommand.PlaySong -> {
                 focus.abandon()
                 delay(focusSettleMs)
-                when (music.playFromSearch(command.query)) {
-                    PlayResult.Playing -> Unit
+                when (songs.play(command.query)) {
+                    PlayResult.Playing, PlayResult.Asked -> Unit
                     PlayResult.NotConnected -> {
                         focus.requestTransient()
                         speaker.say(Phrase.SpotifyNotConnected)
