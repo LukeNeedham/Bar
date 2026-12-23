@@ -31,7 +31,7 @@ class SongChoiceFlow(
         discard()
         val candidates = when (val search = music.searchSongs(query)) {
             SongSearch.NotConnected -> return PlayResult.NotConnected
-            SongSearch.Failed -> return PlayResult.Failed
+            is SongSearch.Failed -> return PlayResult.Failed
             is SongSearch.Found -> search.candidates
         }
         return when (val match = ranker.match(query, candidates)) {

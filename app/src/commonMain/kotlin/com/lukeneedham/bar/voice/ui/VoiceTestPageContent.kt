@@ -46,6 +46,7 @@ import com.lukeneedham.bar.generated.resources.voice_test_ranking_failed
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_none
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_not_connected
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_plays
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_reason
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_score
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_title
 import com.lukeneedham.bar.voice.songs.SongCandidate
@@ -157,7 +158,10 @@ private fun Trace(trace: IntentTrace, parameters: List<Pair<String, String>>, ra
 @Composable
 private fun rankingRows(ranking: SongRankingReport): List<TestRow> = when (ranking) {
     SongRankingReport.NotConnected -> listOf(TestRow(null, stringResource(Res.string.voice_test_ranking_not_connected)))
-    SongRankingReport.Failed -> listOf(TestRow(null, stringResource(Res.string.voice_test_ranking_failed)))
+    is SongRankingReport.Failed -> listOf(
+        TestRow(null, stringResource(Res.string.voice_test_ranking_failed)),
+        TestRow(stringResource(Res.string.voice_test_ranking_reason), ranking.reason),
+    )
     is SongRankingReport.Found -> {
         val rows = ranking.ranked.take(maxRankedShown).map { scored ->
             val name = if (scored.candidate.isArtist) {

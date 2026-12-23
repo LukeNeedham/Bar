@@ -175,6 +175,7 @@
     <string name="voice_test_ranking_title">5. Spotify ranking</string>
     <string name="voice_test_ranking_not_connected">Spotify is not connected, so the song could not be searched.</string>
     <string name="voice_test_ranking_failed">Spotify could not be reached, so the song could not be searched.</string>
+    <string name="voice_test_ranking_reason">Why</string>
     <string name="voice_test_ranking_score">Explains %1$d%% of the words</string>
     <string name="voice_test_ranking_artist">%1$s (artist)</string>
     <string name="voice_test_ranking_plays">It would play: %1$s</string>

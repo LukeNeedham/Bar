@@ -61,16 +61,17 @@ class SpotifyWebApi(
 
     /** Searches [query] once and returns the tracks and artists found, for Bar to rank. Nothing plays. */
     suspend fun searchSongs(query: String): SongSearch {
+        var stage = "getting the access token"
         return try {
-            withTimeoutOrNull(timeoutMs) { search(query) } ?: run {
-                Logger.w("Spotify timed out", tag = "BikeMode")
-                SongSearch.Failed
+            withTimeoutOrNull(timeoutMs) { search(query) { stage = it } } ?: run {
+                Logger.w("Spotify timed out while $stage", tag = "BikeMode")
+                SongSearch.Failed("Timed out after ${timeoutMs / 1000} s while $stage")
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Logger.e("Spotify search failed", e, tag = "BikeMode")
-            SongSearch.Failed
+            SongSearch.Failed("${e::class.simpleName}: ${e.message}")
         }
     }
 
@@ -100,8 +101,10 @@ class SpotifyWebApi(
         return play(token, request)
     }
 
-    private suspend fun search(query: String): SongSearch {
+    /** [onStage] is told what is waited for, so that a timeout can say where it hung. */
+    private suspend fun search(query: String, onStage: (String) -> Unit): SongSearch {
         val token = accessToken() ?: return SongSearch.NotConnected
+        onStage("waiting for the search answer")
         val response = client.get("$apiUrl/search") {
             header(HttpHeaders.Authorization, "Bearer $token")
             parameter("q", query)
@@ -112,7 +115,7 @@ class SpotifyWebApi(
         }
         if (!response.status.isSuccess()) {
             Logger.w("Spotify search answered ${response.status}", tag = "BikeMode")
-            return SongSearch.Failed
+            return SongSearch.Failed("HTTP ${response.status.value} ${response.status.description}")
         }
         return SongSearch.Found(response.body<SpotifySearchDto>().toCandidates())
     }
