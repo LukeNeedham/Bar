@@ -32,6 +32,10 @@ object RecentApps {
         // The activities of each app that have been started and not yet destroyed. Swiping an app away in the system's
         // recents finishes them all, so an app with none left is no longer open, and is left out until it is opened again.
         val liveActivities = HashMap<String, MutableSet<String>>()
+        // The activities now resumed (on screen), and when each app's was resumed. The app on screen is the latest of them, which is
+        // not always the one that last paused: a pause can be reported after the next app has resumed.
+        val resumedActivities = HashMap<String, MutableSet<String>>()
+        val resumedAt = HashMap<String, Long>()
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
@@ -48,7 +52,15 @@ object RecentApps {
             val activity = event.className.orEmpty()
             if (type == activityDestroyed) live.remove(activity) else live.add(activity)
             if (type == UsageEvents.Event.ACTIVITY_RESUMED || type == UsageEvents.Event.ACTIVITY_PAUSED) {
-                lastUsed[event.packageName] = event.timeStamp
+                lastUsed[event.packageName] = maxOf(lastUsed[event.packageName] ?: 0L, event.timeStamp)
+            }
+            val resumed = resumedActivities.getOrPut(event.packageName) { HashSet() }
+            when (type) {
+                UsageEvents.Event.ACTIVITY_RESUMED -> {
+                    resumed.add(activity)
+                    resumedAt[event.packageName] = event.timeStamp
+                }
+                else -> resumed.remove(activity)
             }
         }
         val closed = lastUsed.keys.filter { liveActivities[it].isNullOrEmpty() }
@@ -58,7 +70,10 @@ object RecentApps {
             .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
             .map { it.activityInfo.packageName }
             .toSet()
-        val currentPackage = lastUsed.entries.maxByOrNull { it.value }?.key
+        val onScreen = resumedAt.filter { it.key in lastUsed && resumedActivities[it.key].orEmpty().isNotEmpty() }
+        // Between two apps nothing is resumed: then the one that last paused is the best guess.
+        val currentPackage = onScreen.entries.maxByOrNull { it.value }?.key
+            ?: lastUsed.entries.maxByOrNull { it.value }?.key
         val current = currentPackage?.takeIf { it !in launchers }?.let { appOf(packages, it) }
         val others = lastUsed.entries
             .filter { it.key !in launchers && it.key != currentPackage }

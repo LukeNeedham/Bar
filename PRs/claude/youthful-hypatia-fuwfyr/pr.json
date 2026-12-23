@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26pLLHmKiGLw3Thq3J",
+  "description": "The bar now switches apps instantly and stays in sync with the system.\n\n- **Anticipated switch:** tapping an app on the bar (or a search result, or the previous-app button) makes it the active app at once. The app it replaces moves to the front of the recents, without waiting for the system.\n- **Stale loads ignored:** until the system reports the switch (or 3 s pass), refreshes that still show the old state no longer overwrite what the bar shows, and out-of-order loads are dropped.\n- **Better sync:** the app on screen is now the one with a resumed activity, not the one whose pause was reported last, and the bar looks once more 1.5 s after a window change for late usage events.",
+  "testing": [
+    "Tap an app in the bar's recents: it should leave the recents immediately and the app you were in should take the first slot, before the app finishes opening",
+    "Tap the previous-app button repeatedly: the bar should alternate between the two apps and always show the other one in the first slot",
+    "Open an app from the search: after it opens, the app you left should be first in the recents",
+    "Switch through several apps, then wait a moment: the recents should match the order you used them in, with the previous app shown"
+  ]
+}
