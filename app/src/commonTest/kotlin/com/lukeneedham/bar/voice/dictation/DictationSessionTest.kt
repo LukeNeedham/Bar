@@ -1,12 +1,12 @@
 package com.lukeneedham.bar.voice.dictation
 
+import com.lukeneedham.bar.voice.settle
 import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.bar.voice.notes.ClipboardGateway
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
 class DictationSessionTest {
@@ -58,7 +58,7 @@ class DictationSessionTest {
         session.onTap()
         assertTrue(speech.stopRequested)
         speech.result.complete("open Spotify")
-        advanceUntilIdle()
+        settle()
 
         assertEquals(listOf("open Spotify"), fields.inserted)
         assertEquals(emptyList(), clipboard.copied)
@@ -75,7 +75,7 @@ class DictationSessionTest {
         session.onTap()
         fields.focused = FieldRef("b")
         speech.result.complete("hello")
-        advanceUntilIdle()
+        settle()
 
         assertEquals(emptyList(), fields.inserted)
         assertEquals(listOf("hello"), clipboard.copied)
@@ -91,7 +91,7 @@ class DictationSessionTest {
         session.onTap()
         fields.focused = field
         speech.result.complete("hello")
-        advanceUntilIdle()
+        settle()
 
         assertEquals(listOf("hello"), clipboard.copied)
     }
@@ -104,7 +104,7 @@ class DictationSessionTest {
 
         session.onTap()
         session.cancel()
-        advanceUntilIdle()
+        settle()
 
         assertEquals(emptyList(), fields.inserted)
         assertEquals(DictationPhase.Idle, session.state.value.phase)
