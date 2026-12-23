@@ -48,6 +48,6 @@ private fun VoiceTestPageScreenshot() {
         ),
     )
     AppTheme {
-        VoiceTestPageContent(state = state, onChoose = {}, onMicTap = {}, onBack = {})
+        VoiceTestPageContent(state = state, onChoose = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
     }
 }

@@ -193,6 +193,8 @@
     <string name="voice_test_result_llm">No command matched: the text would be sent to the language model.</string>
     <string name="voice_test_result_no_parameters">This command has no parameters.</string>
 
+    <string name="voice_test_retry">Search Spotify again</string>
+    <string name="voice_test_ranking_retrying">Searching Spotify again…</string>
     <string name="voice_test_ranking_title">5. Spotify ranking</string>
     <string name="voice_test_ranking_not_connected">Spotify is not connected, so the song could not be searched.</string>
     <string name="voice_test_ranking_failed">Spotify could not be reached, so the song could not be searched.</string>

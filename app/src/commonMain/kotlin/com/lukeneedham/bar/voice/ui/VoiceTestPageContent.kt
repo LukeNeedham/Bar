@@ -47,6 +47,7 @@ import com.lukeneedham.bar.generated.resources.voice_test_ranking_none
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_not_connected
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_plays
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_reason
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_retrying
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_score
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_title
 import com.lukeneedham.bar.voice.songs.SongCandidate
@@ -64,6 +65,7 @@ import com.lukeneedham.bar.generated.resources.voice_test_engine_title
 import com.lukeneedham.bar.generated.resources.voice_test_failed_no_fallback
 import com.lukeneedham.bar.generated.resources.voice_test_failed_reason
 import com.lukeneedham.bar.generated.resources.voice_test_failed_title
+import com.lukeneedham.bar.voice.ui.components.RetryIconButton
 import com.lukeneedham.bar.voice.ui.components.SpeechChoiceSelector
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import com.lukeneedham.bar.ui.theme.AppTheme
@@ -79,7 +81,13 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** All of the page's UI. `internal`: the screenshots of the app use it too. */
 @Composable
-internal fun VoiceTestPageContent(state: VoiceTestUiState, onChoose: (SpeechChoice) -> Unit, onMicTap: () -> Unit, onBack: () -> Unit) {
+internal fun VoiceTestPageContent(
+    state: VoiceTestUiState,
+    onChoose: (SpeechChoice) -> Unit,
+    onMicTap: () -> Unit,
+    onRetryRanking: () -> Unit,
+    onBack: () -> Unit,
+) {
     val theme = AppTheme.current
     Column(
         modifier = Modifier
@@ -138,7 +146,7 @@ internal fun VoiceTestPageContent(state: VoiceTestUiState, onChoose: (SpeechChoi
                 ),
             )
 
-            is VoiceTestOutcome.Heard -> Trace(outcome.choice, outcome.model, outcome.trace, outcome.parameters, outcome.ranking)
+            is VoiceTestOutcome.Heard -> Trace(outcome.choice, outcome.model, outcome.trace, outcome.parameters, outcome.ranking, state.isRetryingRanking, onRetryRanking)
         }
         AppButton(text = stringResource(Res.string.voice_test_back), onClick = onBack)
     }
@@ -168,7 +176,7 @@ private fun Status(text: String) {
 
 /** The steps: what was heard, what was cleaned off it, the phrases that fitted, what came out and, for a song, how Spotify's results were ranked. */
 @Composable
-private fun Trace(choice: SpeechChoice, model: String?, trace: IntentTrace, parameters: List<Pair<String, String>>, ranking: SongRankingReport?) {
+private fun Trace(choice: SpeechChoice, model: String?, trace: IntentTrace, parameters: List<Pair<String, String>>, ranking: SongRankingReport?, isRetrying: Boolean, onRetryRanking: () -> Unit) {
     TestSectionCard(
         title = stringResource(Res.string.voice_test_heard_title),
         rows = listOf(
@@ -201,7 +209,23 @@ private fun Trace(choice: SpeechChoice, model: String?, trace: IntentTrace, para
         result += TestRow(label = null, value = stringResource(Res.string.voice_test_result_no_parameters))
     }
     TestSectionCard(title = stringResource(Res.string.voice_test_result_title), rows = result)
-    if (ranking != null) TestSectionCard(title = stringResource(Res.string.voice_test_ranking_title), rows = rankingRows(ranking))
+    if (ranking != null) {
+        // A failed request, or Spotify not connected yet, can be sent again
+        val canRetry = ranking is SongRankingReport.Failed || ranking is SongRankingReport.NotConnected
+        TestSectionCard(
+            title = stringResource(Res.string.voice_test_ranking_title),
+            rows = if (isRetrying) {
+                listOf(TestRow(label = null, value = stringResource(Res.string.voice_test_ranking_retrying)))
+            } else {
+                rankingRows(ranking)
+            },
+            action = if (canRetry && !isRetrying) {
+                { RetryIconButton(onClick = onRetryRanking) }
+            } else {
+                null
+            },
+        )
+    }
 }
 
 /** The best results of the search with their scores, and what Bar would do with them. */
@@ -291,6 +315,7 @@ private fun Preview() {
             ),
             onChoose = {},
             onMicTap = {},
+            onRetryRanking = {},
             onBack = {},
         )
     }
@@ -300,7 +325,7 @@ private fun Preview() {
 @Composable
 private fun PreviewListening() {
     AppTheme {
-        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onMicTap = {}, onBack = {})
+        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
     }
 }
 
@@ -316,6 +341,38 @@ private fun PreviewFailed() {
             ),
             onChoose = {},
             onMicTap = {},
+            onRetryRanking = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRankingFailed() {
+    val query = "dog days are over"
+    val command = VoiceCommand.PlaySong(query)
+    AppTheme {
+        VoiceTestPageContent(
+            state = VoiceTestUiState(
+                outcome = VoiceTestOutcome.Heard(
+                    choice = SpeechChoice.Groq,
+                    model = "whisper-large-v3-turbo",
+                    trace = IntentTrace(
+                        transcript = "play $query",
+                        normalized = "play $query",
+                        politeRemoved = emptyList(),
+                        text = "play $query",
+                        attempts = listOf(IntentAttempt(CommandAction.playSong, "play {query}", query, query, command)),
+                        command = command,
+                    ),
+                    parameters = listOf("query" to query),
+                    ranking = SongRankingReport.Failed("Timed out after 10 s while getting the access token"),
+                ),
+            ),
+            onChoose = {},
+            onMicTap = {},
+            onRetryRanking = {},
             onBack = {},
         )
     }

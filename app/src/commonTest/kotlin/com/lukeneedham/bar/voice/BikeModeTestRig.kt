@@ -190,9 +190,12 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         /** What a search answers with, whatever was asked. */
         var candidates = listOf(SongCandidate("spotify:artist:1", "Daft Punk", "", isArtist = true))
 
+        /** When set, the search answers with this instead of [candidates]. */
+        var searchAnswer: SongSearch? = null
+
         override suspend fun searchSongs(query: String): SongSearch {
             calls += "search $query"
-            return SongSearch.Found(candidates)
+            return searchAnswer ?: SongSearch.Found(candidates)
         }
 
         override suspend fun play(candidate: SongCandidate): PlayResult {
