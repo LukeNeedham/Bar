@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.DisplayMetrics
 import android.view.Choreographer
@@ -79,6 +80,13 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var edgeBarHeight = 0
     private var refreshQueued = false
+    private val settleRefresh = Runnable { refreshApps() }
+    private var refreshSequence = 0
+    /** The app on screen, as the bar shows it (anticipated from a tap, or loaded from the system). */
+    private var currentApp: RecentApps.App? = null
+    /** The package a tap on the bar switched to, until the system reports it too, or [pendingUntil] passes. */
+    private var pendingPackage: String? = null
+    private var pendingUntil = 0L
 
     private val forceStopper = ForceStopper(this)
     private var menuView: ComposeWindowView? = null
@@ -588,7 +596,25 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             Logger.i("switching to ${app.packageName}")
         } catch (e: RuntimeException) {
             Logger.w("could not switch to ${app.packageName}", e)
+            return
         }
+        anticipate(app)
+    }
+
+    /**
+     * Shows [app] as the one on screen at once, without waiting for the system to report the switch: the app it replaces moves to the
+     * front of the recents. Until the system's own state agrees (or [pendingMs] has passed) loads that still show the old state are ignored.
+     */
+    private fun anticipate(app: RecentApps.App) {
+        val bar = navBar ?: return
+        if (app.packageName == currentApp?.packageName) return
+        recentApps = (listOfNotNull(currentApp) + recentApps.filter { it.packageName != app.packageName }).take(appsMax)
+        currentApp = app
+        pendingPackage = app.packageName
+        pendingUntil = SystemClock.uptimeMillis() + pendingMs
+        bar.setApps(recentApps.take(recentsMax))
+        if (searchPanel != null) showMatches(searchPanel?.query().orEmpty())
+        scheduleRefresh()
     }
 
     /** Reloads the apps on the bar a moment after the last change on screen. */
@@ -603,6 +629,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private fun refreshApps() {
         if (navBar == null) return
+        val sequence = ++refreshSequence
         Thread {
             val recents = try {
                 RecentApps.load(this, appsMax)
@@ -611,8 +638,22 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                 return@Thread
             }
             handler.post {
+                // A newer load is on its way, so this one may already be out of date.
+                if (sequence != refreshSequence) return@post
+                val pending = pendingPackage
+                if (pending != null) {
+                    if (recents.current?.packageName == pending || SystemClock.uptimeMillis() > pendingUntil) {
+                        pendingPackage = null
+                    } else {
+                        // The system has not reported the switch yet: keep what the bar anticipated and look again shortly.
+                        scheduleRefresh()
+                        return@post
+                    }
+                }
                 recentApps = recents.others
+                currentApp = recents.current
                 navBar?.setApps(recents.others.take(recentsMax))
+                if (searchPanel != null) showMatches(searchPanel?.query().orEmpty())
             }
         }.start()
     }
@@ -631,6 +672,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             updateMic()
             lockScreen.checkSoon()
             scheduleRefresh()
+            // The system's usage events can arrive after the window change: look once more when they have settled.
+            handler.removeCallbacks(settleRefresh)
+            handler.postDelayed(settleRefresh, settleMs)
         }
     }
 
@@ -659,6 +703,10 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
         const val defaultBarDp = 48
         const val refreshMs = 400L
+        /** How long after the last window change the bar looks once more, for usage events that came late. */
+        const val settleMs = 1500L
+        /** How long an anticipated switch is kept while the system has not reported it. */
+        const val pendingMs = 3000L
         /** How long the keyboard takes to slide in or out. */
         const val slideMs = 220L
         /** Only the four most recent apps other than the one on screen are on the bar. */
