@@ -6,6 +6,7 @@ data class SongCandidate(
     val title: String,
     val artist: String,
     val isArtist: Boolean = false,
+) {
 
     /** How it is said aloud: "Stand by Me by Ben E. King", or just the name of an artist. */
     val spoken: String get() = if (isArtist || artist.isBlank()) title else "$title by $artist"
