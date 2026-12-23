@@ -1,0 +1,19 @@
+package com.lukeneedham.bar.voice.songs
+
+import com.lukeneedham.bar.voice.bike.MusicController
+
+/** Searches and ranks a play query exactly as playing it does, and keeps the scores. Plays nothing. */
+class SongRankingExplainer(
+    private val music: MusicController,
+    private val ranker: SongRanker,
+) {
+
+    suspend fun explain(query: String): SongRankingReport = when (val search = music.searchSongs(query)) {
+        SongSearch.NotConnected -> SongRankingReport.NotConnected
+        is SongSearch.Failed -> SongRankingReport.Failed(search.reason)
+        is SongSearch.Found -> SongRankingReport.Found(
+            ranked = ranker.rank(query, search.candidates),
+            match = ranker.match(query, search.candidates),
+        )
+    }
+}

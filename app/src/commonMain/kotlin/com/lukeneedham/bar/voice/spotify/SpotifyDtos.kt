@@ -26,6 +26,12 @@ data class SpotifyItemsDto(
 data class SpotifyItemDto(
     val uri: String? = null,
     val name: String? = null,
+    val artists: List<SpotifyArtistDto?>? = null,
+)
+
+@Serializable
+data class SpotifyArtistDto(
+    val name: String? = null,
 )
 
 @Serializable

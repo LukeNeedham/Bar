@@ -8,6 +8,7 @@ import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.permission.Permission
 import com.lukeneedham.bar.voice.permission.PermissionsGateway
 import com.lukeneedham.bar.voice.spotify.SpotifyAccount
+import com.lukeneedham.bar.voice.usage.SpeechUsageRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,7 @@ class VoiceSettingsViewModel(
     private val permissions: PermissionsGateway,
     private val bikeMode: BikeModeController,
     private val spotify: SpotifyAccount,
+    private val usage: SpeechUsageRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VoiceSettingsUiState(permissions = permissionItems()))
@@ -35,6 +37,13 @@ class VoiceSettingsViewModel(
             val saved = settingsRepository.load()
             _uiState.update { it.copy(settings = saved) }
         }
+        viewModelScope.launch {
+            usage.totals.collect { totals -> _uiState.update { it.copy(usage = totals) } }
+        }
+    }
+
+    fun onResetUsage() {
+        viewModelScope.launch { usage.reset() }
     }
 
     /** The user may have granted something in the system screen: look again. */

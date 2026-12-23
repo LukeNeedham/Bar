@@ -30,6 +30,7 @@ class BikeModeController(
     private val executor: CommandExecutor,
     private val contacts: ContactResolver,
     private val messages: VoiceMessageFlow,
+    private val songs: SongChoiceFlow,
     private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow(BikeModeState.Inactive)
@@ -89,7 +90,7 @@ class BikeModeController(
     fun onTrigger() {
         clearTaps()
         when (_state.value) {
-            BikeModeState.IdleMusic -> startRecording(if (messages.hasPending) RecordingKind.Confirmation else RecordingKind.Command)
+            BikeModeState.IdleMusic -> startRecording(answerKind())
             BikeModeState.Recording -> stopRecording()
             BikeModeState.ExecutingAction -> interrupt()
             BikeModeState.Processing, BikeModeState.Inactive -> Unit
@@ -110,6 +111,7 @@ class BikeModeController(
         player.stop()
         signal.cancel()
         messages.discard()
+        songs.discard()
         focus.abandon()
         headset.stop()
     }
@@ -127,6 +129,13 @@ class BikeModeController(
         speech.start()
         job = scope.launch { onTranscript(speech.awaitResult()) }
         return true
+    }
+
+    /** What the next recording is for: the answer to a question that waits, else a command. */
+    private fun answerKind(): RecordingKind = when {
+        songs.hasPending -> RecordingKind.SongChoice
+        messages.hasPending -> RecordingKind.Confirmation
+        else -> RecordingKind.Command
     }
 
     private suspend fun recordMessage() {
@@ -147,7 +156,7 @@ class BikeModeController(
         job?.cancel()
         speaker.stop()
         player.stop()
-        startRecording(if (messages.hasPending) RecordingKind.Confirmation else RecordingKind.Command)
+        startRecording(answerKind())
     }
 
     private suspend fun onTranscript(text: String?) {
@@ -157,7 +166,9 @@ class BikeModeController(
             return
         }
         Logger.d("Heard: $text", tag = "BikeMode")
-        if (kind == RecordingKind.Confirmation) {
+        if (kind == RecordingKind.SongChoice) {
+            runAction { songs.handle(text) }
+        } else if (kind == RecordingKind.Confirmation) {
             runAction { if (messages.handle(confirmationParser.parse(text))) recordMessage() }
         } else {
             val command = intentParser.parse(text)

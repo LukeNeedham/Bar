@@ -21,6 +21,11 @@ import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.bike.RecordedMessage
 import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.bike.SignalSender
+import com.lukeneedham.bar.voice.bike.SongChoiceFlow
+import com.lukeneedham.bar.voice.bike.SongChoiceParser
+import com.lukeneedham.bar.voice.songs.SongCandidate
+import com.lukeneedham.bar.voice.songs.SongRanker
+import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
@@ -60,7 +65,8 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     init {
         val player = FakePlayer()
         val contacts = ContactResolver(settings)
-        val executor = CommandExecutor(music, navigation, apps, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes, clock)
+        val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser())
+        val executor = CommandExecutor(music, navigation, apps, FakeForeground(), FakeLlm(), speaker, focus, contacts, time, notes, clock, songs)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
         session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), executor, scope)
         controller = BikeModeController(
@@ -77,6 +83,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
             executor = executor,
             contacts = contacts,
             messages = messages,
+            songs = songs,
             scope = scope,
         )
     }
@@ -180,8 +187,19 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
             calls += "toggle"
         }
 
-        override suspend fun playFromSearch(query: String): PlayResult {
-            calls += "play $query"
+        /** What a search answers with, whatever was asked. */
+        var candidates = listOf(SongCandidate("spotify:artist:1", "Daft Punk", "", isArtist = true))
+
+        /** When set, the search answers with this instead of [candidates]. */
+        var searchAnswer: SongSearch? = null
+
+        override suspend fun searchSongs(query: String): SongSearch {
+            calls += "search $query"
+            return searchAnswer ?: SongSearch.Found(candidates)
+        }
+
+        override suspend fun play(candidate: SongCandidate): PlayResult {
+            calls += "play ${candidate.title}"
             return PlayResult.Playing
         }
     }

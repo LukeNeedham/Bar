@@ -26,6 +26,8 @@
     <string name="speak_app_not_found">I could not find an app called %1$s.</string>
     <string name="speak_spotify_not_connected">Spotify is not connected. Connect it in the Bike Mode settings.</string>
     <string name="speak_play_failed">I could not play that. Check that Spotify is open and try again.</string>
+    <string name="speak_song_choice">Did you mean %1$s, or %2$s? Hold the button, then say the first, the second, or no.</string>
+    <string name="speak_song_choice_help">Hold the button, then say the first, the second, or no.</string>
     <string name="speak_current_time">%1$s</string>
     <string name="speak_current_date">%1$s</string>
     <string name="speak_current_weekday">%1$s</string>
@@ -139,6 +141,69 @@
     <string name="permission_grant">Grant</string>
 
     <string name="permission_granted">Granted</string>
+
+    <string name="settings_test_voice">Test voice commands</string>
+
+    <string name="usage_title">Speech usage</string>
+    <string name="usage_empty">Nothing has been sent to a speech service yet.</string>
+    <string name="usage_model">%1$s, %2$s</string>
+    <string name="usage_requests">%1$d requests, %2$s minutes of audio</string>
+    <string name="usage_tokens">%1$s tokens in, %2$s tokens out</string>
+    <string name="usage_cost">About $%1$s</string>
+    <string name="usage_cost_unknown">The price of this model is not known</string>
+    <string name="usage_total">All together: about $%1$s</string>
+    <string name="usage_note">These are estimates: the services report tokens or audio length, and Bar multiplies them by prices written in the app, which can be out of date. The on-device recognizer is free and not counted.</string>
+    <string name="usage_reset">Reset usage</string>
+
+    <string name="voice_test_title">Test voice commands</string>
+
+    <string name="voice_test_intro">Press the button, say a command, press it again. Nothing is carried out: you only see how the words were understood.</string>
+
+    <string name="voice_test_engine_title">Speech engine</string>
+    <string name="voice_test_choice_open_ai">OpenAI</string>
+    <string name="voice_test_choice_groq">Groq</string>
+    <string name="voice_test_choice_on_device">On-device</string>
+    <string name="voice_test_engine_cloud">Sends the audio to this service with the model %1$s. Only this engine is used: if it fails you see the error, nothing else takes over.</string>
+    <string name="voice_test_engine_device">The phone\'s own recognizer, with no network. Only this engine is used: if it cannot run you see the error, nothing else takes over.</string>
+    <string name="voice_test_engine_label">Engine</string>
+    <string name="voice_test_failed_title">The engine failed</string>
+    <string name="voice_test_failed_reason">Error</string>
+    <string name="voice_test_failed_no_fallback">No other engine was tried.</string>
+    <string name="voice_test_mic_start">Start listening</string>
+    <string name="voice_test_mic_stop">Stop listening</string>
+    <string name="voice_test_status_listening">Listening…</string>
+    <string name="voice_test_status_working">Waiting for the text…</string>
+    <string name="voice_test_nothing_heard">Nothing was understood. Try again.</string>
+    <string name="voice_test_back">Back</string>
+
+    <string name="voice_test_heard_title">1. What was heard</string>
+    <string name="voice_test_cleaned_title">2. Cleaned up</string>
+    <string name="voice_test_cleaned_normalized">Lower case, no punctuation</string>
+    <string name="voice_test_cleaned_polite">Polite words cut off</string>
+    <string name="voice_test_cleaned_text">Text that is matched</string>
+    <string name="voice_test_attempts_title">3. Phrases that fitted</string>
+    <string name="voice_test_attempts_none">No phrase of the command book fits this text.</string>
+    <string name="voice_test_phrase">Command: %1$s</string>
+    <string name="voice_test_slot_raw">Filled in the slot</string>
+    <string name="voice_test_slot_cleaned">Slot after the cleaning of the command</string>
+    <string name="voice_test_attempt_accepted">Accepted: this is the command.</string>
+    <string name="voice_test_attempt_rejected">Rejected: the slot is empty or could not be read, so the next phrase was tried.</string>
+    <string name="voice_test_result_title">4. Result</string>
+    <string name="voice_test_result_command">Command</string>
+    <string name="voice_test_result_llm">No command matched: the text would be sent to the language model.</string>
+    <string name="voice_test_result_no_parameters">This command has no parameters.</string>
+
+    <string name="voice_test_retry">Search Spotify again</string>
+    <string name="voice_test_ranking_retrying">Searching Spotify again…</string>
+    <string name="voice_test_ranking_title">5. Spotify ranking</string>
+    <string name="voice_test_ranking_not_connected">Spotify is not connected, so the song could not be searched.</string>
+    <string name="voice_test_ranking_failed">Spotify could not be reached, so the song could not be searched.</string>
+    <string name="voice_test_ranking_reason">Why</string>
+    <string name="voice_test_ranking_score">Explains %1$d%% of the words</string>
+    <string name="voice_test_ranking_artist">%1$s (artist)</string>
+    <string name="voice_test_ranking_plays">It would play: %1$s</string>
+    <string name="voice_test_ranking_asks">It would ask: Did you mean %1$s, or %2$s?</string>
+    <string name="voice_test_ranking_none">Nothing explains the words: it would say it could not play that.</string>
 
     <string name="commands_title">Voice commands</string>
 

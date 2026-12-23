@@ -58,6 +58,10 @@ import kotlinx.coroutines.CoroutineScope
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
+import com.lukeneedham.bar.voice.platform.DataStoreSpeechUsageRepository
+import com.lukeneedham.bar.voice.usage.SpeechUsageRepository
+import com.lukeneedham.bar.voice.whisper.ExplicitSpeechToText
+import com.lukeneedham.bar.voice.whisper.ReportingSpeechToText
 import org.koin.dsl.module
 
 /** The Android side of the ports that the voice commands are written against. */
@@ -73,9 +77,14 @@ object AndroidVoiceModule {
         single<SpeechToText>(named(KoinQualifier.phoneDictationSpeech)) {
             AndroidSpeechToText(androidContext(), get(), playsCue = false, endsOnTimeout = false)
         }
+        single<ReportingSpeechToText>(named(KoinQualifier.onDeviceTestSpeech)) {
+            AndroidSpeechToText(androidContext(), get(), playsCue = false, onDeviceOnly = true)
+        }
+        single { ExplicitSpeechToText(get(), get<WhisperClient>(), get(), get(named(KoinQualifier.onDeviceTestSpeech)), get()) }
         factory<AudioRecorder> { AndroidAudioRecorder() }
         single<NetworkStatus> { AndroidNetworkStatus(androidContext()) }
-        single { WhisperClient(get(), WhisperJson.json) }
+        single<SpeechUsageRepository> { DataStoreSpeechUsageRepository(androidContext()) }
+        single { WhisperClient(get(), WhisperJson.json, get()) }
         single<RecordingCue> { ListeningRecordingCue(get()) }
         single<SpeechToText> {
             WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(named(KoinQualifier.phoneSpeech)), get(), get<RecordingCue>())

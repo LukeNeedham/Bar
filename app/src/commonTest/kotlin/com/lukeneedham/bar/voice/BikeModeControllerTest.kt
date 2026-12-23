@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeModeState
 import com.lukeneedham.bar.voice.bike.Phrase
+import com.lukeneedham.bar.voice.songs.SongCandidate
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -137,7 +138,46 @@ class BikeModeControllerTest {
         rig.controller.onTrigger()
         rig.speech.result.complete("play Daft Punk")
         advanceUntilIdle()
-        assertEquals(listOf("play daft punk"), rig.music.calls)
+        assertEquals(listOf("search daft punk", "play Daft Punk"), rig.music.calls)
+    }
+
+    @Test
+    fun whenTwoSongsAreAsCloseItAsksAndPlaysTheOneAnsweredWith() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.music.candidates = listOf(
+            SongCandidate("spotify:track:1", "Hello", "Adele"),
+            SongCandidate("spotify:track:2", "Hello", "Lionel Richie"),
+        )
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("play hello")
+        advanceUntilIdle()
+        assertEquals(listOf(Phrase.SongChoice), rig.speaker.said)
+        assertEquals(listOf("search hello"), rig.music.calls)
+
+        rig.controller.onTrigger()
+        rig.speech.result.complete("the second one")
+        advanceUntilIdle()
+        assertEquals(listOf("search hello", "play Hello"), rig.music.calls)
+        assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
+    }
+
+    @Test
+    fun sayingNoToTheQuestionPlaysNothing() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.music.candidates = listOf(
+            SongCandidate("spotify:track:1", "Hello", "Adele"),
+            SongCandidate("spotify:track:2", "Hello", "Lionel Richie"),
+        )
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("play hello")
+        advanceUntilIdle()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("no")
+        advanceUntilIdle()
+        assertEquals(listOf("search hello"), rig.music.calls)
+        assertEquals(listOf(Phrase.SongChoice, Phrase.Cancelled), rig.speaker.said)
     }
 
     @Test

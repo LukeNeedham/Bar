@@ -1,0 +1,15 @@
+package com.lukeneedham.bar.voice.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+
+/** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
+@Composable
+fun VoiceTestPage(onBack: () -> Unit) {
+    val viewModel = koinViewModel<VoiceTestViewModel>()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    VoiceTestPageContent(state = state, onChoose = viewModel::onChoose, onMicTap = viewModel::onMicTap, onRetryRanking = viewModel::onRetryRanking, onBack = onBack)
+}

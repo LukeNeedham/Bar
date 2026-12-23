@@ -32,6 +32,8 @@ import com.lukeneedham.bar.generated.resources.speak_recording_for
 import com.lukeneedham.bar.generated.resources.speak_send_failed
 import com.lukeneedham.bar.generated.resources.speak_sending
 import com.lukeneedham.bar.generated.resources.speak_sent
+import com.lukeneedham.bar.generated.resources.speak_song_choice
+import com.lukeneedham.bar.generated.resources.speak_song_choice_help
 import com.lukeneedham.bar.generated.resources.speak_spotify_not_connected
 import org.jetbrains.compose.resources.StringResource
 
@@ -54,6 +56,8 @@ enum class Phrase(val resource: StringResource) {
     AppNotFound(Res.string.speak_app_not_found),
     SpotifyNotConnected(Res.string.speak_spotify_not_connected),
     PlayFailed(Res.string.speak_play_failed),
+    SongChoice(Res.string.speak_song_choice),
+    SongChoiceHelp(Res.string.speak_song_choice_help),
     CurrentTime(Res.string.speak_current_time),
     CurrentDate(Res.string.speak_current_date),
     CurrentWeekday(Res.string.speak_current_weekday),

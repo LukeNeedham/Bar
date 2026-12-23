@@ -1,5 +1,8 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.songs.SongCandidate
+import com.lukeneedham.bar.voice.songs.SongSearch
+
 /** The music app (Spotify, or whichever session is active). */
 interface MusicController {
     fun pause()
@@ -20,6 +23,9 @@ interface MusicController {
     /** What a press of the play/pause button does: pause if it plays, play if not. */
     fun togglePlayPause()
 
-    /** Searches [query] and starts playing the best match, without opening the music app. */
-    suspend fun playFromSearch(query: String): PlayResult
+    /** Searches [query] and returns the candidates, in the order of the music app. Nothing plays. */
+    suspend fun searchSongs(query: String): SongSearch
+
+    /** Starts playing [candidate], without opening the music app. */
+    suspend fun play(candidate: SongCandidate): PlayResult
 }

@@ -4,6 +4,7 @@ import com.lukeneedham.bar.voice.bike.BikeSettings
 
 /** Where and how a recording is sent: the settings with their defaults filled in. */
 data class WhisperEndpoint(
+    val provider: WhisperProvider,
     val baseUrl: String,
     val model: String,
     val apiKey: String,
@@ -11,10 +12,14 @@ data class WhisperEndpoint(
     val language: String?,
 )
 
-/** The endpoint of the selected speech service. */
-fun BikeSettings.toWhisperEndpoint() = WhisperEndpoint(
-    baseUrl = activeProfile.baseUrl.trim().ifEmpty { whisperProvider.defaultBaseUrl }.trimEnd('/'),
-    model = activeProfile.model.trim().ifEmpty { whisperProvider.defaultModel },
-    apiKey = activeProfile.apiKey.trim(),
-    language = whisperLanguage.trim().ifEmpty { null },
-)
+/** The endpoint of [provider], by default the selected speech service. */
+fun BikeSettings.toWhisperEndpoint(provider: WhisperProvider = whisperProvider): WhisperEndpoint {
+    val saved = profile(provider)
+    return WhisperEndpoint(
+        provider = provider,
+        baseUrl = saved.baseUrl.trim().ifEmpty { provider.defaultBaseUrl }.trimEnd('/'),
+        model = saved.model.trim().ifEmpty { provider.defaultModel },
+        apiKey = saved.apiKey.trim(),
+        language = whisperLanguage.trim().ifEmpty { null },
+    )
+}

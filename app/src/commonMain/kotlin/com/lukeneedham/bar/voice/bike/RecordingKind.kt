@@ -5,4 +5,7 @@ enum class RecordingKind {
     Command,
     VoiceMessage,
     Confirmation,
+
+    /** The answer to "Did you mean A, or B?" when asking which song to play. */
+    SongChoice,
 }

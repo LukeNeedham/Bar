@@ -8,6 +8,7 @@ import com.lukeneedham.bar.voice.ui.BikeModePage
 import com.lukeneedham.bar.voice.ui.CommandsPage
 import com.lukeneedham.bar.voice.ui.NotesPage
 import com.lukeneedham.bar.voice.ui.VoiceSettingsPage
+import com.lukeneedham.bar.voice.ui.VoiceTestPage
 import com.lukeneedham.common.ui.CrashesPage
 import com.lukeneedham.common.ui.DebugPage
 import com.lukeneedham.common.ui.LogsPage
@@ -31,11 +32,14 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
 
         Route.VoiceSettings -> VoiceSettingsPage(
             onOpenCommands = { navigateTo(Route.Commands) },
+            onOpenVoiceTest = { navigateTo(Route.VoiceTest) },
             onOpenNotes = { navigateTo(Route.Notes) },
             onOpenBikeMode = { navigateTo(Route.BikeMode) },
         )
 
         Route.Commands -> CommandsPage(onBack = ::onBack)
+
+        Route.VoiceTest -> VoiceTestPage(onBack = ::onBack)
 
         Route.Notes -> NotesPage(onBack = ::onBack)
 

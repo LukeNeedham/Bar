@@ -10,6 +10,11 @@ import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.SilentSpeaker
+import com.lukeneedham.bar.voice.bike.SongChoiceFlow
+import com.lukeneedham.bar.voice.bike.SongChoiceParser
+import com.lukeneedham.bar.voice.songs.SongRanker
+import com.lukeneedham.bar.voice.songs.SongRankingExplainer
+import com.lukeneedham.bar.voice.songs.TitleNormalizer
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
@@ -19,6 +24,8 @@ import com.lukeneedham.bar.voice.bike.CommandSheetBuilder
 import com.lukeneedham.bar.voice.ui.BikeModeViewModel
 import com.lukeneedham.bar.voice.ui.CommandsViewModel
 import com.lukeneedham.bar.voice.ui.NotesViewModel
+import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
+import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
@@ -36,10 +43,18 @@ object VoiceKoinModules {
         single<CurrentTime> { SystemCurrentTime() }
         singleOf(::CommandExecutor)
         singleOf(::VoiceMessageFlow)
+        singleOf(::TitleNormalizer)
+        singleOf(::SongRanker)
+        singleOf(::SongRankingExplainer)
+        singleOf(::SongChoiceParser)
+        single { SongChoiceFlow(get(), get(), get(), get(), get()) }
         singleOf(::BikeModeController)
         single<Speaker>(named(KoinQualifier.silentSpeaker)) { SilentSpeaker() }
         single(named(KoinQualifier.commandExecutor)) {
-            CommandExecutor(get(), get(), get(), get(), get(), get(named(KoinQualifier.silentSpeaker)), get(), get(), get(), get(), get())
+            CommandExecutor(
+                get(), get(), get(), get(), get(), get(named(KoinQualifier.silentSpeaker)), get(), get(), get(), get(), get(),
+                SongChoiceFlow(get(), get(named(KoinQualifier.silentSpeaker)), get(), get(), get(), asks = false),
+            )
         }
         single(named(KoinQualifier.commandMessages)) { VoiceMessageFlow(get(), get(named(KoinQualifier.silentSpeaker)), get(), get()) }
         single {
@@ -64,6 +79,8 @@ object VoiceKoinModules {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
+        viewModelOf(::VoiceTestViewModel)
+        singleOf(::VoiceCommandParameters)
         singleOf(::CommandSheetBuilder)
         viewModelOf(::NotesViewModel)
     }

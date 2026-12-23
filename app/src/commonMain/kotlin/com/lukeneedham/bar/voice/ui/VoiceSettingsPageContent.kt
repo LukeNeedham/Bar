@@ -25,6 +25,7 @@ import com.lukeneedham.bar.generated.resources.engine_phone
 import com.lukeneedham.bar.generated.resources.engine_whisper
 import com.lukeneedham.bar.generated.resources.settings_command_engine
 import com.lukeneedham.bar.generated.resources.settings_commands
+import com.lukeneedham.bar.generated.resources.settings_test_voice
 import com.lukeneedham.bar.generated.resources.settings_dictate_engine
 import com.lukeneedham.bar.generated.resources.mic_plain
 import com.lukeneedham.bar.generated.resources.mic_voice_recognition
@@ -57,6 +58,7 @@ import com.lukeneedham.bar.voice.whisper.MicSource
 import com.lukeneedham.bar.voice.whisper.SpeechEngine
 import com.lukeneedham.bar.voice.whisper.WhisperProvider
 import com.lukeneedham.bar.voice.ui.components.AppButton
+import com.lukeneedham.bar.voice.ui.components.SpeechUsageCard
 import com.lukeneedham.bar.voice.ui.components.AppTextField
 import com.lukeneedham.bar.voice.ui.components.PermissionRow
 import com.lukeneedham.bar.ui.theme.AppTheme
@@ -68,12 +70,14 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun VoiceSettingsPageContent(
     state: VoiceSettingsUiState,
     onOpenCommands: () -> Unit,
+    onOpenVoiceTest: () -> Unit,
     onOpenNotes: () -> Unit,
     onStartBikeMode: () -> Unit,
     onGrant: (Permission) -> Unit,
     onOpenAppInfo: () -> Unit,
     onConnectSpotify: () -> Unit,
     onSettingsChange: (BikeSettings) -> Unit,
+    onResetUsage: () -> Unit,
 ) {
     val theme = AppTheme.current
     val settings = state.settings
@@ -98,6 +102,7 @@ internal fun VoiceSettingsPageContent(
         )
         AppButton(text = stringResource(Res.string.settings_start), onClick = onStartBikeMode)
         AppButton(text = stringResource(Res.string.settings_commands), onClick = onOpenCommands)
+        AppButton(text = stringResource(Res.string.settings_test_voice), onClick = onOpenVoiceTest)
         AppButton(text = stringResource(Res.string.settings_notes), onClick = onOpenNotes)
         if (state.isHeadsetMissing) {
             BasicText(
@@ -180,6 +185,8 @@ internal fun VoiceSettingsPageContent(
             onValueChange = { onSettingsChange(settings.copy(whisperLanguage = it)) },
         )
 
+        SpeechUsageCard(totals = state.usage, onReset = onResetUsage)
+
         SectionTitle(stringResource(Res.string.settings_aliases))
         BasicText(
             text = stringResource(Res.string.settings_aliases_help),
@@ -260,12 +267,14 @@ private fun Preview() {
                 settings = BikeSettings(aliasesText = "judith = Judith | 1 Example Road"),
             ),
             onOpenCommands = {},
+            onOpenVoiceTest = {},
             onOpenNotes = {},
             onStartBikeMode = {},
             onGrant = {},
             onOpenAppInfo = {},
             onConnectSpotify = {},
             onSettingsChange = {},
+            onResetUsage = {},
         )
     }
 }
