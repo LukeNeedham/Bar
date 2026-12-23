@@ -178,9 +178,25 @@ class IntentParserTest {
 
     @Test
     fun aTriggerWordInTheMiddleOfASentenceIsNoCommand() {
-        for (text in listOf("ask the agent what time it is tonight", "tell gemini about the weather", "my llm is broken", "what does clanker mean")) {
+        for (text in listOf("tell gemini about the weather", "my llm is broken", "what does clanker mean")) {
             assertEquals(IntentResult.NoMatch(text), parser.parse(text), text)
         }
+    }
+
+    @Test
+    fun askStartsTheLanguageModel() {
+        assertEquals(VoiceCommand.AskLlm("what is the capital of france"), command("Ask what is the capital of France"))
+        assertEquals(VoiceCommand.AskLlm("what time is it in tokyo"), command("ask the agent what time is it in Tokyo"))
+        assertEquals(VoiceCommand.AskLlm("a joke"), command("please ask gemini a joke"))
+        assertIs<IntentResult.NoMatch>(parser.parse("ask"))
+    }
+
+    @Test
+    fun imWonderingIsPartOfTheQuestion() {
+        assertEquals(VoiceCommand.AskLlm("im wondering how far the moon is"), command("Im wondering how far the moon is"))
+        assertEquals(VoiceCommand.AskLlm("i'm wondering how far the moon is"), command("I'm wondering, how far the moon is?"))
+        assertEquals(VoiceCommand.AskLlm("i am wondering if it will rain"), command("I am wondering if it will rain"))
+        assertIs<IntentResult.NoMatch>(parser.parse("im wondering"))
     }
 
     @Test

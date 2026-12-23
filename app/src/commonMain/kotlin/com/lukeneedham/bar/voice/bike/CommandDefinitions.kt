@@ -5,7 +5,8 @@ package com.lukeneedham.bar.voice.bike
  * Syntax: `word`, `[optional]`, `(a|b choice)`, `{slot}` for the rest of the words. Lower case, no punctuation.
  * `politeWords` may be said before or after any command, so no phrase needs them.
  * The first command with a matching phrase wins, so put the specific ones before the general ones.
- * The language model command (`askLlm`) is first: its trigger words must start the transcript, and the rest is the question. The spellings
+ * The language model command (`askLlm`) is first: its trigger words must start the transcript, and the rest is the question. For "keepSaid" the words said
+ * are part of the question too ("im wondering how far the moon is" is sent whole). The spellings
  * besides the real words (jemmy, clank her ...) are what a speech recognizer is likely to write down; add more to the list when a test shows one.
  */
 object CommandDefinitions {
@@ -15,7 +16,14 @@ object CommandDefinitions {
   "commands": [
     { "action": "askLlm",
       "say": [
-        "(llm|l l m|el el em|gemi|gemini|jemi|jemmy|jemmie|gemmy|gemmie|geminy|gemeni|jiminy|agent|clanker|clank her|clank er|clanka|clankers) {question}"
+        "(llm|l l m|el el em|gemi|gemini|jemi|jemmy|jemmie|gemmy|gemmie|geminy|gemeni|jiminy|agent|clanker|clank her|clank er|clanka|clankers) {question}",
+        "ask [the] (llm|l l m|el el em|gemi|gemini|jemi|jemmy|jemmie|gemmy|gemmie|geminy|gemeni|jiminy|agent|clanker|clank her|clank er|clanka|clankers) {question}",
+        "ask {question}"
+      ] },
+    { "action": "askLlm",
+      "keepSaid": true,
+      "say": [
+        "(im wondering|i'm wondering|i am wondering) {question}"
       ] },
     { "action": "currentTime",
       "say": [
