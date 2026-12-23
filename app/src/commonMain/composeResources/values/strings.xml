@@ -169,6 +169,11 @@
     <string name="voice_test_failed_title">The engine failed</string>
     <string name="voice_test_failed_reason">Error</string>
     <string name="voice_test_failed_no_fallback">No other engine was tried.</string>
+    <string name="voice_test_hints_on">Hints: on (tap to turn off)</string>
+    <string name="voice_test_hints_off">Hints: off (tap to turn on)</string>
+    <string name="voice_test_hints_explain">Hints are the trigger words, your names and a few command words. They are sent to the engine to make it more likely to write them as the command book expects. Say the same thing with and without them to compare.</string>
+    <string name="voice_test_hints_title">Hints sent</string>
+    <string name="voice_test_hints_none">No hints were sent.</string>
     <string name="voice_test_mic_start">Start listening</string>
     <string name="voice_test_mic_stop">Stop listening</string>
     <string name="voice_test_status_listening">Listening…</string>

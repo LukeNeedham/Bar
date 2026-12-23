@@ -42,6 +42,17 @@ class BikeModeControllerTest {
     }
 
     @Test
+    fun aCommandListeningStartsWithTheHints() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        advanceUntilIdle()
+        rig.controller.enter()
+
+        rig.controller.onTrigger()
+        assertEquals(rig.speechHints.latest, rig.speech.startedWith.single())
+        assertEquals("Gemi", rig.speech.startedWith.single().first())
+    }
+
+    @Test
     fun aShortPressOnlyTogglesTheMusicAndDoesNotRecord() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()

@@ -9,6 +9,10 @@ data class VoiceTestUiState(
     val choice: SpeechChoice = SpeechChoice.Groq,
     /** The model of [choice] as saved (the provider's default when none is saved); null for the on-device recognizer. */
     val model: String? = null,
+    /** Whether the next listening sends the hints (see SpeechHints) to the engine. */
+    val useHints: Boolean = true,
+    /** The hints that the listening in progress, or the last one, sent to the engine: empty when the switch was off. */
+    val sentHints: List<String> = emptyList(),
     /** The Spotify search of the last result is being sent again. */
     val isRetryingRanking: Boolean = false,
 )

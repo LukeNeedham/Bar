@@ -27,7 +27,9 @@ import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.bar.voice.bike.Speaker
+import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SpeechToText
+import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
 import com.lukeneedham.bar.voice.bike.VoicePlayer
 import com.lukeneedham.bar.voice.llm.LlmAnswer
@@ -60,16 +62,19 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val signal = FakeSignal()
     val llm = FakeLlm()
 
+    val speechHints: SpeechHints
     val controller: BikeModeController
     val session: VoiceSession
 
     init {
         val player = FakePlayer()
+        val hints = SpeechHints(settings, FakeNicknames(), scope)
+        speechHints = hints
         val contacts = ContactResolver(settings)
         val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser())
         val executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
-        session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), executor, scope)
+        session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), hints, executor, scope)
         controller = BikeModeController(
             speech = speech,
             recorder = recorder,
@@ -80,6 +85,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
             music = music,
             headset = headset,
             intentParser = IntentParser(),
+            hints = hints,
             confirmationParser = ConfirmationParser(),
             executor = executor,
             contacts = contacts,
@@ -89,10 +95,21 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         )
     }
 
+    class FakeNicknames(initial: Map<String, String> = emptyMap()) : NicknameRepository {
+        override val nicknames = MutableStateFlow(initial)
+        override suspend fun set(packageName: String, text: String) {
+            nicknames.value = nicknames.value + (packageName to text)
+        }
+    }
+
     class FakeSpeech : SpeechToText {
         var result = CompletableDeferred<String?>()
         var stopRequested = false
+
+        /** The hints of every listening that was started, in order. */
+        val startedWith = mutableListOf<List<String>>()
         override fun start(hints: List<String>) {
+            startedWith += hints
             result = CompletableDeferred()
         }
 

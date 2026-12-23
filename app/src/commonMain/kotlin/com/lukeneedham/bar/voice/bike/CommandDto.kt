@@ -13,4 +13,6 @@ data class CommandDto(
     val dropSuffix: List<String> = emptyList(),
     val steps: Int = 1,
     val variants: List<VariantDto> = emptyList(),
+    /** Real words of this command that a speech engine should expect (see [SpeechHints]), not the odd spellings that the [say] phrases also accept. */
+    val hints: List<String> = emptyList(),
 )

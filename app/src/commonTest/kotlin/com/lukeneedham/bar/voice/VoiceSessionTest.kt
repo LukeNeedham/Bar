@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice
 
+import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.bike.RecordedMessage
 import kotlin.test.Test
@@ -26,6 +27,23 @@ class VoiceSessionTest {
         assertEquals(listOf("pause"), rig.music.calls)
         assertEquals(VoiceSessionState.Idle, rig.session.state.value)
         assertFalse(rig.focus.isHeld)
+    }
+
+    @Test
+    fun theMicStartsListeningWithTheHints() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.settings.value = BikeSettings(aliasesText = "judith = Judith Smith")
+        advanceUntilIdle()
+        rig.session.onMicTap()
+        val hints = rig.speech.startedWith.single()
+        assertEquals(listOf("Gemi", "Clanker"), hints.take(2))
+        assertTrue("Spotify" in hints)
+        advanceUntilIdle()
+        // The names are loaded for the next listening
+        rig.speech.result.complete(null)
+        advanceUntilIdle()
+        rig.session.onMicTap()
+        assertTrue("judith" in rig.speech.startedWith.last())
     }
 
     @Test

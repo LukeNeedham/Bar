@@ -10,6 +10,7 @@ import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.SilentSpeaker
+import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
 import com.lukeneedham.bar.voice.songs.SongRanker
@@ -38,6 +39,7 @@ object VoiceKoinModules {
 
     private val voice = module {
         single { IntentParser() }
+        single { SpeechHints(get(), get(), get()) }
         singleOf(::ConfirmationParser)
         singleOf(::ContactResolver)
         single<CurrentTime> { SystemCurrentTime() }
@@ -65,6 +67,7 @@ object VoiceKoinModules {
                 get(),
                 get(),
                 get(named(KoinQualifier.commandMessages)),
+                get(),
                 get(),
                 get(),
                 get(named(KoinQualifier.commandExecutor)),

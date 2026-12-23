@@ -12,8 +12,10 @@ object CommandDefinitions {
     const val json = """
 {
   "politeWords": ["please"],
+  "greetings": ["Hey", "Hi", "Hello", "Good morning"],
   "commands": [
     { "action": "askLlm",
+      "hints": ["Gemi", "Clanker", "Gemini", "Computer", "Agent", "LLM"],
       "say": [
         "[hey|hi|hi there|hello|good morning|good afternoon|good evening] (gemi|gemini|jemi|jemmy|jemmie|gemmy|gemmie|geminy|gemeni|jiminy|llm|agent|clanker|clank her|computer) {question}"
       ] },
@@ -40,6 +42,7 @@ object CommandDefinitions {
         "[the|todays|today's] weekday"
       ] },
     { "action": "setTimer",
+      "hints": ["timer"],
       "say": [
         "(set|start|create|make) [me] [a|an|the] timer [for|of] {duration}",
         "(set|start|create|make) [me] [a|an] {duration} timer",
@@ -47,6 +50,7 @@ object CommandDefinitions {
         "{duration} timer"
       ] },
     { "action": "setAlarm",
+      "hints": ["alarm"],
       "say": [
         "(set|create|make) [me] [a|an|the] alarm (for|at) {time}",
         "(set|create|make) [me] [a|an] {time} alarm",
@@ -111,10 +115,12 @@ object CommandDefinitions {
     { "action": "makeNote",
       "say": ["(make|take|write|add|create) [me] [a|another|new] note [that|saying|says|to] {text}"] },
     { "action": "navigate",
+      "hints": ["navigate"],
       "say": ["(navigate|take me|directions|route|cycle|go) to {destination}"] },
     { "action": "openApp",
       "say": ["(open|launch) [the] [app] {app}"] },
     { "action": "playSong",
+      "hints": ["Spotify"],
       "say": ["play {query}"],
       "dropSuffix": ["on spotify"] }
   ]

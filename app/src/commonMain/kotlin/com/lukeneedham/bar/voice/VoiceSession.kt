@@ -9,6 +9,7 @@ import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.MessageRecorder
 import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.bike.Speaker
+import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
@@ -51,6 +52,7 @@ class VoiceSession(
     private val messages: VoiceMessageFlow,
     private val confirmationParser: ConfirmationParser,
     private val intentParser: IntentParser,
+    private val hints: SpeechHints,
     private val executor: CommandExecutor,
     private val scope: CoroutineScope,
 ) {
@@ -84,7 +86,9 @@ class VoiceSession(
         val isConfirmation = messages.hasPending
         focus.requestTransient()
         _state.value = VoiceSessionState.Listening
-        speech.start()
+        // The answer to a question about a voice message is not a command: no hints
+        speech.start(if (isConfirmation) emptyList() else hints.latest)
+        hints.refreshSoon()
         job = scope.launch {
             var isRecording = false
             try {

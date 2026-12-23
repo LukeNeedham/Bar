@@ -11,5 +11,5 @@ fun VoiceTestPage(onBack: () -> Unit) {
     val viewModel = koinViewModel<VoiceTestViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    VoiceTestPageContent(state = state, onChoose = viewModel::onChoose, onMicTap = viewModel::onMicTap, onRetryRanking = viewModel::onRetryRanking, onBack = onBack)
+    VoiceTestPageContent(state = state, onChoose = viewModel::onChoose, onUseHints = viewModel::onUseHints, onMicTap = viewModel::onMicTap, onRetryRanking = viewModel::onRetryRanking, onBack = onBack)
 }

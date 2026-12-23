@@ -27,16 +27,18 @@ class ExplicitSpeechToText(
     private var choice = SpeechChoice.OnDevice
     private var endpoint: WhisperEndpoint? = null
     private var isRecording = false
+    private var hints: List<String> = emptyList()
 
-    fun start(chosen: SpeechChoice) {
+    fun start(chosen: SpeechChoice, hints: List<String> = emptyList()) {
         cancel()
         val mine = CompletableDeferred<ExplicitSpeechResult>()
         result = mine
         choice = chosen
+        this.hints = hints
         setup = scope.launch {
             val provider = chosen.provider
             if (provider == null) {
-                startOnDevice(mine)
+                startOnDevice(mine, hints)
                 return@launch
             }
             val saved = settings.load()
@@ -56,8 +58,8 @@ class ExplicitSpeechToText(
         }
     }
 
-    private fun startOnDevice(mine: CompletableDeferred<ExplicitSpeechResult>) {
-        onDevice.start()
+    private fun startOnDevice(mine: CompletableDeferred<ExplicitSpeechResult>, hints: List<String>) {
+        onDevice.start(hints)
         scope.launch {
             val text = onDevice.awaitResult()
             val failure = onDevice.lastFailure
@@ -103,7 +105,7 @@ class ExplicitSpeechToText(
         }
         call = scope.launch {
             val wav = withContext(Dispatchers.Default) { WavEncoder.encode(VolumeNormalizer.normalize(pcm), WhisperConfig.sampleRate) }
-            val outcome = client.transcribe(wav, chosen, emptyList(), WhisperConfig.timeoutMs(SpeechUse.Command))
+            val outcome = client.transcribe(wav, chosen, hints, WhisperConfig.timeoutMs(SpeechUse.Command))
             mine.complete(
                 when (outcome) {
                     is TranscribeResult.Text -> ExplicitSpeechResult.Text(outcome.text)

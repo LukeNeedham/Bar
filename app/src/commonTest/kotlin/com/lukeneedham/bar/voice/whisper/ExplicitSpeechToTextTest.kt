@@ -32,8 +32,10 @@ class ExplicitSpeechToTextTest {
 
     private class FakeTranscriber(var answer: TranscribeResult) : Transcriber {
         var endpoints = mutableListOf<WhisperEndpoint>()
+        var hintsSent = mutableListOf<List<String>>()
         override suspend fun transcribe(wav: ByteArray, endpoint: WhisperEndpoint, hints: List<String>, timeoutMs: Long): TranscribeResult {
             endpoints += endpoint
+            hintsSent += hints
             return answer
         }
     }
@@ -84,6 +86,18 @@ class ExplicitSpeechToTextTest {
         advanceUntilIdle()
         assertEquals(ExplicitSpeechResult.Text("play daft punk"), speech.awaitResult())
         assertEquals(listOf(WhisperProvider.Groq.defaultBaseUrl), transcriber.endpoints.map { it.baseUrl })
+    }
+
+    @Test
+    fun theHintsAreSentToTheChosenService() = runTest {
+        val transcriber = FakeTranscriber(TranscribeResult.Text("hey gemi what time is it"))
+        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings(groqProfile = key)), FakeOnDevice(), backgroundScope)
+        speech.start(SpeechChoice.Groq, listOf("Gemi", "Clanker"))
+        advanceUntilIdle()
+        speech.stopListening()
+        advanceUntilIdle()
+        speech.awaitResult()
+        assertEquals(listOf(listOf("Gemi", "Clanker")), transcriber.hintsSent)
     }
 
     @Test

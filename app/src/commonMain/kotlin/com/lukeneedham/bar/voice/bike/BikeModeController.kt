@@ -26,6 +26,7 @@ class BikeModeController(
     private val music: MusicController,
     private val headset: HeadsetMonitor,
     private val intentParser: IntentParser,
+    private val hints: SpeechHints,
     private val confirmationParser: ConfirmationParser,
     private val executor: CommandExecutor,
     private val contacts: ContactResolver,
@@ -126,7 +127,9 @@ class BikeModeController(
             _state.value = BikeModeState.ExecutingAction
             return false
         }
-        speech.start()
+        // The answer to a question (yes, send it, the second one) is not a command: no hints
+        speech.start(if (newKind == RecordingKind.Command) hints.latest else emptyList())
+        hints.refreshSoon()
         job = scope.launch { onTranscript(speech.awaitResult()) }
         return true
     }
