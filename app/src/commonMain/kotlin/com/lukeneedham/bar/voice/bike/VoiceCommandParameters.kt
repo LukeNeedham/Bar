@@ -18,6 +18,9 @@ class VoiceCommandParameters {
             "isAmbiguous" to command.time.isAmbiguous.toString(),
         )
         is VoiceCommand.AskLlm -> listOf("question" to command.question)
+        is VoiceCommand.Unmatched -> listOf("transcript" to command.transcript)
+        is VoiceCommand.Speak -> listOf("text" to command.text)
+        is VoiceCommand.Say -> listOf("phrase" to command.phrase.name)
         VoiceCommand.PauseMusic, VoiceCommand.ResumeMusic, VoiceCommand.NextTrack, VoiceCommand.PreviousTrack, VoiceCommand.RestartTrack,
         VoiceCommand.CurrentTime, VoiceCommand.CurrentDate, VoiceCommand.CurrentWeekday, VoiceCommand.CancelTimer, VoiceCommand.CancelAlarm,
         VoiceCommand.ListAlarms, VoiceCommand.ShowAlarms,
