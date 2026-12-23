@@ -117,15 +117,15 @@ class VoiceSession(
             return false
         }
         Logger.d("Heard: $text", tag = "Voice")
-        val command = when (val result = intentParser.parse(text)) {
+        val matched = when (val result = intentParser.parse(text)) {
             is IntentResult.Matched -> result.command
             is IntentResult.NoMatch -> {
-                // Nothing runs, and the language model is not asked; the silent speaker of Command says nothing
-                Logger.w("No command matched: ${result.transcript}", tag = "Voice")
-                speaker.say(Phrase.NotUnderstood)
-                return false
+                // The language model picks a tool or answers; the silent speaker of Command says nothing
+                Logger.w("No command matched, asking the language model: ${result.transcript}", tag = "Voice")
+                VoiceCommand.Unmatched(result.transcript)
             }
         }
+        val command = executor.resolve(matched)
         if (command is VoiceCommand.SendSignalVoice) {
             messages.begin(contacts.contactName(command.contact))
             return startRecording()

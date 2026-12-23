@@ -4,7 +4,7 @@ import kotlinx.serialization.json.Json
 
 /**
  * Turns a transcript into a [VoiceCommand] with the phrases of the command book ([CommandDefinitions]): free, offline and predictable.
- * The commands are a closed set and there is no default: a transcript that fits none of them is [IntentResult.NoMatch].
+ * A transcript that fits none of the phrases is [IntentResult.NoMatch], which the callers send to the language model.
  * The language model is a command like the others ([CommandAction.askLlm]), with trigger words in the book.
  */
 class IntentParser(commandBookJson: String = CommandDefinitions.json) {

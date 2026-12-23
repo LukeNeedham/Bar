@@ -195,7 +195,7 @@
     <string name="voice_test_attempt_rejected">Rejected: the slot is empty or could not be read, so the next phrase was tried.</string>
     <string name="voice_test_result_title">4. Result</string>
     <string name="voice_test_result_command">Command</string>
-    <string name="voice_test_result_no_match">No command matched. Nothing would be carried out, and nothing would be sent to the language model.</string>
+    <string name="voice_test_result_no_match">No command of the book matched. The request would be sent to the language model, which would call one of the tools or answer. This page does not ask it.</string>
     <string name="voice_test_result_no_parameters">This command has no parameters.</string>
 
     <string name="voice_test_retry">Search Spotify again</string>
@@ -264,7 +264,7 @@
 
     <string name="command_ask_llm_title">Ask the language model</string>
 
-    <string name="command_ask_llm_description">Starts with Genie, after an optional Hey, Hi, Hello or Good morning, then your question; the answer is read aloud. A trigger word on its own is not understood.</string>
+    <string name="command_ask_llm_description">Starts with Genie, after an optional Hey, Hi, Hello or Good morning, then your question; the answer is read aloud. A trigger word on its own is not understood. You do not need it: whatever fits no other command goes to the language model anyway, which can also do the commands.</string>
 
     <string name="command_play_song_title">Play a song</string>
 

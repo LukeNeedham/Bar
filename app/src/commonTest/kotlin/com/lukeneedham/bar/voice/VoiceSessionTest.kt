@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.Phrase
+import com.lukeneedham.bar.voice.llm.LlmRoute
 import com.lukeneedham.bar.voice.bike.RecordedMessage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,14 +59,15 @@ class VoiceSessionTest {
     }
 
     @Test
-    fun aTranscriptThatFitsNoCommandRunsNothingAndNeverAsksTheLanguageModel() = runTest {
+    fun aTranscriptThatFitsNoCommandAsksTheLanguageModelToPickAToolAndRunsIt() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.ToolCall("current_time", "{}")
         rig.session.onMicTap()
-        rig.speech.result.complete("what is the weather like")
+        rig.speech.result.complete("how late is it")
         advanceUntilIdle()
 
-        assertEquals(emptyList(), rig.llm.asked)
-        assertEquals(emptyList(), rig.speaker.texts)
+        assertEquals(listOf("how late is it"), rig.llm.routed)
+        assertEquals(listOf(Phrase.CurrentTime), rig.speaker.said)
         assertEquals(VoiceSessionState.Idle, rig.session.state.value)
     }
 

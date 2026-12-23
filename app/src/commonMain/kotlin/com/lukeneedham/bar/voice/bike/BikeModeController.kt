@@ -174,22 +174,22 @@ class BikeModeController(
         } else if (kind == RecordingKind.Confirmation) {
             runAction { if (messages.handle(confirmationParser.parse(text))) recordMessage() }
         } else {
-            when (val result = intentParser.parse(text)) {
+            val matched = when (val result = intentParser.parse(text)) {
                 is IntentResult.NoMatch -> {
-                    Logger.w("No command matched: ${result.transcript}", tag = "BikeMode")
-                    runAction { speaker.say(Phrase.NotUnderstood) }
+                    Logger.w("No command matched, asking the language model: ${result.transcript}", tag = "BikeMode")
+                    VoiceCommand.Unmatched(result.transcript)
                 }
-                is IntentResult.Matched -> {
-                    val command = result.command
-                    Logger.d("Command: $command", tag = "BikeMode")
-                    runAction {
-                        if (command is VoiceCommand.SendSignalVoice) {
-                            messages.begin(contacts.contactName(command.contact))
-                            recordMessage()
-                        } else {
-                            executor.execute(command)
-                        }
-                    }
+                is IntentResult.Matched -> result.command
+            }
+            Logger.d("Command: $matched", tag = "BikeMode")
+            runAction {
+                // The language model may turn an unmatched request into a command, even the voice message one
+                val command = executor.resolve(matched)
+                if (command is VoiceCommand.SendSignalVoice) {
+                    messages.begin(contacts.contactName(command.contact))
+                    recordMessage()
+                } else {
+                    executor.execute(command)
                 }
             }
         }

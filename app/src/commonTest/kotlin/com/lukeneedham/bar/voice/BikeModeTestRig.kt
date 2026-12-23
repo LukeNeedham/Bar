@@ -34,6 +34,7 @@ import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
 import com.lukeneedham.bar.voice.bike.VoicePlayer
 import com.lukeneedham.bar.voice.llm.LlmAnswer
 import com.lukeneedham.bar.voice.llm.LlmClient
+import com.lukeneedham.bar.voice.llm.LlmRoute
 import com.lukeneedham.bar.voice.notes.Note
 import com.lukeneedham.bar.voice.notes.NoteRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -317,6 +318,15 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
 
     class FakeLlm : LlmClient {
         val asked = mutableListOf<String>()
+
+        /** The requests that fitted no command and were routed. */
+        val routed = mutableListOf<String>()
+        var route: LlmRoute = LlmRoute.Reply("It is sunny.")
+
+        override suspend fun route(transcript: String): LlmRoute {
+            routed += transcript
+            return route
+        }
 
         override suspend fun ask(transcript: String): LlmAnswer {
             asked += transcript

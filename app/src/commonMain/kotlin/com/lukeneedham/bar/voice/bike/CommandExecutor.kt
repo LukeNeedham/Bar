@@ -2,6 +2,8 @@ package com.lukeneedham.bar.voice.bike
 
 import com.lukeneedham.bar.voice.llm.LlmAnswer
 import com.lukeneedham.bar.voice.llm.LlmClient
+import com.lukeneedham.bar.voice.llm.LlmRoute
+import com.lukeneedham.bar.voice.llm.VoiceTools
 import com.lukeneedham.bar.voice.notes.NoteRepository
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
@@ -22,6 +24,23 @@ class CommandExecutor(
     private val clock: ClockLauncher,
     private val songs: SongChoiceFlow,
 ) {
+
+    /**
+     * The command to carry out for [command]: itself, except for one that fits no phrase of the book ([VoiceCommand.Unmatched]), which
+     * the language model turns into a tool call (a command), or into words to say. The caller asks it before it looks at what the command is.
+     */
+    suspend fun resolve(command: VoiceCommand): VoiceCommand {
+        if (command !is VoiceCommand.Unmatched) return command
+        return when (val route = llm.route(command.transcript)) {
+            is LlmRoute.ToolCall -> {
+                Logger.d("The language model called ${route.name}", tag = "BikeMode")
+                VoiceTools.toCommand(route.name, route.argumentsJson) ?: VoiceCommand.Say(Phrase.NotUnderstood)
+            }
+            is LlmRoute.Reply -> VoiceCommand.Speak(route.text)
+            LlmRoute.NotConfigured -> VoiceCommand.Say(Phrase.NotUnderstood)
+            LlmRoute.Failed -> VoiceCommand.Say(Phrase.LlmFailed)
+        }
+    }
 
     suspend fun execute(command: VoiceCommand) {
         when (command) {
@@ -129,6 +148,9 @@ class CommandExecutor(
             is VoiceCommand.Navigate -> navigate(command.destination)
             is VoiceCommand.OpenApp -> openApp(command.appName)
             is VoiceCommand.AskLlm -> answer(command.question)
+            is VoiceCommand.Unmatched -> execute(resolve(command))
+            is VoiceCommand.Speak -> speaker.speakText(command.text)
+            is VoiceCommand.Say -> speaker.say(command.phrase)
             is VoiceCommand.SendSignalVoice -> Unit // The controller records the message itself
         }
     }

@@ -1,7 +1,7 @@
 package com.lukeneedham.bar.voice.bike
 
 /**
- * The phrase book: every command there is; a transcript that fits none of them is not understood (there is no default). Add a phrase here, nothing else.
+ * The phrase book: every command there is; a transcript that fits none of them goes to the language model, which calls a tool (see `VoiceTools`) or answers. Add a phrase here to make a request instant, offline and free.
  * Syntax: `word`, `[optional]`, `(a|b choice)`, `{slot}` for the rest of the words. Lower case, no punctuation.
  * `politeWords` may be said before or after any command, so no phrase needs them.
  * The first command with a matching phrase wins, so put the specific ones before the general ones.
