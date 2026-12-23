@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj241zUgyjweL5WnH9Zo",
+  "description": "The unit tests of Bar had never run in CI. Run for the first time (`./gradlew testDebugUnitTest --rerun`), 37 of 156 failed. All 156 pass now. Only tests change: the app code is untouched, because in every case the code was right. No test was skipped, disabled or deleted.\n\n- **36 failures, one cause**: the tests of the bike mode, the voice session, the dictation and the voice test page run their controllers in `backgroundScope` and then called `advanceUntilIdle()`. Since the version of the coroutines test library that the app uses, `advanceUntilIdle()` stops as soon as only background work is left, so what the controller was asked to do never ran (`expected [pause] but was []`). A helper `TestScope.settle()` in `TestSettle.kt` runs everything that is waiting, background scope included, which is what `advanceUntilIdle()` used to do; the four test classes use it.\n- **`TextSplicerTest.insertsAtTheCursor`** expected the cursor at 9 after putting `big ` at 6 in `Hello world`. The cursor goes after the inserted text, 6 + 4 = 10, as `replacesTheSelection` (6 + 5 = 11) already says.\n\nThis PR does not have to bring the `test` job: it comes with the sync of `ci-workflows`, which is already in the app.",
+  "testing": [
+    "Start Bike Mode with a wired headset and ask for something with the headset button, for example to pause the music: it is done, as before.",
+    "Dictate into a field with the cursor in the middle of a text: the words go at the cursor, and the cursor ends after them."
+  ]
+}

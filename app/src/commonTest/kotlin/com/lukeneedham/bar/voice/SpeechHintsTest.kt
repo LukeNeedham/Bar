@@ -4,7 +4,6 @@ import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.SpeechHints
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -72,7 +71,7 @@ class SpeechHintsTest {
         val subject = hints(BikeSettings(aliasesText = "judith = Judith Smith"), scope = backgroundScope)
         // Whether the background load has run yet depends on the dispatcher: either way the trigger words come first
         assertEquals(listOf("Genie", "Clanker"), subject.latest.take(2))
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("Genie", "Clanker", "judith", "Hey", "Hi", "timer"), subject.latest)
     }
 

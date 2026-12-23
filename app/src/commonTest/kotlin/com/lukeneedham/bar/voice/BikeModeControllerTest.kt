@@ -9,7 +9,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
 class BikeModeControllerTest {
@@ -34,7 +33,7 @@ class BikeModeControllerTest {
         rig.controller.onTrigger()
         assertTrue(rig.speech.stopRequested)
         rig.speech.result.complete("Pause the music")
-        advanceUntilIdle()
+        settle()
 
         assertEquals(listOf("pause"), rig.music.calls)
         assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
@@ -44,7 +43,7 @@ class BikeModeControllerTest {
     @Test
     fun aCommandListeningStartsWithTheHints() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
-        advanceUntilIdle()
+        settle()
         rig.controller.enter()
 
         rig.controller.onTrigger()
@@ -57,7 +56,7 @@ class BikeModeControllerTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()
         rig.controller.onShortPress()
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("toggle"), rig.music.calls)
         assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
     }
@@ -81,7 +80,7 @@ class BikeModeControllerTest {
         rig.controller.onShortPress()
         advanceTimeBy(100)
         rig.controller.onShortPress()
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("next"), rig.music.calls)
     }
 
@@ -93,7 +92,7 @@ class BikeModeControllerTest {
             rig.controller.onShortPress()
             advanceTimeBy(100)
         }
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("previous"), rig.music.calls)
     }
 
@@ -104,7 +103,7 @@ class BikeModeControllerTest {
         rig.controller.onShortPress()
         advanceTimeBy(1000)
         rig.controller.onShortPress()
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("toggle", "toggle"), rig.music.calls)
     }
 
@@ -115,7 +114,7 @@ class BikeModeControllerTest {
         for (phrase in listOf("restart the song", "restart current song", "play this song again")) {
             rig.controller.onTrigger()
             rig.speech.result.complete(phrase)
-            advanceUntilIdle()
+            settle()
         }
         assertEquals(listOf("restart", "restart", "restart"), rig.music.calls)
     }
@@ -137,7 +136,7 @@ class BikeModeControllerTest {
         for (phrase in listOf("skip song", "previous song", "volume up", "turn it down", "much louder", "a lot quieter")) {
             rig.controller.onTrigger()
             rig.speech.result.complete(phrase)
-            advanceUntilIdle()
+            settle()
         }
         assertEquals(listOf("next", "previous", "volume up 1", "volume down 1", "volume up 5", "volume down 5"), rig.music.calls)
     }
@@ -148,7 +147,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("play Daft Punk")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("search daft punk", "play Daft Punk"), rig.music.calls)
     }
 
@@ -162,13 +161,13 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("play hello")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf(Phrase.SongChoice), rig.speaker.said)
         assertEquals(listOf("search hello"), rig.music.calls)
 
         rig.controller.onTrigger()
         rig.speech.result.complete("the second one")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("search hello", "play Hello"), rig.music.calls)
         assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
     }
@@ -183,10 +182,10 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("play hello")
-        advanceUntilIdle()
+        settle()
         rig.controller.onTrigger()
         rig.speech.result.complete("no")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("search hello"), rig.music.calls)
         assertEquals(listOf(Phrase.SongChoice, Phrase.Cancelled), rig.speaker.said)
     }
@@ -198,7 +197,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("navigate to Judith's house")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("1 Example Road"), rig.navigation.destinations)
         assertEquals(listOf(Phrase.Navigating), rig.speaker.said)
     }
@@ -209,7 +208,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("open Spotify")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("spotify"), rig.apps.opened)
         assertEquals(listOf(Phrase.OpeningApp), rig.speaker.said)
     }
@@ -220,7 +219,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("what's the current time")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf(Phrase.CurrentTime), rig.speaker.said)
         assertEquals(listOf<List<Any>>(listOf("1:22")), rig.speaker.args)
     }
@@ -232,7 +231,7 @@ class BikeModeControllerTest {
         for (question in listOf("what's the date today", "what day is it")) {
             rig.controller.onTrigger()
             rig.speech.result.complete(question)
-            advanceUntilIdle()
+            settle()
         }
         assertEquals(listOf(Phrase.CurrentDate, Phrase.CurrentWeekday), rig.speaker.said)
         assertEquals(listOf<List<Any>>(listOf("12th of November"), listOf("Thursday")), rig.speaker.args)
@@ -244,7 +243,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("set a timer for an hour and a half")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("timer 5400"), rig.clock.calls)
         assertEquals(listOf(Phrase.TimerSet), rig.speaker.said)
         assertEquals(listOf<List<Any>>(listOf("1 hour and 30 minutes")), rig.speaker.args)
@@ -256,7 +255,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("set an alarm for 7:30")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("alarm 19:30"), rig.clock.calls)
         assertEquals(listOf(Phrase.AlarmSet), rig.speaker.said)
         assertEquals(listOf<List<Any>>(listOf("7:30 PM")), rig.speaker.args)
@@ -269,7 +268,7 @@ class BikeModeControllerTest {
         for (request in listOf("cancel the timer", "cancel the alarm")) {
             rig.controller.onTrigger()
             rig.speech.result.complete(request)
-            advanceUntilIdle()
+            settle()
         }
         assertEquals(listOf("cancel timer", "cancel alarm"), rig.clock.calls)
         assertEquals(listOf(Phrase.TimerCancelled, Phrase.AlarmCancelled), rig.speaker.said)
@@ -284,7 +283,7 @@ class BikeModeControllerTest {
             rig.clock.next = alarm
             rig.controller.onTrigger()
             rig.speech.result.complete("what alarms do I have")
-            advanceUntilIdle()
+            settle()
         }
         assertEquals(listOf(Phrase.NoAlarms, Phrase.NextAlarm, Phrase.NextAlarm, Phrase.NextAlarm), rig.speaker.said)
         assertEquals(listOf<List<Any>>(listOf(), listOf("7:00 PM"), listOf("7:30 AM tomorrow"), listOf("6:05 AM on Monday")), rig.speaker.args)
@@ -296,7 +295,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("show my alarms")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("show alarms"), rig.clock.calls)
         assertEquals(listOf(Phrase.ShowingAlarms), rig.speaker.said)
     }
@@ -308,7 +307,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("set a timer for 5 minutes")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf(Phrase.ClockFailed), rig.speaker.said)
     }
 
@@ -318,7 +317,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("make a note buy an inner tube")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("buy an inner tube"), rig.notes.added)
         assertEquals(listOf(Phrase.NoteSaved), rig.speaker.said)
     }
@@ -329,7 +328,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("Genie what is the weather like")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("what is the weather like"), rig.llm.asked)
         assertEquals(listOf("It is sunny."), rig.speaker.texts)
     }
@@ -340,7 +339,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("what is the weather like")
-        advanceUntilIdle()
+        settle()
         assertEquals(emptyList(), rig.llm.asked)
         assertEquals(emptyList(), rig.speaker.texts)
         assertEquals(listOf(Phrase.NotUnderstood), rig.speaker.said)
@@ -353,7 +352,7 @@ class BikeModeControllerTest {
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("what's the current time")
-        advanceUntilIdle()
+        settle()
         assertEquals(BikeModeState.ExecutingAction, rig.controller.state.value)
 
         rig.controller.onTrigger()
@@ -366,7 +365,7 @@ class BikeModeControllerTest {
 
         rig.speaker.speaking = null
         rig.speech.result.complete("pause the music")
-        advanceUntilIdle()
+        settle()
         assertEquals(listOf("pause"), rig.music.calls)
         assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
     }
