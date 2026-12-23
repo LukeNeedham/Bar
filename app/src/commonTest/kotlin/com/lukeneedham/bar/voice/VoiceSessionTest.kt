@@ -36,7 +36,7 @@ class VoiceSessionTest {
         advanceUntilIdle()
         rig.session.onMicTap()
         val hints = rig.speech.startedWith.single()
-        assertEquals(listOf("Gemi", "Clanker"), hints.take(2))
+        assertEquals("Genie", hints.first())
         assertTrue("Spotify" in hints)
         advanceUntilIdle()
         // The names are loaded for the next listening

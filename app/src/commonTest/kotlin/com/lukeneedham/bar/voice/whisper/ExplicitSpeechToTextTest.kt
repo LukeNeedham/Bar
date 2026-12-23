@@ -90,14 +90,14 @@ class ExplicitSpeechToTextTest {
 
     @Test
     fun theHintsAreSentToTheChosenService() = runTest {
-        val transcriber = FakeTranscriber(TranscribeResult.Text("hey gemi what time is it"))
+        val transcriber = FakeTranscriber(TranscribeResult.Text("hey genie what time is it"))
         val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings(groqProfile = key)), FakeOnDevice(), backgroundScope)
-        speech.start(SpeechChoice.Groq, listOf("Gemi", "Clanker"))
+        speech.start(SpeechChoice.Groq, listOf("Genie", "Spotify"))
         advanceUntilIdle()
         speech.stopListening()
         advanceUntilIdle()
         speech.awaitResult()
-        assertEquals(listOf(listOf("Gemi", "Clanker")), transcriber.hintsSent)
+        assertEquals(listOf(listOf("Genie", "Spotify")), transcriber.hintsSent)
     }
 
     @Test

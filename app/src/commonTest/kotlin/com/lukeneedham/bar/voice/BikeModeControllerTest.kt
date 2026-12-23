@@ -49,7 +49,7 @@ class BikeModeControllerTest {
 
         rig.controller.onTrigger()
         assertEquals(rig.speechHints.latest, rig.speech.startedWith.single())
-        assertEquals("Gemi", rig.speech.startedWith.single().first())
+        assertEquals("Genie", rig.speech.startedWith.single().first())
     }
 
     @Test
@@ -328,7 +328,7 @@ class BikeModeControllerTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()
         rig.controller.onTrigger()
-        rig.speech.result.complete("Gemini what is the weather like")
+        rig.speech.result.complete("Genie what is the weather like")
         advanceUntilIdle()
         assertEquals(listOf("what is the weather like"), rig.llm.asked)
         assertEquals(listOf("It is sunny."), rig.speaker.texts)

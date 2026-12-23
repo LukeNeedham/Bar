@@ -6,7 +6,7 @@ package com.lukeneedham.bar.voice.bike
  * `politeWords` may be said before or after any command, so no phrase needs them.
  * The first command with a matching phrase wins, so put the specific ones before the general ones.
  * The language model command (`askLlm`) is first: its trigger words must start the transcript, and the rest is the question. A greeting may come before the trigger word and is not part of the question.
- * besides the real words (jemmy, clank her ...) are what a speech recognizer is likely to write down; add more to the list when a test shows one.
+ * The trigger word is Genie. When a test shows that a speech recognizer writes it another way, add that spelling to the phrase (not to `hints`, which holds the real words).
  */
 object CommandDefinitions {
     const val json = """
@@ -15,9 +15,9 @@ object CommandDefinitions {
   "greetings": ["Hey", "Hi", "Hello", "Good morning"],
   "commands": [
     { "action": "askLlm",
-      "hints": ["Gemi", "Clanker", "Gemini", "Computer", "Agent", "LLM"],
+      "hints": ["Genie"],
       "say": [
-        "[hey|hi|hi there|hello|good morning|good afternoon|good evening] (gemi|gemini|jemi|jemmy|jemmie|gemmy|gemmie|geminy|gemeni|jiminy|llm|agent|clanker|clank her|computer) {question}"
+        "[hey|hi|hi there|hello|good morning|good afternoon|good evening] (genie) {question}"
       ] },
     { "action": "currentTime",
       "say": [

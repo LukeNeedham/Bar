@@ -26,7 +26,7 @@ private fun VoiceTestPageScreenshot() {
     val state = VoiceTestUiState(
         choice = SpeechChoice.Groq,
         model = "whisper-large-v3-turbo",
-        sentHints = listOf("Gemi", "Clanker", "Gemini", "Computer", "Agent", "LLM", "judith", "Hey", "Hi", "timer", "alarm", "navigate", "Spotify"),
+        sentHints = listOf("Genie", "judith", "Hey", "Hi", "timer", "alarm", "navigate", "Spotify"),
         outcome = VoiceTestOutcome.Heard(
             choice = SpeechChoice.Groq,
             model = "whisper-large-v3-turbo",

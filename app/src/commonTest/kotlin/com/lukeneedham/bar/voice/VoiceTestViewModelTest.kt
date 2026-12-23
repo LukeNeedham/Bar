@@ -123,7 +123,7 @@ class VoiceTestViewModelTest {
 
         viewModel.onMicTap()
         advanceUntilIdle()
-        assertEquals("Gemi", onDevice.startedWith.single().first())
+        assertEquals("Genie", onDevice.startedWith.single().first())
         assertEquals(onDevice.startedWith.single(), viewModel.uiState.value.sentHints)
         viewModel.onMicTap()
         advanceUntilIdle()
