@@ -14,6 +14,7 @@ import com.lukeneedham.bar.voice.songs.SongRankingReport
 import com.lukeneedham.bar.voice.ui.VoiceTestOutcome
 import com.lukeneedham.bar.voice.ui.VoiceTestPageContent
 import com.lukeneedham.bar.voice.ui.VoiceTestUiState
+import com.lukeneedham.bar.voice.whisper.SpeechChoice
 
 /** Rendered by CI to docs/screenshots/<position in order.txt>-VoiceTestPage.png. */
 @Preview
@@ -22,7 +23,11 @@ private fun VoiceTestPageScreenshot() {
     val query = "dog days are over by florence and the machine"
     val command = VoiceCommand.PlaySong(query)
     val state = VoiceTestUiState(
+        choice = SpeechChoice.Groq,
+        model = "whisper-large-v3-turbo",
         outcome = VoiceTestOutcome.Heard(
+            choice = SpeechChoice.Groq,
+            model = "whisper-large-v3-turbo",
             trace = IntentTrace(
                 transcript = "Please play Dog Days Are Over by Florence and the Machine",
                 normalized = "please play $query",
@@ -43,6 +48,6 @@ private fun VoiceTestPageScreenshot() {
         ),
     )
     AppTheme {
-        VoiceTestPageContent(state = state, onMicTap = {}, onBack = {})
+        VoiceTestPageContent(state = state, onChoose = {}, onMicTap = {}, onBack = {})
     }
 }

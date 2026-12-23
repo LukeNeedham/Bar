@@ -54,6 +54,18 @@ import com.lukeneedham.bar.voice.songs.SongMatch
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingReport
 import kotlin.math.roundToInt
+import com.lukeneedham.bar.generated.resources.voice_test_choice_groq
+import com.lukeneedham.bar.generated.resources.voice_test_choice_on_device
+import com.lukeneedham.bar.generated.resources.voice_test_choice_open_ai
+import com.lukeneedham.bar.generated.resources.voice_test_engine_cloud
+import com.lukeneedham.bar.generated.resources.voice_test_engine_device
+import com.lukeneedham.bar.generated.resources.voice_test_engine_label
+import com.lukeneedham.bar.generated.resources.voice_test_engine_title
+import com.lukeneedham.bar.generated.resources.voice_test_failed_no_fallback
+import com.lukeneedham.bar.generated.resources.voice_test_failed_reason
+import com.lukeneedham.bar.generated.resources.voice_test_failed_title
+import com.lukeneedham.bar.voice.ui.components.SpeechChoiceSelector
+import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.voice.bike.IntentAttempt
@@ -67,7 +79,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** All of the page's UI. `internal`: the screenshots of the app use it too. */
 @Composable
-internal fun VoiceTestPageContent(state: VoiceTestUiState, onMicTap: () -> Unit, onBack: () -> Unit) {
+internal fun VoiceTestPageContent(state: VoiceTestUiState, onChoose: (SpeechChoice) -> Unit, onMicTap: () -> Unit, onBack: () -> Unit) {
     val theme = AppTheme.current
     Column(
         modifier = Modifier
@@ -92,6 +104,19 @@ internal fun VoiceTestPageContent(state: VoiceTestUiState, onMicTap: () -> Unit,
             text = stringResource(Res.string.voice_test_intro),
             style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
+        BasicText(
+            text = stringResource(Res.string.voice_test_engine_title),
+            style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
+        )
+        SpeechChoiceSelector(selected = state.choice, onSelect = onChoose)
+        BasicText(
+            text = if (state.model != null) {
+                stringResource(Res.string.voice_test_engine_cloud, state.model)
+            } else {
+                stringResource(Res.string.voice_test_engine_device)
+            },
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+        )
         AppButton(
             text = stringResource(if (state.phase == VoiceTestPhase.Listening) Res.string.voice_test_mic_stop else Res.string.voice_test_mic_start),
             onClick = onMicTap,
@@ -103,11 +128,33 @@ internal fun VoiceTestPageContent(state: VoiceTestUiState, onMicTap: () -> Unit,
         }
         when (val outcome = state.outcome) {
             VoiceTestOutcome.None -> Unit
-            VoiceTestOutcome.NothingHeard -> Status(stringResource(Res.string.voice_test_nothing_heard))
-            is VoiceTestOutcome.Heard -> Trace(outcome.trace, outcome.parameters, outcome.ranking)
+            is VoiceTestOutcome.NothingHeard -> Status(stringResource(Res.string.voice_test_nothing_heard))
+            is VoiceTestOutcome.Failed -> TestSectionCard(
+                title = stringResource(Res.string.voice_test_failed_title),
+                rows = listOf(
+                    TestRow(stringResource(Res.string.voice_test_engine_label), engineName(outcome.choice, outcome.model)),
+                    TestRow(stringResource(Res.string.voice_test_failed_reason), outcome.reason),
+                    TestRow(label = null, value = stringResource(Res.string.voice_test_failed_no_fallback)),
+                ),
+            )
+
+            is VoiceTestOutcome.Heard -> Trace(outcome.choice, outcome.model, outcome.trace, outcome.parameters, outcome.ranking)
         }
         AppButton(text = stringResource(Res.string.voice_test_back), onClick = onBack)
     }
+}
+
+/** "Groq, whisper-large-v3-turbo", or "On-device". */
+@Composable
+private fun engineName(choice: SpeechChoice, model: String?): String {
+    val name = stringResource(
+        when (choice) {
+            SpeechChoice.OpenAi -> Res.string.voice_test_choice_open_ai
+            SpeechChoice.Groq -> Res.string.voice_test_choice_groq
+            SpeechChoice.OnDevice -> Res.string.voice_test_choice_on_device
+        },
+    )
+    return if (model != null) "$name, $model" else name
 }
 
 @Composable
@@ -121,10 +168,13 @@ private fun Status(text: String) {
 
 /** The steps: what was heard, what was cleaned off it, the phrases that fitted, what came out and, for a song, how Spotify's results were ranked. */
 @Composable
-private fun Trace(trace: IntentTrace, parameters: List<Pair<String, String>>, ranking: SongRankingReport?) {
+private fun Trace(choice: SpeechChoice, model: String?, trace: IntentTrace, parameters: List<Pair<String, String>>, ranking: SongRankingReport?) {
     TestSectionCard(
         title = stringResource(Res.string.voice_test_heard_title),
-        rows = listOf(TestRow(label = null, value = trace.transcript)),
+        rows = listOf(
+            TestRow(label = null, value = trace.transcript),
+            TestRow(stringResource(Res.string.voice_test_engine_label), engineName(choice, model)),
+        ),
     )
     val cleaned = mutableListOf(TestRow(stringResource(Res.string.voice_test_cleaned_normalized), trace.normalized))
     if (trace.politeRemoved.isNotEmpty()) {
@@ -211,6 +261,8 @@ private fun Preview() {
         VoiceTestPageContent(
             state = VoiceTestUiState(
                 outcome = VoiceTestOutcome.Heard(
+                    choice = SpeechChoice.Groq,
+                    model = "whisper-large-v3-turbo",
                     trace = IntentTrace(
                         transcript = "Please play Dog Days Are Over by Florence and the Machine",
                         normalized = "please play dog days are over by florence and the machine",
@@ -237,6 +289,7 @@ private fun Preview() {
                     ),
                 ),
             ),
+            onChoose = {},
             onMicTap = {},
             onBack = {},
         )
@@ -247,6 +300,23 @@ private fun Preview() {
 @Composable
 private fun PreviewListening() {
     AppTheme {
-        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onMicTap = {}, onBack = {})
+        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onMicTap = {}, onBack = {})
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewFailed() {
+    AppTheme {
+        VoiceTestPageContent(
+            state = VoiceTestUiState(
+                choice = SpeechChoice.OpenAi,
+                model = "gpt-4o-transcribe",
+                outcome = VoiceTestOutcome.Failed(SpeechChoice.OpenAi, "gpt-4o-transcribe", "UnknownHostException: Unable to resolve host \"api.openai.com\""),
+            ),
+            onChoose = {},
+            onMicTap = {},
+            onBack = {},
+        )
     }
 }

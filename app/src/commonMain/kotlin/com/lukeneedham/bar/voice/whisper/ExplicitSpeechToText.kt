@@ -1,0 +1,116 @@
+package com.lukeneedham.bar.voice.whisper
+
+import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.common.logger.Logger
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Listens with exactly the engine that was asked for, and never with another: with no key, no network, an error answer or no on-device
+ * recognizer, the result is an [ExplicitSpeechResult.Error] that says why. Used by the voice test page, to know what handled the speech.
+ * Everything runs on the main thread: [scope] must be a main scope.
+ */
+class ExplicitSpeechToText(
+    private val recorder: AudioRecorder,
+    private val client: Transcriber,
+    private val settings: SettingsRepository,
+    private val onDevice: ReportingSpeechToText,
+    private val scope: CoroutineScope,
+) {
+    private var result = CompletableDeferred<ExplicitSpeechResult>()
+    private var setup: Job? = null
+    private var call: Job? = null
+    private var choice = SpeechChoice.OnDevice
+    private var endpoint: WhisperEndpoint? = null
+    private var isRecording = false
+
+    fun start(chosen: SpeechChoice) {
+        cancel()
+        val mine = CompletableDeferred<ExplicitSpeechResult>()
+        result = mine
+        choice = chosen
+        setup = scope.launch {
+            val provider = chosen.provider
+            if (provider == null) {
+                startOnDevice(mine)
+                return@launch
+            }
+            val saved = settings.load()
+            val found = saved.toWhisperEndpoint(provider)
+            if (found.apiKey.isEmpty()) {
+                mine.complete(ExplicitSpeechResult.Error("No API key is saved for $provider. Add it in the voice settings."))
+                return@launch
+            }
+            endpoint = found
+            try {
+                recorder.start(saved.micSource)
+                isRecording = true
+            } catch (e: Exception) {
+                Logger.e("Could not open the microphone", e, tag = "Whisper")
+                mine.complete(ExplicitSpeechResult.Error("Could not open the microphone: ${e.message}"))
+            }
+        }
+    }
+
+    private fun startOnDevice(mine: CompletableDeferred<ExplicitSpeechResult>) {
+        onDevice.start()
+        scope.launch {
+            val text = onDevice.awaitResult()
+            val failure = onDevice.lastFailure
+            mine.complete(
+                when {
+                    !text.isNullOrBlank() -> ExplicitSpeechResult.Text(text)
+                    failure != null -> ExplicitSpeechResult.Error(failure)
+                    else -> ExplicitSpeechResult.NothingHeard
+                },
+            )
+        }
+    }
+
+    suspend fun awaitResult(): ExplicitSpeechResult = result.await()
+
+    /** Ends the listening: the audio is sent now (or the on-device recognizer is told to finish). */
+    fun stopListening() {
+        val mine = result
+        scope.launch {
+            setup?.join()
+            if (result !== mine) return@launch
+            if (choice == SpeechChoice.OnDevice) onDevice.stopListening() else send(mine)
+        }
+    }
+
+    fun cancel() {
+        setup?.cancel()
+        call?.cancel()
+        onDevice.cancel()
+        if (isRecording) recorder.cancel()
+        isRecording = false
+        result.complete(ExplicitSpeechResult.NothingHeard)
+    }
+
+    private fun send(mine: CompletableDeferred<ExplicitSpeechResult>) {
+        if (!isRecording) return
+        isRecording = false
+        val pcm = recorder.stop()
+        val chosen = endpoint
+        if (pcm == null || pcm.isEmpty() || chosen == null) {
+            mine.complete(ExplicitSpeechResult.NothingHeard)
+            return
+        }
+        call = scope.launch {
+            val wav = withContext(Dispatchers.Default) { WavEncoder.encode(VolumeNormalizer.normalize(pcm), WhisperConfig.sampleRate) }
+            val outcome = client.transcribe(wav, chosen, emptyList(), WhisperConfig.timeoutMs(SpeechUse.Command))
+            mine.complete(
+                when (outcome) {
+                    is TranscribeResult.Text -> ExplicitSpeechResult.Text(outcome.text)
+                    TranscribeResult.Empty -> ExplicitSpeechResult.NothingHeard
+                    is TranscribeResult.Failed -> ExplicitSpeechResult.Error(outcome.reason)
+                },
+            )
+        }
+    }
+}

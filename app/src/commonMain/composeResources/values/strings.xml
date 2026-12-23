@@ -148,6 +148,16 @@
 
     <string name="voice_test_intro">Press the button, say a command, press it again. Nothing is carried out: you only see how the words were understood.</string>
 
+    <string name="voice_test_engine_title">Speech engine</string>
+    <string name="voice_test_choice_open_ai">OpenAI</string>
+    <string name="voice_test_choice_groq">Groq</string>
+    <string name="voice_test_choice_on_device">On-device</string>
+    <string name="voice_test_engine_cloud">Sends the audio to this service with the model %1$s. Only this engine is used: if it fails you see the error, nothing else takes over.</string>
+    <string name="voice_test_engine_device">The phone\'s own recognizer, with no network. Only this engine is used: if it cannot run you see the error, nothing else takes over.</string>
+    <string name="voice_test_engine_label">Engine</string>
+    <string name="voice_test_failed_title">The engine failed</string>
+    <string name="voice_test_failed_reason">Error</string>
+    <string name="voice_test_failed_no_fallback">No other engine was tried.</string>
     <string name="voice_test_mic_start">Start listening</string>
     <string name="voice_test_mic_stop">Stop listening</string>
     <string name="voice_test_status_listening">Listening…</string>

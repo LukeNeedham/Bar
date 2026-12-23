@@ -96,7 +96,7 @@ class WhisperSpeechToText(
         return when (val outcome = client.transcribe(audio, chosen, hints, WhisperConfig.timeoutMs(use))) {
             is TranscribeResult.Text -> outcome.text.also { unsent = null }
             TranscribeResult.Empty -> null.also { unsent = null }
-            TranscribeResult.Failed -> null
+            is TranscribeResult.Failed -> null
         }
     }
 
@@ -121,7 +121,7 @@ class WhisperSpeechToText(
                     unsent = null
                     mine.complete(null)
                 }
-                TranscribeResult.Failed -> mine.complete(null)
+                is TranscribeResult.Failed -> mine.complete(null)
             }
         }
     }
