@@ -7,7 +7,7 @@ class TextSplicerTest {
 
     @Test
     fun insertsAtTheCursor() {
-        assertEquals(SplicedText("Hello big world", 9), TextSplicer.splice("Hello world", 6, 6, "big "))
+        assertEquals(SplicedText("Hello big world", 10), TextSplicer.splice("Hello world", 6, 6, "big "))
     }
 
     @Test
