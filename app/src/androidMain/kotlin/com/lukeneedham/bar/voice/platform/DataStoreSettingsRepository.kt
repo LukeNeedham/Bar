@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.voice.platform
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -24,6 +25,8 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             spotifyClientId = preferences[spotifyClientIdKey].orEmpty(),
             micSource = enumOf(preferences[micSourceKey], MicSource.VoiceRecognition),
             whisperLanguage = preferences[whisperLanguageKey].orEmpty(),
+            isDictationStyleOn = preferences[dictationStyleOnKey] ?: true,
+            dictationStylePrompt = preferences[dictationStylePromptKey].orEmpty(),
         )
     }
 
@@ -33,6 +36,8 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             it[spotifyClientIdKey] = settings.spotifyClientId
             it[micSourceKey] = settings.micSource.name
             it[whisperLanguageKey] = settings.whisperLanguage
+            it[dictationStyleOnKey] = settings.isDictationStyleOn
+            it[dictationStylePromptKey] = settings.dictationStylePrompt
         }
     }
 
@@ -44,5 +49,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val spotifyClientIdKey = stringPreferencesKey("spotify_client_id")
         val micSourceKey = stringPreferencesKey("mic_source")
         val whisperLanguageKey = stringPreferencesKey("whisper_language")
+        val dictationStyleOnKey = booleanPreferencesKey("dictation_style_on")
+        val dictationStylePromptKey = stringPreferencesKey("dictation_style_prompt")
     }
 }

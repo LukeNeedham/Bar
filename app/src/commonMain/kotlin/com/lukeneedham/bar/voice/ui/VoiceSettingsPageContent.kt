@@ -21,6 +21,12 @@ import com.lukeneedham.bar.generated.resources.settings_aliases
 import com.lukeneedham.bar.generated.resources.settings_aliases_help
 import com.lukeneedham.bar.generated.resources.settings_app_info
 import com.lukeneedham.bar.generated.resources.settings_commands
+import com.lukeneedham.bar.generated.resources.settings_dictation_help
+import com.lukeneedham.bar.generated.resources.settings_dictation_prompt
+import com.lukeneedham.bar.generated.resources.settings_dictation_style
+import com.lukeneedham.bar.generated.resources.settings_dictation_title
+import com.lukeneedham.bar.generated.resources.status_off
+import com.lukeneedham.bar.generated.resources.status_on
 import com.lukeneedham.bar.generated.resources.settings_test_voice
 import com.lukeneedham.bar.generated.resources.mic_plain
 import com.lukeneedham.bar.generated.resources.mic_voice_recognition
@@ -142,6 +148,25 @@ internal fun VoiceSettingsPageContent(
         )
 
         SpeechUsageCard(totals = state.usage, onReset = onResetUsage)
+
+        SectionTitle(stringResource(Res.string.settings_dictation_title))
+        BasicText(
+            text = stringResource(Res.string.settings_dictation_help),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+        )
+        AppButton(
+            text = stringResource(
+                Res.string.settings_dictation_style,
+                stringResource(if (settings.isDictationStyleOn) Res.string.status_on else Res.string.status_off),
+            ),
+            onClick = { onSettingsChange(settings.copy(isDictationStyleOn = !settings.isDictationStyleOn)) },
+        )
+        AppTextField(
+            label = stringResource(Res.string.settings_dictation_prompt),
+            value = settings.dictationStylePrompt,
+            onValueChange = { onSettingsChange(settings.copy(dictationStylePrompt = it)) },
+            minLines = 4,
+        )
 
         SectionTitle(stringResource(Res.string.settings_aliases))
         BasicText(

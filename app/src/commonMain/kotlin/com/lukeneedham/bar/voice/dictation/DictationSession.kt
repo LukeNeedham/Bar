@@ -18,6 +18,8 @@ import kotlinx.coroutines.launch
 /**
  * One dictation at a time: listen, then put the transcript into the field that had the focus. Tap to start, tap to stop (and insert). It never ends by itself, however long it takes or silent it is: only a tap ends it. There is no way to cancel, the text can be deleted after.
  *
+ * The transcript is cleaned first ([DictationCleaner]: the user's typing rules, with the language model's help when it is set up).
+ *
  * It only types. The transcript goes through no intent parser and no command executor, so nothing said can run anything; there is no
  * spoken answer and no audio focus either. It finds the focused field when it starts and again when the text is back, and only types
  * into the same one: otherwise the text goes to the clipboard.
@@ -28,6 +30,7 @@ class DictationSession(
     private val speech: SpeechToText,
     private val fields: FieldInserter,
     private val clipboard: ClipboardGateway,
+    private val cleaner: DictationCleaner,
     private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow(DictationState())
@@ -80,13 +83,13 @@ class DictationSession(
         _state.value = DictationState()
     }
 
-    private fun deliver(text: String?) {
+    private suspend fun deliver(text: String?) {
         if (text.isNullOrBlank()) {
             _events.trySend(DictationEvent.NotHeard)
             return
         }
         Logger.d("Dictated ${text.length} characters", tag = "Dictation")
-        val formatted = DictationFormatter.format(text)
+        val formatted = cleaner.clean(text)
         val field = fields.focusedField()
         val began = target
         val inserted = field != null && field == began && fields.insert(field, formatted)

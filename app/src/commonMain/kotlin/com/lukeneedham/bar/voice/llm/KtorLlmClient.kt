@@ -26,10 +26,18 @@ class KtorLlmClient(
     private val recorder: ConversationRecorder,
 ) : LlmClient {
 
-    override suspend fun route(transcript: String): LlmRoute = when (val reply = send(transcript, routingPrompt, VoiceTools.definitions)) {
+    override suspend fun route(transcript: String): LlmRoute = when (val reply = send(conversation.messages(routingPrompt, transcript), maxTokens, VoiceTools.definitions, timeoutMs)) {
         is Sent.Response -> reply.body.toRoute()?.also { route -> remember(transcript, route) } ?: LlmRoute.Failed
         Sent.NotConfigured -> LlmRoute.NotConfigured
         Sent.Failed -> LlmRoute.Failed
+    }
+
+    override suspend fun complete(system: String, text: String): String? {
+        val messages = listOf(ChatMessageDto(role = "system", content = system), ChatMessageDto(role = "user", content = text))
+        return when (val reply = send(messages, tidyMaxTokens(text), null, tidyTimeoutMs)) {
+            is Sent.Response -> reply.body.toReply()
+            Sent.NotConfigured, Sent.Failed -> null
+        }
     }
 
     /** Keeps the exchange for the next requests (words only) and writes it to the log (words, or the tool that was called). */
@@ -55,10 +63,10 @@ class KtorLlmClient(
         data object Failed : Sent
     }
 
-    private suspend fun send(transcript: String, prompt: String, tools: List<ToolDto>?): Sent {
+    private suspend fun send(messages: List<ChatMessageDto>, maxTokens: Int, tools: List<ToolDto>?, timeoutMs: Long): Sent {
         val target = ModelResolver.language(models.load()) ?: return Sent.NotConfigured
         return try {
-            withTimeoutOrNull(timeoutMs) { request(target.url, target.apiKey, target.model, transcript, prompt, tools) }
+            withTimeoutOrNull(timeoutMs) { request(target.url, target.apiKey, target.model, messages, maxTokens, tools) }
                 ?: run {
                     Logger.w("Language model timed out", tag = "BikeMode")
                     Sent.Failed
@@ -71,10 +79,10 @@ class KtorLlmClient(
         }
     }
 
-    private suspend fun request(endpoint: String, apiKey: String, model: String, transcript: String, prompt: String, tools: List<ToolDto>?): Sent {
+    private suspend fun request(endpoint: String, apiKey: String, model: String, messages: List<ChatMessageDto>, maxTokens: Int, tools: List<ToolDto>?): Sent {
         val body = ChatRequestDto(
             model = model,
-            messages = conversation.messages(prompt, transcript),
+            messages = messages,
             maxTokens = maxTokens,
             tools = tools,
         )
@@ -93,6 +101,12 @@ class KtorLlmClient(
     private companion object {
         const val timeoutMs = 8000L
         const val maxTokens = 200
+
+        /** Dictate waits for the text before it types, so a slow model is given up on sooner than in Bike Mode. */
+        const val tidyTimeoutMs = 4000L
+
+        /** The tidied text is about as long as the transcript (a token is at least a character or two): room for it and a margin. */
+        fun tidyMaxTokens(text: String): Int = text.length + 100
         const val routingPrompt = "You are the voice assistant of a cyclist who speaks to a phone through earphones. The text is what a speech " +
             "recognizer heard, so a word may be wrong. If the request asks for something that one of your tools does, call that tool, once, " +
             "with the arguments filled in from the request. Otherwise answer in one to three short plain sentences that sound natural when " +

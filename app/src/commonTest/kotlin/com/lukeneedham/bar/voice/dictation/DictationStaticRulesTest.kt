@@ -1,0 +1,63 @@
+package com.lukeneedham.bar.voice.dictation
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class DictationStaticRulesTest {
+
+    @Test
+    fun theFullStopAtTheEndOfTheMessageGoes() {
+        assertEquals("See you soon", DictationStaticRules.apply("See you soon."))
+        assertEquals("See you soon", DictationStaticRules.apply("  See you soon. \n"))
+    }
+
+    @Test
+    fun anEllipsisAndOtherEndingsStay() {
+        assertEquals("wait...", DictationStaticRules.apply("wait..."))
+        assertEquals("really?", DictationStaticRules.apply("really?"))
+        assertEquals("Hi. Bye", DictationStaticRules.apply("Hi. Bye."))
+    }
+
+    @Test
+    fun onlyTheEndOfTheWholeMessageLosesItsFullStop() {
+        assertEquals("One.\nTwo", DictationStaticRules.apply("One.\nTwo."))
+    }
+
+    @Test
+    fun spacingIsTidiedAndLineBreaksKept() {
+        assertEquals("a b\nc", DictationStaticRules.apply("a  b \n  c"))
+    }
+
+    @Test
+    fun runningItTwiceChangesNothing() {
+        val once = DictationStaticRules.apply("Hello  there.\n\nBye.")
+        assertEquals(once, DictationStaticRules.apply(once))
+    }
+
+    @Test
+    fun theUsersPhrasesBecomeLowerCaseAbbreviations() {
+        assertEquals("btw, tbh it is fine atm", DictationStaticRules.apply("By the way, To be honest it is fine at the moment"))
+        assertEquals("lmk what it is like irl", DictationStaticRules.apply("Let me know what it is like in real life."))
+    }
+
+    @Test
+    fun aPhraseInsideAnotherWordIsLeftAlone() {
+        assertEquals("tolet me knowledge", DictationStaticRules.apply("tolet me knowledge"))
+    }
+
+    @Test
+    fun thePhrasesAreTypedShortAndInLowercase() {
+        assertEquals("btw, I am late", DictationStaticRules.apply("By the way, I am late"))
+        assertEquals("tbh it was fine", DictationStaticRules.apply("To be honest it was fine"))
+        assertEquals("lmk when you are in", DictationStaticRules.apply("Let me know when you are in"))
+        assertEquals("busy atm", DictationStaticRules.apply("busy at the moment"))
+        assertEquals("not irl", DictationStaticRules.apply("not in real life"))
+        assertEquals("btw", DictationStaticRules.apply("by-the-way"))
+    }
+
+    @Test
+    fun okIsAlwaysLowercaseButNotInsideAnotherWord() {
+        assertEquals("ok, ok and ok", DictationStaticRules.apply("OK, Ok and ok"))
+        assertEquals("Okay Brooklyn token", DictationStaticRules.apply("Okay Brooklyn token"))
+    }
+}
