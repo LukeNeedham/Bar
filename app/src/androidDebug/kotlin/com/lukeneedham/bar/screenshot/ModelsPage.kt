@@ -22,7 +22,6 @@ private fun ModelsPageScreenshot() {
         accounts = listOf(
             AccountItem("openai", "OpenAI", ProviderKind.OpenAi, AccountStatus.Ready, modelCount = 2, isBuiltIn = false),
             AccountItem("groq", "Groq", ProviderKind.Groq, AccountStatus.KeyMissing, modelCount = 1, isBuiltIn = false),
-            AccountItem("phone", "Phone", ProviderKind.PhoneRecognizer, AccountStatus.Ready, modelCount = 1, isBuiltIn = true),
         ),
         models = listOf(
             ModelItem("speech", "Speech", ModelJob.SpeechToText, "OpenAI", "gpt-4o-transcribe", true, ModelStatus.Ready, isBuiltIn = false),

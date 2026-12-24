@@ -335,9 +335,10 @@
     <string name="models_accounts_help">A provider and its credentials. Add as many as you like, also several of one provider.</string>
     <string name="models_add_account">Add account</string>
     <string name="models_models_title">Models</string>
-    <string name="models_models_help">A model is a name of your own, a job and an account. Tap one to edit it; pick the one in use for each use case above.</string>
+    <string name="models_models_help">A model is a name of your own, a job and an account, listed under its account. Tap one to edit it; pick the one in use for each use case above.</string>
     <string name="models_add_model">Add model</string>
     <string name="models_models_count">%1$d models</string>
+    <string name="models_on_phone">On this phone (no account)</string>
     <string name="models_built_in">Built in</string>
     <string name="models_status_ready">Ready</string>
     <string name="models_status_key_missing">API key missing</string>

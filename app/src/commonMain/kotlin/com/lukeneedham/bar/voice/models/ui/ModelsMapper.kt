@@ -7,7 +7,8 @@ import com.lukeneedham.bar.voice.models.ModelsState
 /** Turns the saved state into what the models page shows. */
 object ModelsMapper {
     fun toUiState(state: ModelsState): ModelsUiState = ModelsUiState(
-        accounts = state.accounts.map { account ->
+        // The phone's own recognizer and voice need no credentials: they are models, not accounts the user sets up
+        accounts = state.accounts.filterNot { it.provider.isBuiltIn }.map { account ->
             AccountItem(
                 id = account.id,
                 name = account.name,

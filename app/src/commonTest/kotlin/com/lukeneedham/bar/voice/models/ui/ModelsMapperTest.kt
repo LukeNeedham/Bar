@@ -43,4 +43,9 @@ class ModelsMapperTest {
         assertEquals(true, models.first { it.id == "natural" }.isActive)
         assertEquals(false, models.first { it.id == BuiltInModels.voiceModelId }.isActive)
     }
+
+    @Test
+    fun theAccountsAreOnlyTheOnesThatNeedCredentials() {
+        assertEquals(listOf("openai"), ModelsMapper.toUiState(state).accounts.map { it.id })
+    }
 }

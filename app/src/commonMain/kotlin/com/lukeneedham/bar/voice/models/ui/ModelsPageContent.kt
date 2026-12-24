@@ -35,6 +35,7 @@ import com.lukeneedham.bar.generated.resources.models_job_speech
 import com.lukeneedham.bar.generated.resources.models_job_voice
 import com.lukeneedham.bar.generated.resources.models_models_help
 import com.lukeneedham.bar.generated.resources.models_models_title
+import com.lukeneedham.bar.generated.resources.models_on_phone
 import com.lukeneedham.bar.generated.resources.models_title
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.models.ModelJob
@@ -116,8 +117,15 @@ internal fun ModelsPageContent(
 
         SectionTitle(stringResource(Res.string.models_models_title))
         Hint(stringResource(Res.string.models_models_help))
-        state.models.forEach { model ->
-            ModelCard(item = model, onClick = { onEditModel(model.id) })
+        // The models of each account together, and the ones that need no account (the phone's own) last
+        val (builtIn, ofAccounts) = state.models.partition { it.isBuiltIn }
+        ofAccounts.groupBy { it.accountName.orEmpty() }.forEach { (accountName, models) ->
+            GroupTitle(accountName)
+            models.forEach { model -> ModelCard(item = model, onClick = { onEditModel(model.id) }) }
+        }
+        if (builtIn.isNotEmpty()) {
+            GroupTitle(stringResource(Res.string.models_on_phone))
+            builtIn.forEach { model -> ModelCard(item = model, onClick = { onEditModel(model.id) }) }
         }
         AppButton(text = stringResource(Res.string.models_add_model), onClick = onAddModel)
     }
@@ -143,6 +151,15 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
+private fun GroupTitle(text: String) {
+    val theme = AppTheme.current
+    BasicText(
+        text = text,
+        style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+    )
+}
+
+@Composable
 private fun Hint(text: String) {
     val theme = AppTheme.current
     BasicText(
@@ -161,11 +178,11 @@ private fun Preview() {
                 accounts = listOf(
                     AccountItem("a", "OpenAI", ProviderKind.OpenAi, AccountStatus.Ready, 2, isBuiltIn = false),
                     AccountItem("b", "Groq", ProviderKind.Groq, AccountStatus.KeyMissing, 1, isBuiltIn = false),
-                    AccountItem("c", "Phone", ProviderKind.PhoneRecognizer, AccountStatus.Ready, 1, isBuiltIn = true),
                 ),
                 models = listOf(
                     ModelItem("m1", "Speech", ModelJob.SpeechToText, "OpenAI", "gpt-4o-transcribe", true, ModelStatus.Ready, false),
                     ModelItem("m2", "Chat", ModelJob.LanguageModel, "Groq", "llama-3.3-70b-versatile", false, ModelStatus.KeyMissing, false),
+                    ModelItem("m3", "On-device recognizer", ModelJob.SpeechToText, "Phone", "", false, ModelStatus.Ready, true),
                 ),
                 jobs = listOf(
                     JobChoice(ModelJob.SpeechToText, listOf(ChoiceItem("m1", "Speech")), "m1"),
