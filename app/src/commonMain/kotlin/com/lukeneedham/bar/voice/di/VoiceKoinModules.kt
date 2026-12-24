@@ -19,6 +19,7 @@ import com.lukeneedham.bar.voice.songs.TitleNormalizer
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
+import com.lukeneedham.bar.voice.llm.Conversation
 import com.lukeneedham.bar.voice.llm.KtorLlmClient
 import com.lukeneedham.bar.voice.llm.LlmClient
 import com.lukeneedham.bar.voice.bike.CommandSheetBuilder
@@ -75,7 +76,8 @@ object VoiceKoinModules {
             )
         }
         single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get()) }
-        single<LlmClient> { KtorLlmClient(get(), get()) }
+        single { Conversation() }
+        single<LlmClient> { KtorLlmClient(get(), get(), get()) }
     }
 
     private val pages = module {

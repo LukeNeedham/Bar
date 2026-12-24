@@ -321,6 +321,11 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
 
         /** The requests that fitted no command and were routed. */
         val routed = mutableListOf<String>()
+        var newConversations = 0
+
+        override fun newConversation() {
+            newConversations++
+        }
         var route: LlmRoute = LlmRoute.Reply("It is sunny.")
 
         override suspend fun route(transcript: String): LlmRoute {

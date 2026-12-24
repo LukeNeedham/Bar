@@ -177,6 +177,13 @@ class IntentParserTest {
     }
 
     @Test
+    fun aNewTopicStartsANewConversation() {
+        for (text in listOf("new session", "New topic", "a new conversation", "let's start a new topic", "start a new conversation please", "let's switch to something different", "lets talk about something else", "change the topic", "forget everything")) {
+            assertEquals(VoiceCommand.NewConversation, command(text), text)
+        }
+    }
+
+    @Test
     fun aTriggerWordInTheMiddleOfASentenceIsNoCommand() {
         for (text in listOf("tell genie about the weather", "my genie is broken", "what does genie mean")) {
             assertEquals(IntentResult.NoMatch(text), parser.parse(text), text)

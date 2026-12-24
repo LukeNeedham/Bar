@@ -42,6 +42,9 @@ class CommandExecutor(
         }
     }
 
+    /** The next request to the language model starts a new topic: the rider said so, or Bike Mode ended. */
+    fun endConversation() = llm.newConversation()
+
     suspend fun execute(command: VoiceCommand) {
         when (command) {
             VoiceCommand.PauseMusic -> {
@@ -148,6 +151,11 @@ class CommandExecutor(
             is VoiceCommand.Navigate -> navigate(command.destination)
             is VoiceCommand.OpenApp -> openApp(command.appName)
             is VoiceCommand.AskLlm -> answer(command.question)
+            VoiceCommand.NewConversation -> {
+                endConversation()
+                focus.requestTransient()
+                speaker.say(Phrase.NewConversation)
+            }
             is VoiceCommand.Unmatched -> execute(resolve(command))
             is VoiceCommand.Speak -> speaker.speakText(command.text)
             is VoiceCommand.Say -> speaker.say(command.phrase)

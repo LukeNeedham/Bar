@@ -44,6 +44,7 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
 
     private fun build(command: CommandDto, slot: String?, text: String): VoiceCommand? = when (command.action) {
         CommandAction.pause -> VoiceCommand.PauseMusic
+        CommandAction.newConversation -> VoiceCommand.NewConversation
         CommandAction.resume -> VoiceCommand.ResumeMusic
         CommandAction.next -> VoiceCommand.NextTrack
         CommandAction.previous -> VoiceCommand.PreviousTrack

@@ -393,6 +393,37 @@ class BikeModeControllerTest {
     }
 
     @Test
+    fun saidNewTopicEndsTheConversation() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("let's switch to something different")
+        settle()
+        assertEquals(1, rig.llm.newConversations)
+        assertEquals(listOf(Phrase.NewConversation), rig.speaker.said)
+        assertEquals(emptyList(), rig.llm.routed)
+    }
+
+    @Test
+    fun theLanguageModelCanEndTheConversationToo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.ToolCall("new_conversation", "{}")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("can we talk about something completely different now")
+        settle()
+        assertEquals(1, rig.llm.newConversations)
+    }
+
+    @Test
+    fun endingBikeModeEndsTheConversation() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.exit()
+        assertEquals(1, rig.llm.newConversations)
+    }
+
+    @Test
     fun aMatchedCommandNeverAsksTheLanguageModelToRoute() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()

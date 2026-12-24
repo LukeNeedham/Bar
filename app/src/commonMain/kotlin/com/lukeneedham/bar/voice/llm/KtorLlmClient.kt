@@ -19,22 +19,30 @@ import kotlinx.coroutines.withTimeoutOrNull
 class KtorLlmClient(
     private val client: HttpClient,
     private val settings: SettingsRepository,
+    private val conversation: Conversation,
 ) : LlmClient {
 
     override suspend fun ask(transcript: String): LlmAnswer {
         val reply = send(transcript, systemPrompt, tools = null)
         return when (reply) {
-            is Sent.Response -> reply.body.toReply()?.let { LlmAnswer.Reply(it) } ?: LlmAnswer.Failed
+            is Sent.Response -> reply.body.toReply()?.let { text ->
+                conversation.add(transcript, text)
+                LlmAnswer.Reply(text)
+            } ?: LlmAnswer.Failed
             Sent.NotConfigured -> LlmAnswer.NotConfigured
             Sent.Failed -> LlmAnswer.Failed
         }
     }
 
     override suspend fun route(transcript: String): LlmRoute = when (val reply = send(transcript, routingPrompt, VoiceTools.definitions)) {
-        is Sent.Response -> reply.body.toRoute() ?: LlmRoute.Failed
+        is Sent.Response -> reply.body.toRoute()?.also { route ->
+            if (route is LlmRoute.Reply) conversation.add(transcript, route.text)
+        } ?: LlmRoute.Failed
         Sent.NotConfigured -> LlmRoute.NotConfigured
         Sent.Failed -> LlmRoute.Failed
     }
+
+    override fun newConversation() = conversation.reset()
 
     private sealed interface Sent {
         data class Response(val body: ChatResponseDto) : Sent
@@ -62,10 +70,7 @@ class KtorLlmClient(
     private suspend fun request(endpoint: String, apiKey: String, model: String, transcript: String, prompt: String, tools: List<ToolDto>?): Sent {
         val body = ChatRequestDto(
             model = model,
-            messages = listOf(
-                ChatMessageDto(role = "system", content = prompt),
-                ChatMessageDto(role = "user", content = transcript),
-            ),
+            messages = conversation.messages(prompt, transcript),
             maxTokens = maxTokens,
             tools = tools,
         )

@@ -19,6 +19,15 @@ object CommandDefinitions {
       "say": [
         "[hey|hi|hi there|hello|good morning|good afternoon|good evening] (genie) {question}"
       ] },
+    { "action": "newConversation",
+      "say": [
+        "[let's|lets|please] (start|begin) [a] new (session|topic|conversation|chat)",
+        "[a] new (session|topic|conversation|chat)",
+        "(let's|lets) (switch|change|move) to something (different|else|new)",
+        "(let's|lets) talk about something (different|else|new)",
+        "(change|switch) [the] (topic|subject)",
+        "(forget|clear) (everything|this conversation|the conversation|what we said)"
+      ] },
     { "action": "currentTime",
       "say": [
         "(what is|whats|what's|tell me|say|give me) the [current] time [now|right now]",

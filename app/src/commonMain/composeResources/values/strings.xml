@@ -42,6 +42,7 @@
     <string name="speak_showing_alarms">Opening your alarms.</string>
     <string name="speak_no_alarms">You have no alarms on.</string>
     <string name="speak_clock_failed">I could not reach the clock app.</string>
+    <string name="speak_new_conversation">Okay, a new topic.</string>
     <string name="speak_llm_failed">I could not reach the assistant. Check your connection.</string>
 
     <string name="voice_settings_title">Bike Mode</string>
@@ -262,6 +263,8 @@
 
     <string name="command_volume_down_description">Makes the music quieter.</string>
 
+    <string name="command_new_conversation_title">New topic</string>
+    <string name="command_new_conversation_description">Forgets what you and the language model said so far, so that the next question starts a new topic. A Bike Mode session is one conversation until you say this or Bike Mode ends.</string>
     <string name="command_ask_llm_title">Ask the language model</string>
 
     <string name="command_ask_llm_description">Starts with Genie, after an optional Hey, Hi, Hello or Good morning, then your question; the answer is read aloud. A trigger word on its own is not understood. You do not need it: whatever fits no other command goes to the language model anyway, which can also do the commands.</string>

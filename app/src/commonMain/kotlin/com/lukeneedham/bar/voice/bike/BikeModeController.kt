@@ -113,6 +113,7 @@ class BikeModeController(
         signal.cancel()
         messages.discard()
         songs.discard()
+        executor.endConversation()
         focus.abandon()
         headset.stop()
     }

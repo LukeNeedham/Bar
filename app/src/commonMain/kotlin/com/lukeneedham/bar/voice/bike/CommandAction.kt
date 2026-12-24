@@ -27,4 +27,5 @@ enum class CommandAction {
     listAlarms,
     showAlarms,
     askLlm,
+    newConversation,
 }

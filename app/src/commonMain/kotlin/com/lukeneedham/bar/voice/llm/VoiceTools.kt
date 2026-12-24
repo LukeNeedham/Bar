@@ -52,6 +52,7 @@ object VoiceTools {
         Tool("cancel_alarm", "Cancel the next alarm."),
         Tool("list_alarms", "Say when the next alarm is."),
         Tool("show_alarms", "Open the list of alarms in the clock app."),
+        Tool("new_conversation", "Forget the conversation so far, because the rider wants to talk about something different."),
     )
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -110,6 +111,7 @@ object VoiceTools {
             "cancel_alarm" -> VoiceCommand.CancelAlarm
             "list_alarms" -> VoiceCommand.ListAlarms
             "show_alarms" -> VoiceCommand.ShowAlarms
+            "new_conversation" -> VoiceCommand.NewConversation
             else -> null
         }
     }
