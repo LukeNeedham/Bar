@@ -15,7 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
@@ -34,6 +36,8 @@ internal fun AppTextField(
     modifier: Modifier = Modifier,
     minLines: Int = 1,
     focusRequester: FocusRequester? = null,
+    /** Shows dots in place of the text: for a key. */
+    isMasked: Boolean = false,
 ) {
     val theme = AppTheme.current
     // Keeps the cursor, which a plain String value would put at the start: it starts at the end of the text, where a person adds more.
@@ -50,6 +54,7 @@ internal fun AppTextField(
                 field = it
                 if (it.text != value) onValueChange(it.text)
             },
+            visualTransformation = if (isMasked) PasswordVisualTransformation() else VisualTransformation.None,
             minLines = minLines,
             singleLine = minLines == 1,
             textStyle = TextStyle(color = theme.colors.card.text, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),

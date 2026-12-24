@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.lukeneedham.bar.nicknames.ui.NicknamesPage
+import com.lukeneedham.bar.voice.models.ui.AccountPage
+import com.lukeneedham.bar.voice.models.ui.ModelPage
+import com.lukeneedham.bar.voice.models.ui.ModelsPage
 import com.lukeneedham.bar.voice.ui.BikeModePage
 import com.lukeneedham.bar.voice.ui.CommandsPage
 import com.lukeneedham.bar.voice.ui.NotesPage
@@ -25,6 +28,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
         Route.Settings -> SettingsPage(
             onOpenDebug = { navigateTo(Route.Debug) },
             onOpenVoiceSettings = { navigateTo(Route.VoiceSettings) },
+            onOpenModels = { navigateTo(Route.Models) },
             onOpenNicknames = { navigateTo(Route.Nicknames()) },
         )
 
@@ -36,6 +40,16 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
             onOpenNotes = { navigateTo(Route.Notes) },
             onOpenBikeMode = { navigateTo(Route.BikeMode) },
         )
+
+        Route.Models -> ModelsPage(
+            onBack = ::onBack,
+            onOpenAccount = { navigateTo(Route.Account(it)) },
+            onOpenModel = { navigateTo(Route.Model(it)) },
+        )
+
+        is Route.Account -> AccountPage(accountId = route.id, onBack = ::onBack)
+
+        is Route.Model -> ModelPage(modelId = route.id, onBack = ::onBack, onAddAccount = { navigateTo(Route.Account()) })
 
         Route.Commands -> CommandsPage(onBack = ::onBack)
 

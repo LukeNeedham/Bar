@@ -38,7 +38,11 @@ import com.lukeneedham.bar.voice.platform.AndroidSpeechToText
 import com.lukeneedham.bar.voice.platform.AndroidVoicePlayer
 import com.lukeneedham.bar.voice.platform.AppScopeFactory
 import com.lukeneedham.bar.voice.platform.DataStoreNoteRepository
+import com.lukeneedham.bar.voice.platform.DataStoreLegacySettingsSource
+import com.lukeneedham.bar.voice.platform.DataStoreModelRepository
 import com.lukeneedham.bar.voice.platform.DataStoreSettingsRepository
+import com.lukeneedham.bar.voice.models.LegacySettingsSource
+import com.lukeneedham.bar.voice.models.ModelRepository
 import com.lukeneedham.bar.voice.platform.DataStoreSpotifyAuthStore
 import com.lukeneedham.bar.voice.platform.ListeningCue
 import com.lukeneedham.bar.voice.platform.ListeningRecordingCue
@@ -69,6 +73,8 @@ object AndroidVoiceModule {
     val bindings = module {
         single<CoroutineScope> { AppScopeFactory.create() }
         single<SettingsRepository> { DataStoreSettingsRepository(androidContext()) }
+        single<LegacySettingsSource> { DataStoreLegacySettingsSource(androidContext()) }
+        single<ModelRepository> { DataStoreModelRepository(androidContext(), get()) }
         single<NoteRepository> { DataStoreNoteRepository(androidContext()) }
         single<ClipboardGateway> { AndroidClipboardGateway(androidContext()) }
         single { ListeningCue(androidContext()) }
@@ -80,20 +86,20 @@ object AndroidVoiceModule {
         single<ReportingSpeechToText>(named(KoinQualifier.onDeviceTestSpeech)) {
             AndroidSpeechToText(androidContext(), get(), playsCue = false, onDeviceOnly = true)
         }
-        single { ExplicitSpeechToText(get(), get<WhisperClient>(), get(), get(named(KoinQualifier.onDeviceTestSpeech)), get()) }
+        single { ExplicitSpeechToText(get(), get<WhisperClient>(), get(), get(), get(named(KoinQualifier.onDeviceTestSpeech)), get()) }
         factory<AudioRecorder> { AndroidAudioRecorder() }
         single<NetworkStatus> { AndroidNetworkStatus(androidContext()) }
         single<SpeechUsageRepository> { DataStoreSpeechUsageRepository(androidContext()) }
         single { WhisperClient(get(), WhisperJson.json, get()) }
         single<RecordingCue> { ListeningRecordingCue(get()) }
         single<SpeechToText> {
-            WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(named(KoinQualifier.phoneSpeech)), get(), get<RecordingCue>())
+            WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(), get(named(KoinQualifier.phoneSpeech)), get(), get<RecordingCue>())
         }
         single<SpeechToText>(named(KoinQualifier.commandSpeech)) {
-            WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(named(KoinQualifier.phoneCommandSpeech)), get())
+            WhisperSpeechToText(SpeechUse.Command, get(), get(), get(), get(), get(), get(named(KoinQualifier.phoneCommandSpeech)), get())
         }
         single<SpeechToText>(named(KoinQualifier.dictationSpeech)) {
-            WhisperSpeechToText(SpeechUse.Dictate, get(), get(), get(), get(), get(named(KoinQualifier.phoneDictationSpeech)), get())
+            WhisperSpeechToText(SpeechUse.Dictate, get(), get(), get(), get(), get(), get(named(KoinQualifier.phoneDictationSpeech)), get())
         }
         single { AccessibilityFieldInserter(get()) }
         single<FieldInserter> { get<AccessibilityFieldInserter>() }

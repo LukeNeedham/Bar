@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.voice.llm
 
-import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.models.ModelRepository
+import com.lukeneedham.bar.voice.models.ModelResolver
 import com.lukeneedham.common.logger.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -15,10 +16,10 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Asks an OpenAI style chat completion endpoint, configured in the settings. Short timeout: the rider is waiting. */
+/** Asks an OpenAI style chat completion endpoint: the active language model of the models page. Short timeout: the rider is waiting. */
 class KtorLlmClient(
     private val client: HttpClient,
-    private val settings: SettingsRepository,
+    private val models: ModelRepository,
     private val conversation: Conversation,
 ) : LlmClient {
 
@@ -39,10 +40,9 @@ class KtorLlmClient(
     }
 
     private suspend fun send(transcript: String, prompt: String, tools: List<ToolDto>?): Sent {
-        val config = settings.load()
-        if (config.llmEndpoint.isBlank() || config.llmModel.isBlank()) return Sent.NotConfigured
+        val target = ModelResolver.language(models.load()) ?: return Sent.NotConfigured
         return try {
-            withTimeoutOrNull(timeoutMs) { request(config.llmEndpoint, config.llmApiKey, config.llmModel, transcript, prompt, tools) }
+            withTimeoutOrNull(timeoutMs) { request(target.url, target.apiKey, target.model, transcript, prompt, tools) }
                 ?: run {
                     Logger.w("Language model timed out", tag = "BikeMode")
                     Sent.Failed

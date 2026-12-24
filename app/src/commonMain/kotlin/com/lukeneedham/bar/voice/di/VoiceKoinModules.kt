@@ -23,6 +23,9 @@ import com.lukeneedham.bar.voice.llm.Conversation
 import com.lukeneedham.bar.voice.llm.KtorLlmClient
 import com.lukeneedham.bar.voice.llm.LlmClient
 import com.lukeneedham.bar.voice.bike.CommandSheetBuilder
+import com.lukeneedham.bar.voice.models.ui.AccountViewModel
+import com.lukeneedham.bar.voice.models.ui.ModelViewModel
+import com.lukeneedham.bar.voice.models.ui.ModelsViewModel
 import com.lukeneedham.bar.voice.ui.BikeModeViewModel
 import com.lukeneedham.bar.voice.ui.CommandsViewModel
 import com.lukeneedham.bar.voice.ui.NotesViewModel
@@ -31,6 +34,7 @@ import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -82,6 +86,9 @@ object VoiceKoinModules {
 
     private val pages = module {
         viewModelOf(::VoiceSettingsViewModel)
+        viewModelOf(::ModelsViewModel)
+        viewModel { params -> AccountViewModel(params.getOrNull(), get()) }
+        viewModel { params -> ModelViewModel(params.getOrNull(), get()) }
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
         viewModelOf(::VoiceTestViewModel)

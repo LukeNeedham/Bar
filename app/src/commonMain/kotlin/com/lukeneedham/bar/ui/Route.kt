@@ -15,6 +15,18 @@ sealed interface Route : NavKey {
     @Serializable
     data object BikeMode : Route
 
+    /** The accounts and models, and the active model of each job. */
+    @Serializable
+    data object Models : Route
+
+    /** One account to edit, or a new one when [id] is null. */
+    @Serializable
+    data class Account(val id: String? = null) : Route
+
+    /** One model to edit, or a new one when [id] is null. */
+    @Serializable
+    data class Model(val id: String? = null) : Route
+
     @Serializable
     data object Commands : Route
 

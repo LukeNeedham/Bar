@@ -1,4 +1,7 @@
 SettingsPage
+ModelsPage
+AccountPage
+ModelPage
 VoiceSettingsPage
 CommandsPage
 NotesPage

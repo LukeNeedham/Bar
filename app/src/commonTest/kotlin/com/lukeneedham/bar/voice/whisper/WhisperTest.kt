@@ -1,6 +1,5 @@
 package com.lukeneedham.bar.voice.whisper
 
-import com.lukeneedham.bar.voice.bike.BikeSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -63,36 +62,5 @@ class WhisperTest {
         assertEquals(100, wav[40].toInt())
         assertEquals(0x80, wav[24].toInt() and 0xFF)
         assertEquals(0x3E, wav[25].toInt())
-    }
-
-    @Test
-    fun endpointFillsInDefaults() {
-        val endpoint = BikeSettings(groqProfile = WhisperProfile(apiKey = " key "), whisperLanguage = " ").toWhisperEndpoint()
-        assertEquals(WhisperProvider.Groq.defaultBaseUrl, endpoint.baseUrl)
-        assertEquals(WhisperProvider.Groq.defaultModel, endpoint.model)
-        assertEquals("key", endpoint.apiKey)
-        assertNull(endpoint.language)
-        val custom = BikeSettings(groqProfile = WhisperProfile(baseUrl = "http://host/v1/"), whisperLanguage = "de").toWhisperEndpoint()
-        assertEquals("http://host/v1", custom.baseUrl)
-        assertEquals("de", custom.language)
-    }
-
-    @Test
-    fun eachProviderKeepsItsOwnCredentials() {
-        val settings = BikeSettings(
-            whisperProvider = WhisperProvider.OpenAi,
-            groqProfile = WhisperProfile(apiKey = "groq-key"),
-            openAiProfile = WhisperProfile(apiKey = "openai-key", model = "whisper-1"),
-        )
-        val openAi = settings.toWhisperEndpoint()
-        assertEquals("openai-key", openAi.apiKey)
-        assertEquals("whisper-1", openAi.model)
-        assertEquals(WhisperProvider.OpenAi.defaultBaseUrl, openAi.baseUrl)
-        val groq = settings.copy(whisperProvider = WhisperProvider.Groq).toWhisperEndpoint()
-        assertEquals("groq-key", groq.apiKey)
-        assertEquals(WhisperProvider.Groq.defaultModel, groq.model)
-        val edited = settings.withActiveProfile(WhisperProfile(apiKey = "new"))
-        assertEquals("new", edited.openAiProfile.apiKey)
-        assertEquals("groq-key", edited.groqProfile.apiKey)
     }
 }

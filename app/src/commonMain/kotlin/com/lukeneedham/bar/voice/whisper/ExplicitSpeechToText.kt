@@ -1,6 +1,8 @@
 package com.lukeneedham.bar.voice.whisper
 
 import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.models.ModelRepository
+import com.lukeneedham.bar.voice.models.ModelResolver
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -18,13 +20,14 @@ class ExplicitSpeechToText(
     private val recorder: AudioRecorder,
     private val client: Transcriber,
     private val settings: SettingsRepository,
+    private val models: ModelRepository,
     private val onDevice: ReportingSpeechToText,
     private val scope: CoroutineScope,
 ) {
     private var result = CompletableDeferred<ExplicitSpeechResult>()
     private var setup: Job? = null
     private var call: Job? = null
-    private var choice = SpeechChoice.OnDevice
+    private var isOnDeviceChoice = true
     private var endpoint: WhisperEndpoint? = null
     private var isRecording = false
     private var hints: List<String> = emptyList()
@@ -33,18 +36,22 @@ class ExplicitSpeechToText(
         cancel()
         val mine = CompletableDeferred<ExplicitSpeechResult>()
         result = mine
-        choice = chosen
+        isOnDeviceChoice = chosen.isOnDevice
         this.hints = hints
         setup = scope.launch {
-            val provider = chosen.provider
-            if (provider == null) {
+            if (chosen.isOnDevice) {
                 startOnDevice(mine, hints)
                 return@launch
             }
             val saved = settings.load()
-            val found = saved.toWhisperEndpoint(provider)
-            if (found.apiKey.isEmpty()) {
-                mine.complete(ExplicitSpeechResult.Error("No API key is saved for $provider. Add it in the voice settings."))
+            val target = ModelResolver.speechTarget(models.load(), chosen.modelId, saved.whisperLanguage)
+            val found = target.endpoint
+            if (found == null) {
+                mine.complete(ExplicitSpeechResult.Error("The model ${chosen.name} no longer exists. Pick another."))
+                return@launch
+            }
+            if (!target.isReady) {
+                mine.complete(ExplicitSpeechResult.Error("No API key or address is saved for ${target.accountName}. Add it in the model settings."))
                 return@launch
             }
             endpoint = found
@@ -81,7 +88,7 @@ class ExplicitSpeechToText(
         scope.launch {
             setup?.join()
             if (result !== mine) return@launch
-            if (choice == SpeechChoice.OnDevice) onDevice.stopListening() else send(mine)
+            if (isOnDeviceChoice) onDevice.stopListening() else send(mine)
         }
     }
 
