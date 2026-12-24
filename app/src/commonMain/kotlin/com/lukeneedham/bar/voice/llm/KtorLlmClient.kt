@@ -1,6 +1,8 @@
 package com.lukeneedham.bar.voice.llm
 
 import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.chat.ChatRole
+import com.lukeneedham.bar.voice.chat.ConversationRecorder
 import com.lukeneedham.common.logger.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -20,17 +22,31 @@ class KtorLlmClient(
     private val client: HttpClient,
     private val settings: SettingsRepository,
     private val conversation: Conversation,
+    private val recorder: ConversationRecorder,
 ) : LlmClient {
 
     override suspend fun route(transcript: String): LlmRoute = when (val reply = send(transcript, routingPrompt, VoiceTools.definitions)) {
-        is Sent.Response -> reply.body.toRoute()?.also { route ->
-            if (route is LlmRoute.Reply) conversation.add(transcript, route.text)
-        } ?: LlmRoute.Failed
+        is Sent.Response -> reply.body.toRoute()?.also { route -> remember(transcript, route) } ?: LlmRoute.Failed
         Sent.NotConfigured -> LlmRoute.NotConfigured
         Sent.Failed -> LlmRoute.Failed
     }
 
-    override fun newConversation() = conversation.reset()
+    /** Keeps the exchange for the next requests (words only) and writes it to the log (words, or the tool that was called). */
+    private suspend fun remember(transcript: String, route: LlmRoute) {
+        when (route) {
+            is LlmRoute.Reply -> {
+                conversation.add(transcript, route.text)
+                recorder.record(transcript, ChatRole.Assistant, route.text)
+            }
+            is LlmRoute.ToolCall -> recorder.record(transcript, ChatRole.Action, "${route.name} ${route.argumentsJson}")
+            LlmRoute.NotConfigured, LlmRoute.Failed -> Unit
+        }
+    }
+
+    override fun newConversation() {
+        conversation.reset()
+        recorder.reset()
+    }
 
     private sealed interface Sent {
         data class Response(val body: ChatResponseDto) : Sent

@@ -9,7 +9,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
 @Composable
-fun VoiceSettingsPage(onOpenBikeMode: () -> Unit, onOpenCommands: () -> Unit, onOpenVoiceTest: () -> Unit, onOpenNotes: () -> Unit) {
+fun VoiceSettingsPage(onOpenBikeMode: () -> Unit, onOpenCommands: () -> Unit, onOpenVoiceTest: () -> Unit, onOpenNotes: () -> Unit, onOpenConversations: () -> Unit) {
     val viewModel = koinViewModel<VoiceSettingsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -33,6 +33,7 @@ fun VoiceSettingsPage(onOpenBikeMode: () -> Unit, onOpenCommands: () -> Unit, on
         onOpenCommands = onOpenCommands,
         onOpenVoiceTest = onOpenVoiceTest,
         onOpenNotes = onOpenNotes,
+        onOpenConversations = onOpenConversations,
         onStartBikeMode = viewModel::onStartBikeMode,
         onGrant = viewModel::onGrant,
         onOpenAppInfo = viewModel::onOpenAppInfo,

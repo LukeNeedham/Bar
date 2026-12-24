@@ -30,6 +30,8 @@ private val backStackConfig = SavedStateConfiguration {
             subclass(Route.Commands::class, Route.Commands.serializer())
             subclass(Route.VoiceTest::class, Route.VoiceTest.serializer())
             subclass(Route.Notes::class, Route.Notes.serializer())
+            subclass(Route.Conversations::class, Route.Conversations.serializer())
+            subclass(Route.Conversation::class, Route.Conversation.serializer())
             subclass(Route.Debug::class, Route.Debug.serializer())
             subclass(Route.Logs::class, Route.Logs.serializer())
             subclass(Route.Crashes::class, Route.Crashes.serializer())
