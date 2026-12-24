@@ -325,6 +325,8 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         }
         var route: LlmRoute = LlmRoute.Reply("It is sunny.")
 
+        override suspend fun complete(system: String, text: String): String? = null
+
         override suspend fun route(transcript: String): LlmRoute {
             routed += transcript
             return route

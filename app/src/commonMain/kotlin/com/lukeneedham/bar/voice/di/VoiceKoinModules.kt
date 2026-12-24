@@ -21,6 +21,9 @@ import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
 import com.lukeneedham.bar.voice.chat.ConversationRecorder
 import com.lukeneedham.bar.voice.llm.Conversation
+import com.lukeneedham.bar.voice.dictation.DictationCleaner
+import com.lukeneedham.bar.voice.dictation.DictationStyler
+import com.lukeneedham.bar.voice.dictation.LlmDictationStyler
 import com.lukeneedham.bar.voice.llm.KtorLlmClient
 import com.lukeneedham.bar.voice.llm.LlmClient
 import com.lukeneedham.bar.voice.bike.CommandSheetBuilder
@@ -82,7 +85,9 @@ object VoiceKoinModules {
                 get(),
             )
         }
-        single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get()) }
+        single<DictationStyler> { LlmDictationStyler(get()) }
+        singleOf(::DictationCleaner)
+        single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get(), get()) }
         single { Conversation() }
         single { ConversationRecorder(get(), get()) }
         single<LlmClient> { KtorLlmClient(get(), get(), get(), get()) }
