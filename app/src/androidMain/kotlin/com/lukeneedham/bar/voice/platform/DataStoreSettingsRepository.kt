@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.dictation.DictationMode
 import com.lukeneedham.bar.voice.whisper.MicSource
 import kotlinx.coroutines.flow.first
 
@@ -26,7 +27,8 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             micSource = enumOf(preferences[micSourceKey], MicSource.VoiceRecognition),
             whisperLanguage = preferences[whisperLanguageKey].orEmpty(),
             isDictationStyleOn = preferences[dictationStyleOnKey] ?: true,
-            dictationStylePrompt = preferences[dictationStylePromptKey].orEmpty(),
+            dictationMode = enumOf(preferences[dictationModeKey], DictationMode.Informal),
+            dictationStylePrompts = DictationMode.entries.associateWith { preferences[promptKey(it)].orEmpty() }.filterValues { it.isNotEmpty() },
         )
     }
 
@@ -37,7 +39,8 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             it[micSourceKey] = settings.micSource.name
             it[whisperLanguageKey] = settings.whisperLanguage
             it[dictationStyleOnKey] = settings.isDictationStyleOn
-            it[dictationStylePromptKey] = settings.dictationStylePrompt
+            it[dictationModeKey] = settings.dictationMode.name
+            DictationMode.entries.forEach { mode -> it[promptKey(mode)] = settings.dictationStylePrompts[mode].orEmpty() }
         }
     }
 
@@ -50,6 +53,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val micSourceKey = stringPreferencesKey("mic_source")
         val whisperLanguageKey = stringPreferencesKey("whisper_language")
         val dictationStyleOnKey = booleanPreferencesKey("dictation_style_on")
-        val dictationStylePromptKey = stringPreferencesKey("dictation_style_prompt")
+        val dictationModeKey = stringPreferencesKey("dictation_mode")
+        fun promptKey(mode: DictationMode) = stringPreferencesKey("dictation_style_prompt_${mode.name}")
     }
 }

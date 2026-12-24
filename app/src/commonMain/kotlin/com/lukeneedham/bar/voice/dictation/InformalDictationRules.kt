@@ -1,11 +1,11 @@
 package com.lukeneedham.bar.voice.dictation
 
 /**
- * The rules of how the user types that hold whatever the recognizer or the language model did: they run before the model (so it gets a tidy
+ * The rules of how the user types when texting (the [DictationMode.Informal] mode) that hold whatever the recognizer or the language model did: they run before the model (so it gets a tidy
  * text) and again after it (so what must always be true is true, even when the model slips). Plain text in, plain text out, line breaks kept.
  * The rules that need judgement (commas or dashes in place of full stops) are the model's job, see [DictationStyler].
  */
-object DictationStaticRules {
+object InformalDictationRules : DictationRules {
 
     private val repeatedSpaces = Regex("[ \\t]{2,}")
     private val spaceAtLineEnd = Regex("[ \\t]+(?=\\n)")
@@ -32,7 +32,7 @@ object DictationStaticRules {
         "ok" to "ok",
     ).map { (phrase, short) -> Regex("\\b${phrase.replace(" ", "[\\s-]+")}\\b", RegexOption.IGNORE_CASE) to short }
 
-    fun apply(text: String): String {
+    override fun apply(text: String): String {
         val tidy = abbreviations
             .fold(text) { current, (phrase, short) -> current.replace(phrase, short) }
             .replace(commaBeforeConjunction, " ")

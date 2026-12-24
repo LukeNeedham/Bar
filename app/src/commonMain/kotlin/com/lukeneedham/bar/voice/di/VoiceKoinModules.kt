@@ -85,7 +85,7 @@ object VoiceKoinModules {
                 get(),
             )
         }
-        single<DictationStyler> { LlmDictationStyler(get(), get()) }
+        single<DictationStyler> { LlmDictationStyler(get()) }
         singleOf(::DictationCleaner)
         single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get(), get()) }
         single { Conversation() }

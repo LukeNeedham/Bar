@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.dictation.DictationMode
 import com.lukeneedham.bar.voice.whisper.MicSource
 
 /**
@@ -15,6 +16,8 @@ data class BikeSettings(
     val whisperLanguage: String = "",
     /** Dictate sends the transcript to the language model to be tidied into the user's way of typing (see `DictationCleaner`). */
     val isDictationStyleOn: Boolean = true,
-    /** The instructions for that, or empty for the built-in ones (`DictationStylePrompt.default`). */
-    val dictationStylePrompt: String = "",
+    /** The way of typing Dictate follows. */
+    val dictationMode: DictationMode = DictationMode.Informal,
+    /** The instructions for the language model, for each mode that has its own; a mode with none (or an empty text) uses `DictationMode.defaultPrompt`. */
+    val dictationStylePrompts: Map<DictationMode, String> = emptyMap(),
 )
