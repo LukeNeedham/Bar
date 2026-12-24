@@ -1,6 +1,6 @@
 package com.lukeneedham.bar.voice.whisper
 
-/** What the user saved for one [WhisperProvider]; an empty address or model is the provider's default. */
+/** The old per-service credentials, as stored by earlier builds: only read by the import of the models (see `ModelImport`). */
 data class WhisperProfile(
     val baseUrl: String = "",
     val model: String = "",

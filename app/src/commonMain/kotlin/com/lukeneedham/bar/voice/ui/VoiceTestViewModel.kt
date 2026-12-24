@@ -3,17 +3,16 @@ package com.lukeneedham.bar.voice.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.bar.voice.bike.IntentParser
-import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
+import com.lukeneedham.bar.voice.models.ModelRepository
+import com.lukeneedham.bar.voice.models.ModelResolver
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.SongRankingReport
 import com.lukeneedham.bar.voice.whisper.ExplicitSpeechResult
 import com.lukeneedham.bar.voice.whisper.ExplicitSpeechToText
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
-import com.lukeneedham.bar.voice.whisper.SpeechEngine
-import com.lukeneedham.bar.voice.whisper.toWhisperEndpoint
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -33,7 +32,7 @@ class VoiceTestViewModel(
     private val intentParser: IntentParser,
     private val parameters: VoiceCommandParameters,
     private val rankingExplainer: SongRankingExplainer,
-    private val settings: SettingsRepository,
+    private val models: ModelRepository,
     private val hints: SpeechHints,
 ) : ViewModel() {
 
@@ -45,13 +44,11 @@ class VoiceTestViewModel(
     init {
         // Starts on what Command uses now, which is the one thing that can be tested here without changing a setting
         viewModelScope.launch {
-            val saved = settings.load()
-            val start = if (saved.commandEngine == SpeechEngine.Phone) {
-                SpeechChoice.OnDevice
-            } else {
-                SpeechChoice.entries.first { it.provider == saved.whisperProvider }
-            }
-            select(start)
+            val state = models.load()
+            val choices = ModelResolver.speechChoices(state)
+            _uiState.value = _uiState.value.copy(choices = choices)
+            val start = choices.firstOrNull { it.modelId == state.activeSpeechId } ?: choices.firstOrNull()
+            if (start != null) select(start)
         }
     }
 
@@ -66,7 +63,7 @@ class VoiceTestViewModel(
     }
 
     private suspend fun modelOf(choice: SpeechChoice): String? =
-        choice.provider?.let { settings.load().toWhisperEndpoint(it).model }
+        if (choice.isOnDevice) null else ModelResolver.speechTarget(models.load(), choice.modelId, null).endpoint?.model
 
     /** Switches the hints of the next listening on or off, to compare the transcripts. Not while it listens. */
     fun onUseHints(use: Boolean) {

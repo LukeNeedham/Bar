@@ -13,7 +13,6 @@ import com.lukeneedham.bar.voice.ui.VoiceTestPhase
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.whisper.ExplicitSpeechToText
 import com.lukeneedham.bar.voice.whisper.ReportingSpeechToText
-import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import com.lukeneedham.bar.voice.whisper.TranscribeResult
 import com.lukeneedham.bar.voice.whisper.Transcriber
 import com.lukeneedham.bar.voice.whisper.WhisperEndpoint
@@ -73,14 +72,15 @@ class VoiceTestViewModelTest {
     fun aFailedSpotifySearchCanBeSentAgainAndTheNewAnswerReplacesIt() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.music.searchAnswer = SongSearch.Failed("Timed out after 10 s while getting the access token")
+        val models = FakeModels()
         val onDevice = OnDevice("play daft punk")
-        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, onDevice, backgroundScope)
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, onDevice, backgroundScope)
         val viewModel = VoiceTestViewModel(
-            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), rig.settings,
+            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope),
         )
         settle()
-        viewModel.onChoose(SpeechChoice.OnDevice)
+        viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
         settle()
 
         viewModel.onMicTap()
@@ -110,14 +110,15 @@ class VoiceTestViewModelTest {
     @Test
     fun theHintsAreSentAndShownUnlessTheSwitchIsOff() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
+        val models = FakeModels()
         val onDevice = OnDevice("play daft punk")
-        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, onDevice, backgroundScope)
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, onDevice, backgroundScope)
         val viewModel = VoiceTestViewModel(
-            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), rig.settings,
+            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope),
         )
         settle()
-        viewModel.onChoose(SpeechChoice.OnDevice)
+        viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
         settle()
 
         viewModel.onMicTap()

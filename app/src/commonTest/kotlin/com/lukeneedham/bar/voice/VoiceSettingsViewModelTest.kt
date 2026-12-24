@@ -75,8 +75,8 @@ class VoiceSettingsViewModelTest {
     @Test
     fun changedSettingsAreSaved() {
         val (viewModel, rig) = viewModel()
-        val changed = viewModel.uiState.value.settings.copy(llmModel = "a-model")
+        val changed = viewModel.uiState.value.settings.copy(aliasesText = "judith = Judith")
         viewModel.onSettingsChange(changed)
-        assertEquals("a-model", rig.settings.value.llmModel)
+        assertEquals("judith = Judith", rig.settings.value.aliasesText)
     }
 }

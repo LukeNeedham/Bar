@@ -73,44 +73,31 @@
 
     <string name="settings_aliases_help">One per line: spoken names, Signal contact, address. For example: judith, judy = Judith Smith | 1 Example Road, Town</string>
 
-    <string name="settings_llm_endpoint">Language model endpoint (chat completions URL)</string>
 
-    <string name="settings_llm_model">Language model name</string>
 
-    <string name="settings_llm_api_key">Language model API key</string>
 
 
     <string name="settings_whisper_title">Speech engine</string>
 
-    <string name="settings_whisper_help">Whisper records what you say and sends the audio to the speech service below (and only then). Groq and OpenAI each keep their own address, model and key, so one tap switches between them. Leave the address and model empty for the default shown. With no key or no network, the phone\'s recognizer is used.</string>
+    <string name="settings_whisper_help">Which speech model, language model and voice are used, and their accounts and keys, is set on the Models page of the settings. Here: the microphone and the language of the speech.</string>
 
-    <string name="settings_whisper_base_url">Address, base URL (empty: %1$s)</string>
 
-    <string name="settings_whisper_model">Model name (empty: %1$s)</string>
 
-    <string name="settings_whisper_api_key">Speech service API key</string>
 
     <string name="settings_whisper_language">Language code (empty for automatic)</string>
 
-    <string name="settings_whisper_provider">Speech service: %1$s</string>
 
     <string name="settings_mic_source">Microphone: %1$s</string>
 
-    <string name="provider_groq">Groq</string>
 
-    <string name="provider_openai">OpenAI</string>
 
     <string name="mic_voice_recognition">Voice recognition input</string>
 
     <string name="mic_plain">Plain input</string>
 
-    <string name="settings_command_engine">Voice commands: %1$s</string>
 
-    <string name="settings_dictate_engine">Dictate: %1$s</string>
 
-    <string name="engine_whisper">Whisper</string>
 
-    <string name="engine_phone">Phone recognizer</string>
 
     <string name="settings_notes">Notes</string>
 
@@ -176,9 +163,6 @@
     <string name="voice_test_intro">Press the button, say a command, press it again. Nothing is carried out: you only see how the words were understood.</string>
 
     <string name="voice_test_engine_title">Speech engine</string>
-    <string name="voice_test_choice_open_ai">OpenAI</string>
-    <string name="voice_test_choice_groq">Groq</string>
-    <string name="voice_test_choice_on_device">On-device</string>
     <string name="voice_test_engine_cloud">Sends the audio to this service with the model %1$s. Only this engine is used: if it fails you see the error, nothing else takes over.</string>
     <string name="voice_test_engine_device">The phone\'s own recognizer, with no network. Only this engine is used: if it cannot run you see the error, nothing else takes over.</string>
     <string name="voice_test_engine_label">Engine</string>
@@ -334,4 +318,55 @@
     <string name="nicknames_title">App nicknames</string>
     <string name="nicknames_help">Type other names for an app, separated by commas, and the search finds the app by any of them as well as by its name.</string>
     <string name="nicknames_back">Back</string>
+    <string name="settings_models_hint">The accounts and keys of OpenAI, Groq or your own server, and which model does the speech recognition, the answers and the voice.</string>
+    <string name="settings_models_open">Models</string>
+    <string name="models_back">Back</string>
+    <string name="models_title">Models</string>
+    <string name="models_intro">Set up an account once and every model that uses it shares its key. Then pick, for each job, the model that is used everywhere in the app.</string>
+    <string name="models_in_use_title">In use</string>
+    <string name="models_job_speech">Speech to text</string>
+    <string name="models_job_language">Language model</string>
+    <string name="models_job_voice">Voice</string>
+    <string name="models_none">None</string>
+    <string name="models_dictation_label">Dictate uses</string>
+    <string name="models_dictation_same">Same as speech to text</string>
+    <string name="models_dictation_help">Dictate can use another speech model than the voice commands, for example the phone\'s own recognizer so that nothing is sent anywhere.</string>
+    <string name="models_accounts_title">Accounts</string>
+    <string name="models_accounts_help">A provider and its credentials. Add as many as you like, also several of one provider.</string>
+    <string name="models_add_account">Add account</string>
+    <string name="models_models_title">Models</string>
+    <string name="models_models_help">A model is a name of your own, a job and an account. Tap one to edit it, or Use to make it the one in use for its job.</string>
+    <string name="models_add_model">Add model</string>
+    <string name="models_models_count">%1$d models</string>
+    <string name="models_built_in">Built in</string>
+    <string name="models_status_ready">Ready</string>
+    <string name="models_status_key_missing">API key missing</string>
+    <string name="models_status_address_missing">Address missing</string>
+    <string name="models_status_account_missing">Account missing</string>
+    <string name="models_active">In use</string>
+    <string name="models_use">Use</string>
+    <string name="account_title_new">New account</string>
+    <string name="account_title_edit">Account</string>
+    <string name="account_provider">Provider</string>
+    <string name="account_name">Name</string>
+    <string name="account_address">Address (base URL, or the chat completions URL)</string>
+    <string name="account_address_optional">Address (empty: %1$s)</string>
+    <string name="account_key">API key</string>
+    <string name="account_key_optional">API key (if the server wants one)</string>
+    <string name="account_show_key">Show</string>
+    <string name="account_hide_key">Hide</string>
+    <string name="account_save">Save</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_note">Deleting the account also deletes the %1$d models that use it.</string>
+    <string name="model_title_new">New model</string>
+    <string name="model_title_edit">Model</string>
+    <string name="model_name">Name</string>
+    <string name="model_job">Job</string>
+    <string name="model_account">Account</string>
+    <string name="model_model_name">Model name</string>
+    <string name="model_model_name_default">Model name (empty: %1$s)</string>
+    <string name="model_no_account">No account offers this job yet. Add one first.</string>
+    <string name="model_add_account">Add account</string>
+    <string name="model_save">Save</string>
+    <string name="model_delete">Delete model</string>
 </resources>
