@@ -205,3 +205,37 @@ private fun Preview() {
         )
     }
 }
+
+/** A voice model, whose sample failed. */
+@Preview
+@Composable
+private fun PreviewVoice() {
+    AppTheme {
+        ModelPageContent(
+            state = ModelUiState(
+                isLoaded = true,
+                name = "Natural voice",
+                job = ModelJob.Voice,
+                accounts = listOf(ChoiceItem("a", "OpenAI"), ChoiceItem("b", "Groq")),
+                accountId = "a",
+                defaultModelName = "gpt-4o-mini-tts",
+                defaultVoiceName = "coral",
+                sampleText = "Timer set for ten minutes.",
+                samplePhase = SamplePhase.Failed,
+                sampleError = "HTTP 401",
+                canSave = true,
+            ),
+            onBack = {},
+            onNameChange = {},
+            onJobChange = {},
+            onAccountChange = {},
+            onModelNameChange = {},
+            onVoiceNameChange = {},
+            onSampleTextChange = {},
+            onSample = {},
+            onAddAccount = {},
+            onSave = {},
+            onDelete = {},
+        )
+    }
+}
