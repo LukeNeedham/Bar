@@ -1,9 +1,10 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.dictation.DictationMode
 import com.lukeneedham.bar.voice.whisper.MicSource
 
 /**
- * What the user configures on the voice commands page: the aliases (see [AliasBook]), Spotify, the microphone and the speech language.
+ * What the user configures on the voice commands page: the aliases (see [AliasBook]), Spotify, the microphone, the speech language and Dictate's style.
  * The models, their keys and addresses are on the models page (see `ModelRepository`).
  */
 data class BikeSettings(
@@ -13,4 +14,8 @@ data class BikeSettings(
     val micSource: MicSource = MicSource.VoiceRecognition,
     /** An ISO 639-1 code, or empty for automatic. */
     val whisperLanguage: String = "",
+    /** The way of typing Dictate follows. */
+    val dictationMode: DictationMode = DictationMode.Informal,
+    /** The instructions for the language model, for each mode that has its own; a mode with none (or an empty text) uses `DictationMode.defaultPrompt`. */
+    val dictationStylePrompts: Map<DictationMode, String> = emptyMap(),
 )

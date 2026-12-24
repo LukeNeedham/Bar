@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26vLjnXXUXs6oBFqUg",
+  "description": "The dictate mic did not show, and a forced dictation only reached the clipboard, on a text field that was already focused when its screen appeared: the feedback note of the debug build in every app.\n\nCause (from the Compose source, not yet seen on a phone): Compose answers `findFocus(FOCUS_INPUT)` only for a field that it saw *become* focused. A field that asks for the focus as it opens is never reported, so `FocusedFieldFinder` found no field. The finder now falls back to walking the nodes of the window (at most 300, breadth first) for the one that is focused and editable. Walking also makes Compose remember it.\n\nThe search is a pure function (`NodeSearch`) with unit tests.",
+  "testing": [
+    "In another app (a debug build, installed through AppHub), open the Notes bubble from the debug bar: the keyboard opens on the note and the dictate mic shows in the bar.",
+    "Dictate into the note: the text is typed into the note field, not only copied to the clipboard.",
+    "In Bar's own settings and in any other app, tap a text field: the mic still shows, and hides when the keyboard closes."
+  ]
+}
