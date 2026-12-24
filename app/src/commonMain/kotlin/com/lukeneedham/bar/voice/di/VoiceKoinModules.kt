@@ -32,6 +32,10 @@ import com.lukeneedham.bar.voice.ui.NotesViewModel
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
+import com.lukeneedham.bar.voice.tts.ActiveVoice
+import com.lukeneedham.bar.voice.tts.PhoneActiveVoice
+import com.lukeneedham.bar.voice.tts.RoutingSpeechSynthesizer
+import com.lukeneedham.bar.voice.tts.SpeechSynthesizer
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -81,6 +85,8 @@ object VoiceKoinModules {
         single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get()) }
         single { Conversation() }
         single { ConversationRecorder(get(), get()) }
+        single<ActiveVoice> { PhoneActiveVoice() }
+        single<SpeechSynthesizer> { RoutingSpeechSynthesizer.create(get()) }
         single<LlmClient> { KtorLlmClient(get(), get(), get(), get()) }
     }
 

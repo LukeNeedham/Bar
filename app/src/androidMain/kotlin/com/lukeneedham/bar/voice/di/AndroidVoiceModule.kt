@@ -21,6 +21,9 @@ import com.lukeneedham.bar.voice.permission.PermissionsGateway
 import com.lukeneedham.bar.voice.platform.AccessibilityFieldInserter
 import com.lukeneedham.bar.voice.platform.AndroidAppLauncher
 import com.lukeneedham.bar.voice.platform.AndroidAudioFocus
+import com.lukeneedham.bar.voice.platform.AndroidClipPlayer
+import com.lukeneedham.bar.voice.tts.AudioClipPlayer
+import com.lukeneedham.bar.voice.tts.CloudSpeaker
 import com.lukeneedham.bar.voice.platform.AndroidAudioRecorder
 import com.lukeneedham.bar.voice.platform.AndroidNetworkStatus
 import com.lukeneedham.bar.voice.platform.AndroidBikeModeForeground
@@ -106,7 +109,9 @@ object AndroidVoiceModule {
         single { AccessibilityFieldInserter(get()) }
         single<FieldInserter> { get<AccessibilityFieldInserter>() }
         single<MessageRecorder> { AndroidMessageRecorder(androidContext()) }
-        single<Speaker> { AndroidSpeaker(androidContext(), get()) }
+        single<Speaker>(named(KoinQualifier.phoneSpeaker)) { AndroidSpeaker(androidContext(), get()) }
+        single<AudioClipPlayer> { AndroidClipPlayer(androidContext(), get()) }
+        single<Speaker> { CloudSpeaker(get(), get(), get(), get(), get(named(KoinQualifier.phoneSpeaker))) }
         single<AudioFocus> { AndroidAudioFocus(androidContext()) }
         single<HeadsetMonitor> { AndroidHeadsetMonitor(androidContext()) }
         single<VoicePlayer> { AndroidVoicePlayer() }

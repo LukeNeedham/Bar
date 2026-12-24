@@ -22,4 +22,7 @@ object KoinQualifier {
     /** The command executor and the voice message flow of Command, which use the silent speaker. */
     const val commandExecutor = "commandExecutor"
     const val commandMessages = "commandMessages"
+
+    /** The phone's own voice, which the cloud voice falls back to. */
+    const val phoneSpeaker = "phoneSpeaker"
 }
