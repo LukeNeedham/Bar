@@ -5,5 +5,7 @@ ModelPage
 VoiceSettingsPage
 CommandsPage
 NotesPage
+ConversationsPage
+ConversationPage
 NicknamesPage
 VoiceTestPage

@@ -29,6 +29,7 @@ import com.lukeneedham.bar.generated.resources.settings_whisper_help
 import com.lukeneedham.bar.generated.resources.settings_whisper_language
 import com.lukeneedham.bar.generated.resources.settings_whisper_title
 import com.lukeneedham.bar.generated.resources.settings_headset_missing
+import com.lukeneedham.bar.generated.resources.settings_conversations
 import com.lukeneedham.bar.generated.resources.settings_notes
 import com.lukeneedham.bar.generated.resources.settings_permissions_title
 import com.lukeneedham.bar.generated.resources.settings_restricted_help
@@ -56,6 +57,7 @@ internal fun VoiceSettingsPageContent(
     onOpenCommands: () -> Unit,
     onOpenVoiceTest: () -> Unit,
     onOpenNotes: () -> Unit,
+    onOpenConversations: () -> Unit,
     onStartBikeMode: () -> Unit,
     onGrant: (Permission) -> Unit,
     onOpenAppInfo: () -> Unit,
@@ -88,6 +90,7 @@ internal fun VoiceSettingsPageContent(
         AppButton(text = stringResource(Res.string.settings_commands), onClick = onOpenCommands)
         AppButton(text = stringResource(Res.string.settings_test_voice), onClick = onOpenVoiceTest)
         AppButton(text = stringResource(Res.string.settings_notes), onClick = onOpenNotes)
+        AppButton(text = stringResource(Res.string.settings_conversations), onClick = onOpenConversations)
         if (state.isHeadsetMissing) {
             BasicText(
                 text = stringResource(Res.string.settings_headset_missing),
@@ -191,6 +194,7 @@ private fun Preview() {
             onOpenCommands = {},
             onOpenVoiceTest = {},
             onOpenNotes = {},
+            onOpenConversations = {},
             onStartBikeMode = {},
             onGrant = {},
             onOpenAppInfo = {},

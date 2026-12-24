@@ -9,6 +9,8 @@ import com.lukeneedham.bar.voice.models.ui.ModelPage
 import com.lukeneedham.bar.voice.models.ui.ModelsPage
 import com.lukeneedham.bar.voice.ui.BikeModePage
 import com.lukeneedham.bar.voice.ui.CommandsPage
+import com.lukeneedham.bar.voice.ui.ConversationPage
+import com.lukeneedham.bar.voice.ui.ConversationsPage
 import com.lukeneedham.bar.voice.ui.NotesPage
 import com.lukeneedham.bar.voice.ui.VoiceSettingsPage
 import com.lukeneedham.bar.voice.ui.VoiceTestPage
@@ -38,6 +40,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
             onOpenCommands = { navigateTo(Route.Commands) },
             onOpenVoiceTest = { navigateTo(Route.VoiceTest) },
             onOpenNotes = { navigateTo(Route.Notes) },
+            onOpenConversations = { navigateTo(Route.Conversations) },
             onOpenBikeMode = { navigateTo(Route.BikeMode) },
         )
 
@@ -56,6 +59,10 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
         Route.VoiceTest -> VoiceTestPage(onBack = ::onBack)
 
         Route.Notes -> NotesPage(onBack = ::onBack)
+
+        Route.Conversations -> ConversationsPage(onOpen = { navigateTo(Route.Conversation(it)) }, onBack = ::onBack)
+
+        is Route.Conversation -> ConversationPage(conversationId = route.id, onBack = ::onBack)
 
         Route.BikeMode -> BikeModePage(onExit = ::onBack)
 

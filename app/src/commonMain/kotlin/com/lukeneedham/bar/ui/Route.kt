@@ -36,6 +36,14 @@ sealed interface Route : NavKey {
     @Serializable
     data object Notes : Route
 
+    /** The conversations with the language model. */
+    @Serializable
+    data object Conversations : Route
+
+    /** One conversation with the language model, read like a messaging app. */
+    @Serializable
+    data class Conversation(val id: Long) : Route
+
     /** The nicknames of every app; the field of [focusPackage], if there is one, is scrolled to and has the keyboard. */
     @Serializable
     data class Nicknames(val focusPackage: String? = null) : Route

@@ -101,6 +101,21 @@
 
     <string name="settings_notes">Notes</string>
 
+    <string name="settings_conversations">Conversations</string>
+
+    <string name="conversations_title">Conversations</string>
+    <string name="conversations_back">Back</string>
+    <string name="conversations_help">Your conversations with the language model, the one that moved last first. Tap one to read it.</string>
+    <string name="conversations_empty">No conversations yet. Say "Genie" and a question while Bike Mode or Command is listening.</string>
+    <string name="conversations_untitled">(no question)</string>
+    <string name="conversations_count">%1$d messages</string>
+
+    <string name="conversation_title">Conversation</string>
+    <string name="conversation_back">Back</string>
+    <string name="conversation_delete">Delete</string>
+    <string name="conversation_empty">Nothing in this conversation.</string>
+    <string name="conversation_action">Ran %1$s</string>
+
     <string name="notes_title">Notes</string>
 
     <string name="notes_back">Back</string>

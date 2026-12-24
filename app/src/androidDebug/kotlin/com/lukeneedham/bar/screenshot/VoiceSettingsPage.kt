@@ -35,6 +35,7 @@ private fun VoiceSettingsPageScreenshot() {
             onOpenCommands = {},
             onOpenVoiceTest = {},
             onOpenNotes = {},
+            onOpenConversations = {},
             onStartBikeMode = {},
             onGrant = {},
             onOpenAppInfo = {},
