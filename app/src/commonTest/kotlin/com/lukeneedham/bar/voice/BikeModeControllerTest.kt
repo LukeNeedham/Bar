@@ -330,8 +330,42 @@ class BikeModeControllerTest {
         rig.controller.onTrigger()
         rig.speech.result.complete("Genie what is the weather like")
         settle()
-        assertEquals(listOf("what is the weather like"), rig.llm.asked)
+        assertEquals(listOf("what is the weather like"), rig.llm.routed)
         assertEquals(listOf("It is sunny."), rig.speaker.texts)
+    }
+
+    @Test
+    fun aQuestionWithTheTriggerWordThatFitsABookPhraseStillGoesToTheLanguageModel() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("Genie go to sleep")
+        settle()
+        assertEquals(listOf("go to sleep"), rig.llm.routed)
+        assertEquals(emptyList(), rig.navigation.destinations)
+    }
+
+    @Test
+    fun theTriggerWordAlsoRunsTheToolThatTheModelCalls() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.ToolCall("current_time", "{}")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("hey Genie what is the time right now please")
+        settle()
+        assertEquals(listOf("what is the time right now please"), rig.llm.routed)
+        assertEquals(listOf(Phrase.CurrentTime), rig.speaker.said)
+    }
+
+    @Test
+    fun theTriggerWordWithNoModelSetUpSaysSo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.NotConfigured
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("Genie how far is the moon")
+        settle()
+        assertEquals(listOf(Phrase.LlmNotConfigured), rig.speaker.said)
     }
 
     @Test
@@ -342,7 +376,6 @@ class BikeModeControllerTest {
         rig.speech.result.complete("what is the weather like")
         settle()
         assertEquals(listOf("what is the weather like"), rig.llm.routed)
-        assertEquals(emptyList(), rig.llm.asked)
         assertEquals(listOf("It is sunny."), rig.speaker.texts)
     }
 

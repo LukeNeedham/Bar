@@ -1,6 +1,5 @@
 package com.lukeneedham.bar.voice.bike
 
-import com.lukeneedham.bar.voice.llm.LlmAnswer
 import com.lukeneedham.bar.voice.llm.LlmClient
 import com.lukeneedham.bar.voice.llm.LlmRoute
 import com.lukeneedham.bar.voice.llm.VoiceTools
@@ -29,15 +28,21 @@ class CommandExecutor(
      * The command to carry out for [command]: itself, except for one that fits no phrase of the book ([VoiceCommand.Unmatched]), which
      * the language model turns into a tool call (a command), or into words to say. The caller asks it before it looks at what the command is.
      */
-    suspend fun resolve(command: VoiceCommand): VoiceCommand {
-        if (command !is VoiceCommand.Unmatched) return command
-        return when (val route = llm.route(command.transcript)) {
+    suspend fun resolve(command: VoiceCommand): VoiceCommand = when (command) {
+        is VoiceCommand.Unmatched -> route(command.transcript, notConfigured = Phrase.NotUnderstood)
+        // Said with the trigger word: the same, but with no model set up the rider is told so
+        is VoiceCommand.AskLlm -> route(command.question, notConfigured = Phrase.LlmNotConfigured)
+        else -> command
+    }
+
+    private suspend fun route(text: String, notConfigured: Phrase): VoiceCommand {
+        return when (val route = llm.route(text)) {
             is LlmRoute.ToolCall -> {
                 Logger.d("The language model called ${route.name}", tag = "BikeMode")
                 VoiceTools.toCommand(route.name, route.argumentsJson) ?: VoiceCommand.Say(Phrase.NotUnderstood)
             }
             is LlmRoute.Reply -> VoiceCommand.Speak(route.text)
-            LlmRoute.NotConfigured -> VoiceCommand.Say(Phrase.NotUnderstood)
+            LlmRoute.NotConfigured -> VoiceCommand.Say(notConfigured)
             LlmRoute.Failed -> VoiceCommand.Say(Phrase.LlmFailed)
         }
     }
@@ -150,7 +155,7 @@ class CommandExecutor(
 
             is VoiceCommand.Navigate -> navigate(command.destination)
             is VoiceCommand.OpenApp -> openApp(command.appName)
-            is VoiceCommand.AskLlm -> answer(command.question)
+            is VoiceCommand.AskLlm -> execute(resolve(command))
             VoiceCommand.NewConversation -> {
                 endConversation()
                 focus.requestTransient()
@@ -204,14 +209,6 @@ class CommandExecutor(
         } catch (e: Exception) {
             Logger.e("Could not save the note", e, tag = "BikeMode")
             speaker.say(Phrase.NoteFailed)
-        }
-    }
-
-    private suspend fun answer(question: String) {
-        when (val answer = llm.ask(question)) {
-            is LlmAnswer.Reply -> speaker.speakText(answer.text)
-            LlmAnswer.NotConfigured -> speaker.say(Phrase.LlmNotConfigured)
-            LlmAnswer.Failed -> speaker.say(Phrase.LlmFailed)
         }
     }
 

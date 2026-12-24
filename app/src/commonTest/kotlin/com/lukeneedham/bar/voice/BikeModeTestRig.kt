@@ -32,7 +32,6 @@ import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
 import com.lukeneedham.bar.voice.bike.VoicePlayer
-import com.lukeneedham.bar.voice.llm.LlmAnswer
 import com.lukeneedham.bar.voice.llm.LlmClient
 import com.lukeneedham.bar.voice.llm.LlmRoute
 import com.lukeneedham.bar.voice.notes.Note
@@ -317,8 +316,6 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     }
 
     class FakeLlm : LlmClient {
-        val asked = mutableListOf<String>()
-
         /** The requests that fitted no command and were routed. */
         val routed = mutableListOf<String>()
         var newConversations = 0
@@ -331,11 +328,6 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         override suspend fun route(transcript: String): LlmRoute {
             routed += transcript
             return route
-        }
-
-        override suspend fun ask(transcript: String): LlmAnswer {
-            asked += transcript
-            return LlmAnswer.Reply("It is sunny.")
         }
     }
 }

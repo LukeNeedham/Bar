@@ -191,10 +191,11 @@ class IntentParserTest {
     }
 
     @Test
-    fun aGreetingMayComeBeforeTheTriggerWord() {
-        for (greeting in listOf("hey", "Hi", "hi there", "Hello", "good morning", "good afternoon", "good evening")) {
-            assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("$greeting genie how far is the moon"), greeting)
-            assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("$greeting, Genie, how far is the moon?"), greeting)
+    fun onlyHeyMayComeBeforeTheTriggerWord() {
+        assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("hey genie how far is the moon"))
+        assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("Hey, Genie, how far is the moon?"))
+        for (greeting in listOf("Hi", "hi there", "Hello", "good morning", "good evening")) {
+            assertIs<IntentResult.NoMatch>(parser.parse("$greeting genie how far is the moon"), greeting)
         }
     }
 

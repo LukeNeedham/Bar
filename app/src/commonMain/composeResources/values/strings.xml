@@ -267,7 +267,7 @@
     <string name="command_new_conversation_description">Forgets what you and the language model said so far, so that the next question starts a new topic. A Bike Mode session is one conversation until you say this or Bike Mode ends.</string>
     <string name="command_ask_llm_title">Ask the language model</string>
 
-    <string name="command_ask_llm_description">Starts with Genie, after an optional Hey, Hi, Hello or Good morning, then your question; the answer is read aloud. A trigger word on its own is not understood. You do not need it: whatever fits no other command goes to the language model anyway, which can also do the commands.</string>
+    <string name="command_ask_llm_description">Starts with Genie, with an optional Hey before it, then your question: \"Genie, how far is the moon?\". It always goes to the language model, even when the question sounds like another command, and the answer is read aloud. You do not need it: whatever fits no other command goes to the language model anyway, which can also do the commands.</string>
 
     <string name="command_play_song_title">Play a song</string>
 

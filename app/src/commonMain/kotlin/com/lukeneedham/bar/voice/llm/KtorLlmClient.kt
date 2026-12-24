@@ -22,18 +22,6 @@ class KtorLlmClient(
     private val conversation: Conversation,
 ) : LlmClient {
 
-    override suspend fun ask(transcript: String): LlmAnswer {
-        val reply = send(transcript, systemPrompt, tools = null)
-        return when (reply) {
-            is Sent.Response -> reply.body.toReply()?.let { text ->
-                conversation.add(transcript, text)
-                LlmAnswer.Reply(text)
-            } ?: LlmAnswer.Failed
-            Sent.NotConfigured -> LlmAnswer.NotConfigured
-            Sent.Failed -> LlmAnswer.Failed
-        }
-    }
-
     override suspend fun route(transcript: String): LlmRoute = when (val reply = send(transcript, routingPrompt, VoiceTools.definitions)) {
         is Sent.Response -> reply.body.toRoute()?.also { route ->
             if (route is LlmRoute.Reply) conversation.add(transcript, route.text)
@@ -89,8 +77,6 @@ class KtorLlmClient(
     private companion object {
         const val timeoutMs = 8000L
         const val maxTokens = 200
-        const val systemPrompt = "You answer a cyclist through earphones. Reply in one to three short plain sentences that sound " +
-            "natural when spoken aloud, with no lists, markdown or symbols."
         const val routingPrompt = "You are the voice assistant of a cyclist who speaks to a phone through earphones. The text is what a speech " +
             "recognizer heard, so a word may be wrong. If the request asks for something that one of your tools does, call that tool, once, " +
             "with the arguments filled in from the request. Otherwise answer in one to three short plain sentences that sound natural when " +

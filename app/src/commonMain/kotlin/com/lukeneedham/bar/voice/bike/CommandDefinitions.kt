@@ -12,12 +12,12 @@ object CommandDefinitions {
     const val json = """
 {
   "politeWords": ["please"],
-  "greetings": ["Hey", "Hi", "Hello", "Good morning"],
+  "greetings": ["Hey"],
   "commands": [
     { "action": "askLlm",
       "hints": ["Genie"],
       "say": [
-        "[hey|hi|hi there|hello|good morning|good afternoon|good evening] (genie) {question}"
+        "[hey] genie {question}"
       ] },
     { "action": "newConversation",
       "say": [
