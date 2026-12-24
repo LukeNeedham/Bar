@@ -85,11 +85,21 @@
 
 
     <string name="settings_dictation_title">Dictate style</string>
-    <string name="settings_dictation_help">Dictate types what you say in the way of typing you choose. Informal (texting) has its own fixed rules, then asks the language model of the Models page to tidy the punctuation the way you type, and may not change a word; with no language model, no signal or a slow answer only the fixed rules are used. Unchanged types exactly what was heard. Each way of typing that uses the language model has its own instructions below.</string>
+    <string name="settings_dictation_help">Dictate types what you say in the way of typing you choose, shown with its fixed rules below. Informal (texting) applies its fixed rules, then asks the language model of the Models page to tidy the punctuation by the instructions below, and may not change a word; with no language model, no signal or a slow answer only the fixed rules are used. Unchanged types exactly what was heard.</string>
     <string name="settings_dictation_mode">Way of typing: %1$s</string>
     <string name="dictation_mode_informal">Informal (texting)</string>
     <string name="dictation_mode_unchanged">Unchanged (as heard)</string>
-    <string name="settings_dictation_prompt">How you type in this mode (empty for the built-in style)</string>
+    <string name="settings_dictation_prompt">Instructions for the language model in this mode. Edit them as you like, your text is used in place of the built-in ones (empty uses the built-in ones).</string>
+    <string name="settings_dictation_prompt_reset">Back to the built-in instructions</string>
+    <string name="settings_dictation_rules_title">Fixed rules of this mode</string>
+    <string name="dictation_rules_informal">- No full stop at the very end of the message (an ellipsis stays).
+- by the way is typed btw, to be honest tbh, let me know lmk, at the moment atm, in real life irl and on my way omw.
+- ok and okay are always typed ok, in lower case.
+- No comma before but, so or because, or before btw, tbh, lmk, atm, irl or omw. A comma before and or or stays, so a list keeps its Oxford comma.
+- Extra spaces are tidied and line breaks are kept.
+- new line and new paragraph become line breaks.
+- These rules are in the app and cannot be edited here. They run before and after the language model.</string>
+    <string name="dictation_rules_unchanged">No rule: the text is typed as it was heard. Only new line and new paragraph become line breaks.</string>
     <string name="settings_whisper_language">Language code (empty for automatic)</string>
 
 
