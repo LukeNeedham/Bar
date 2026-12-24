@@ -58,6 +58,34 @@ class DictationStaticRulesTest {
     @Test
     fun okIsAlwaysLowercaseButNotInsideAnotherWord() {
         assertEquals("ok, ok and ok", DictationStaticRules.apply("OK, Ok and ok"))
-        assertEquals("Okay Brooklyn token", DictationStaticRules.apply("Okay Brooklyn token"))
+        assertEquals("ok Brooklyn token", DictationStaticRules.apply("Okay Brooklyn token"))
+    }
+
+    @Test
+    fun okayBecomesOk() {
+        assertEquals("ok sounds good", DictationStaticRules.apply("Okay sounds good"))
+        assertEquals("ok, ok", DictationStaticRules.apply("okay, OKAY"))
+    }
+
+    @Test
+    fun onMyWayBecomesOmw() {
+        assertEquals("omw", DictationStaticRules.apply("On my way."))
+        assertEquals("I am omw now", DictationStaticRules.apply("I am on my way now"))
+    }
+
+    @Test
+    fun noCommaBeforeAConjunction() {
+        assertEquals(
+            "I'm a little bit busy atm but I'm omw",
+            DictationStaticRules.apply("I'm a little bit busy at the moment, but I'm on my way."),
+        )
+        assertEquals("tea and coffee or milk", DictationStaticRules.apply("tea , and coffee, or milk"))
+        assertEquals("Hi but", DictationStaticRules.apply("Hi, but"))
+    }
+
+    @Test
+    fun aCommaBeforeAnOrdinaryWordStays() {
+        assertEquals("yes, please, thanks", DictationStaticRules.apply("yes, please, thanks"))
+        assertEquals("a, band", DictationStaticRules.apply("a, band"))
     }
 }

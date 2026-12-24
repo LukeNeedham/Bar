@@ -14,19 +14,25 @@ object DictationStaticRules {
     /** One full stop at the very end, but not the end of an ellipsis ("wait..."). */
     private val trailingFullStop = Regex("(?<!\\.)\\.$")
 
-    /** The phrases the user types as abbreviations, and "ok", always in lower case, even at the start of a sentence. A hyphen may stand for a space. */
+    /** A comma before a conjunction ("busy atm, but omw"): the user never types one, however long the sentence. A list keeps its commas. */
+    private val commaBeforeConjunction = Regex("\\s*,\\s*(?=(?:but|and|or|so|because)\\b)", RegexOption.IGNORE_CASE)
+
+    /** The phrases the user types as abbreviations, and "ok" and "okay", always in lower case, even at the start of a sentence. A hyphen may stand for a space. */
     private val abbreviations: List<Pair<Regex, String>> = listOf(
         "by the way" to "btw",
         "to be honest" to "tbh",
         "let me know" to "lmk",
         "at the moment" to "atm",
         "in real life" to "irl",
+        "on my way" to "omw",
+        "okay" to "ok",
         "ok" to "ok",
     ).map { (phrase, short) -> Regex("\\b${phrase.replace(" ", "[\\s-]+")}\\b", RegexOption.IGNORE_CASE) to short }
 
     fun apply(text: String): String {
         val tidy = abbreviations
             .fold(text) { current, (phrase, short) -> current.replace(phrase, short) }
+            .replace(commaBeforeConjunction, " ")
             .replace(repeatedSpaces, " ")
             .replace(spaceAtLineEnd, "")
             .replace(spaceAfterLineBreak, "")
