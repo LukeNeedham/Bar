@@ -29,7 +29,7 @@ import com.lukeneedham.bar.ui.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * Black, to keep an OLED screen dark in a pocket, with the app icon very faint in the middle: only to show that the screen is not off and that

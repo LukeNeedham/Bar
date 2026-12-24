@@ -33,7 +33,7 @@ import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.chat.ChatRole
 import com.lukeneedham.bar.voice.ui.components.AppButton
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * All of the page's UI: one conversation read like a messaging app. The rider's lines are on the right, in the colour of the buttons;

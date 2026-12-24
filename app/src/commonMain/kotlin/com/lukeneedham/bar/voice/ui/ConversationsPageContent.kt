@@ -31,7 +31,7 @@ import com.lukeneedham.bar.generated.resources.conversations_untitled
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.ui.components.AppButton
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** All of the page's UI: the conversations with the language model, the one that moved last first; tap one to read it. */
 @Composable

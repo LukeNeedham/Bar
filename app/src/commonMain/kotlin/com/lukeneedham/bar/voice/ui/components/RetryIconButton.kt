@@ -17,7 +17,7 @@ import com.lukeneedham.bar.generated.resources.voice_test_retry
 import com.lukeneedham.bar.ui.theme.AppTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** An icon button that sends the same request again. */
 @Composable

@@ -28,7 +28,7 @@ import com.lukeneedham.bar.voice.models.ProviderKind
 import com.lukeneedham.bar.voice.models.ui.AccountItem
 import com.lukeneedham.bar.voice.models.ui.AccountStatus
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** One account in the list: its name, provider and whether it has what the provider needs. A built-in account cannot be opened. */
 @Composable
