@@ -39,9 +39,9 @@ object ModelsMapper {
                 isBuiltIn = BuiltInModels.isBuiltIn(model.id),
             )
         },
-        activeSpeech = state.model(state.activeSpeechId)?.name,
-        activeLanguage = state.model(state.activeLanguageId)?.name,
-        activeVoice = state.model(state.activeVoiceId)?.name,
+        jobs = ModelJob.entries.map { job ->
+            JobChoice(job, state.modelsFor(job).map { ChoiceItem(it.id, it.name) }, state.activeId(job))
+        },
         speechModels = state.modelsFor(ModelJob.SpeechToText).map { ChoiceItem(it.id, it.name) },
         dictationModelId = state.dictationSpeechId,
     )

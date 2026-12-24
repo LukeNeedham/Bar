@@ -28,7 +28,6 @@ import com.lukeneedham.bar.generated.resources.models_job_voice
 import com.lukeneedham.bar.generated.resources.models_status_account_missing
 import com.lukeneedham.bar.generated.resources.models_status_address_missing
 import com.lukeneedham.bar.generated.resources.models_status_key_missing
-import com.lukeneedham.bar.generated.resources.models_use
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.models.ModelJob
 import com.lukeneedham.bar.voice.models.ui.ModelItem
@@ -38,10 +37,10 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
  * One model in the list: its name, job, account and the name sent to the provider; a warning when its account cannot work; and a pill when it is
- * the active model of its job, or a button to make it so. A built-in model cannot be opened.
+ * the active model of its job. A built-in model cannot be opened.
  */
 @Composable
-internal fun ModelCard(item: ModelItem, onClick: () -> Unit, onUse: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ModelCard(item: ModelItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val theme = AppTheme.current
     Row(
         modifier = modifier
@@ -92,16 +91,6 @@ internal fun ModelCard(item: ModelItem, onClick: () -> Unit, onUse: () -> Unit, 
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 style = TextStyle(color = theme.colors.accent.text, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium),
             )
-        } else {
-            BasicText(
-                text = stringResource(Res.string.models_use),
-                modifier = Modifier
-                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    .clip(RoundedCornerShape(50))
-                    .clickable(role = Role.Button, onClick = onUse)
-                    .padding(horizontal = 12.dp, vertical = 14.dp),
-                style = TextStyle(color = theme.colors.accent.background, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-            )
         }
     }
 }
@@ -120,9 +109,9 @@ private fun jobName(job: ModelJob): String = stringResource(
 private fun Preview() {
     AppTheme {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(16.dp)) {
-            ModelCard(ModelItem("a", "Fast transcriber", ModelJob.SpeechToText, "Groq", "whisper-large-v3-turbo", true, ModelStatus.Ready, false), onClick = {}, onUse = {})
-            ModelCard(ModelItem("b", "Chat", ModelJob.LanguageModel, "OpenAI", "gpt-4o-mini", false, ModelStatus.KeyMissing, false), onClick = {}, onUse = {})
-            ModelCard(ModelItem("c", "On-device recognizer", ModelJob.SpeechToText, "Phone", "", false, ModelStatus.Ready, true), onClick = {}, onUse = {})
+            ModelCard(ModelItem("a", "Fast transcriber", ModelJob.SpeechToText, "Groq", "whisper-large-v3-turbo", true, ModelStatus.Ready, false), onClick = {})
+            ModelCard(ModelItem("b", "Chat", ModelJob.LanguageModel, "OpenAI", "gpt-4o-mini", false, ModelStatus.KeyMissing, false), onClick = {})
+            ModelCard(ModelItem("c", "On-device recognizer", ModelJob.SpeechToText, "Phone", "", false, ModelStatus.Ready, true), onClick = {})
         }
     }
 }

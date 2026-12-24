@@ -322,8 +322,8 @@
     <string name="settings_models_open">Models</string>
     <string name="models_back">Back</string>
     <string name="models_title">Models</string>
-    <string name="models_intro">Set up an account once and every model that uses it shares its key. Then pick, for each job, the model that is used everywhere in the app.</string>
-    <string name="models_in_use_title">In use</string>
+    <string name="models_intro">Set up an account once and every model that uses it shares its key. Then pick, for each use case, the model that is used everywhere in the app.</string>
+    <string name="models_in_use_title">Model in use for each use case</string>
     <string name="models_job_speech">Speech to text</string>
     <string name="models_job_language">Language model</string>
     <string name="models_job_voice">Voice</string>
@@ -335,7 +335,7 @@
     <string name="models_accounts_help">A provider and its credentials. Add as many as you like, also several of one provider.</string>
     <string name="models_add_account">Add account</string>
     <string name="models_models_title">Models</string>
-    <string name="models_models_help">A model is a name of your own, a job and an account. Tap one to edit it, or Use to make it the one in use for its job.</string>
+    <string name="models_models_help">A model is a name of your own, a job and an account. Tap one to edit it; pick the one in use for each use case above.</string>
     <string name="models_add_model">Add model</string>
     <string name="models_models_count">%1$d models</string>
     <string name="models_built_in">Built in</string>
@@ -344,7 +344,6 @@
     <string name="models_status_address_missing">Address missing</string>
     <string name="models_status_account_missing">Account missing</string>
     <string name="models_active">In use</string>
-    <string name="models_use">Use</string>
     <string name="account_title_new">New account</string>
     <string name="account_title_edit">Account</string>
     <string name="account_provider">Provider</string>

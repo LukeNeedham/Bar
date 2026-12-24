@@ -8,6 +8,7 @@ import com.lukeneedham.bar.voice.models.ProviderKind
 import com.lukeneedham.bar.voice.models.ui.AccountItem
 import com.lukeneedham.bar.voice.models.ui.AccountStatus
 import com.lukeneedham.bar.voice.models.ui.ChoiceItem
+import com.lukeneedham.bar.voice.models.ui.JobChoice
 import com.lukeneedham.bar.voice.models.ui.ModelItem
 import com.lukeneedham.bar.voice.models.ui.ModelStatus
 import com.lukeneedham.bar.voice.models.ui.ModelsPageContent
@@ -29,9 +30,11 @@ private fun ModelsPageScreenshot() {
             ModelItem("chat", "Chat", ModelJob.LanguageModel, "OpenAI", "gpt-4o-mini", true, ModelStatus.Ready, isBuiltIn = false),
             ModelItem("device", "On-device recognizer", ModelJob.SpeechToText, "Phone", "", false, ModelStatus.Ready, isBuiltIn = true),
         ),
-        activeSpeech = "Speech",
-        activeLanguage = "Chat",
-        activeVoice = "On-device voice",
+        jobs = listOf(
+            JobChoice(ModelJob.SpeechToText, listOf(ChoiceItem("speech", "Speech"), ChoiceItem("fast", "Fast speech"), ChoiceItem("device", "On-device recognizer")), "speech"),
+            JobChoice(ModelJob.LanguageModel, listOf(ChoiceItem("chat", "Chat")), "chat"),
+            JobChoice(ModelJob.Voice, listOf(ChoiceItem("builtin", "On-device voice"), ChoiceItem("natural", "Natural voice")), "natural"),
+        ),
         speechModels = listOf(ChoiceItem("speech", "Speech"), ChoiceItem("fast", "Fast speech"), ChoiceItem("device", "On-device recognizer")),
     )
     AppTheme {
