@@ -26,6 +26,13 @@ import com.lukeneedham.bar.generated.resources.model_model_name
 import com.lukeneedham.bar.generated.resources.model_model_name_default
 import com.lukeneedham.bar.generated.resources.model_name
 import com.lukeneedham.bar.generated.resources.model_no_account
+import com.lukeneedham.bar.generated.resources.model_sample_failed
+import com.lukeneedham.bar.generated.resources.model_sample_not_available
+import com.lukeneedham.bar.generated.resources.model_sample_play
+import com.lukeneedham.bar.generated.resources.model_sample_presets
+import com.lukeneedham.bar.generated.resources.model_sample_playing
+import com.lukeneedham.bar.generated.resources.model_sample_stop
+import com.lukeneedham.bar.generated.resources.model_sample_text
 import com.lukeneedham.bar.generated.resources.model_save
 import com.lukeneedham.bar.generated.resources.model_voice_name
 import com.lukeneedham.bar.generated.resources.model_voice_name_default
@@ -54,6 +61,8 @@ internal fun ModelPageContent(
     onAccountChange: (String) -> Unit,
     onModelNameChange: (String) -> Unit,
     onVoiceNameChange: (String) -> Unit,
+    onSampleTextChange: (String) -> Unit,
+    onSample: () -> Unit,
     onAddAccount: () -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
@@ -115,11 +124,47 @@ internal fun ModelPageContent(
                     value = state.voiceName,
                     onValueChange = onVoiceNameChange,
                 )
+                AppTextField(
+                    label = stringResource(Res.string.model_sample_text),
+                    value = state.sampleText,
+                    onValueChange = onSampleTextChange,
+                )
+                BasicText(
+                    text = stringResource(Res.string.model_sample_presets),
+                    style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp),
+                )
+                SamplePreset.entries.forEach { preset ->
+                    val text = stringResource(preset.text)
+                    AppButton(text = stringResource(preset.label), onClick = { onSampleTextChange(text) })
+                }
+                AppButton(
+                    text = stringResource(if (state.samplePhase == SamplePhase.Playing) Res.string.model_sample_stop else Res.string.model_sample_play),
+                    onClick = onSample,
+                )
+                sampleMessage(state)?.let { message ->
+                    BasicText(
+                        text = message,
+                        style = TextStyle(
+                            color = if (state.samplePhase == SamplePhase.Failed || state.samplePhase == SamplePhase.NotAvailable) theme.colors.status.failed else theme.colors.text,
+                            fontFamily = theme.typefaces.body,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                        ),
+                    )
+                }
             }
         }
         AppButton(text = stringResource(Res.string.model_save), onClick = onSave)
         if (!state.isNew) AppButton(text = stringResource(Res.string.model_delete), onClick = onDelete)
     }
+}
+
+@Composable
+private fun sampleMessage(state: ModelUiState): String? = when (state.samplePhase) {
+    SamplePhase.Idle -> null
+    SamplePhase.Playing -> stringResource(Res.string.model_sample_playing)
+    SamplePhase.Failed -> stringResource(Res.string.model_sample_failed, state.sampleError)
+    SamplePhase.NotAvailable -> stringResource(Res.string.model_sample_not_available)
 }
 
 @Composable
@@ -152,6 +197,8 @@ private fun Preview() {
             onAccountChange = {},
             onModelNameChange = {},
             onVoiceNameChange = {},
+            onSampleTextChange = {},
+            onSample = {},
             onAddAccount = {},
             onSave = {},
             onDelete = {},

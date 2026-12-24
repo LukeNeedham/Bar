@@ -54,6 +54,11 @@ object ModelResolver {
     fun voice(state: ModelsState): VoiceSelection? {
         val model = state.model(state.activeVoiceId) ?: return null
         val account = state.account(model.accountId) ?: return null
+        return voiceOf(account, model)
+    }
+
+    /** The cloud voice of [model] on [account] (the model page tries one that is not saved yet); null as for [voice]. */
+    fun voiceOf(account: ModelAccount, model: ModelEntry): VoiceSelection? {
         val provider = account.provider.voiceProvider ?: return null
         if (model.job != ModelJob.Voice || account.isIncomplete) return null
         return VoiceSelection(

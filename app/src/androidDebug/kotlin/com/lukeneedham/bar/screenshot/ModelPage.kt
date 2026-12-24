@@ -30,6 +30,8 @@ private fun ModelPageScreenshot() {
             onAccountChange = {},
             onModelNameChange = {},
             onVoiceNameChange = {},
+            onSampleTextChange = {},
+            onSample = {},
             onAddAccount = {},
             onSave = {},
             onDelete = {},

@@ -19,5 +19,10 @@ data class ModelUiState(
     val voiceName: String = "",
     /** What an empty [voiceName] means for the account picked. */
     val defaultVoiceName: String = "",
+    /** What the sample says; empty is a short sentence of the app. */
+    val sampleText: String = "",
+    val samplePhase: SamplePhase = SamplePhase.Idle,
+    /** Why the sample failed, while [samplePhase] is [SamplePhase.Failed]. */
+    val sampleError: String = "",
     val canSave: Boolean = false,
 )

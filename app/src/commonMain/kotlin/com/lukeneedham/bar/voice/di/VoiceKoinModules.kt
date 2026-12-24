@@ -98,7 +98,7 @@ object VoiceKoinModules {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::ModelsViewModel)
         viewModel { params -> AccountViewModel(params.getOrNull(), get()) }
-        viewModel { params -> ModelViewModel(params.getOrNull(), get()) }
+        viewModel { params -> ModelViewModel(params.getOrNull(), get(), get(), get()) }
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
         viewModelOf(::VoiceTestViewModel)
