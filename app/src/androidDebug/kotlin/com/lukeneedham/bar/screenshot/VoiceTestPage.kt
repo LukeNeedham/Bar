@@ -23,12 +23,15 @@ import com.lukeneedham.bar.voice.whisper.SpeechChoice
 private fun VoiceTestPageScreenshot() {
     val query = "dog days are over by florence and the machine"
     val command = VoiceCommand.PlaySong(query)
+    val groq = SpeechChoice("groq", "Groq speech", isOnDevice = false)
+    val device = SpeechChoice("device", "On-device recognizer", isOnDevice = true)
     val state = VoiceTestUiState(
-        choice = SpeechChoice.Groq,
+        choice = groq,
+        choices = listOf(groq, SpeechChoice("openai", "OpenAI speech", isOnDevice = false), device),
         model = "whisper-large-v3-turbo",
         sentHints = listOf("Genie", "judith", "Hey", "Hi", "timer", "alarm", "navigate", "Spotify"),
         outcome = VoiceTestOutcome.Heard(
-            choice = SpeechChoice.Groq,
+            choice = groq,
             model = "whisper-large-v3-turbo",
             trace = IntentTrace(
                 transcript = "Please play Dog Days Are Over by Florence and the Machine",

@@ -2,6 +2,8 @@ package com.lukeneedham.bar.voice.whisper
 
 import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.bike.SpeechToText
+import com.lukeneedham.bar.voice.models.ModelRepository
+import com.lukeneedham.bar.voice.models.ModelResolver
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -12,8 +14,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Records the microphone and sends the audio to the Whisper endpoint when the recording ends: the text comes back at the end, not
- * while speaking. It steps the parts in order: the engine is chosen when a recording starts (see [SpeechEngineChooser]); with no key or
- * no network the [phone] recognizer does the whole recording instead, so that Bike Mode still works with no signal.
+ * while speaking. It steps the parts in order: the engine is chosen when a recording starts (see [SpeechEngineChooser]) from the active speech model; with the phone's
+ * recognizer as that model, no key or no network the [phone] recognizer does the whole recording instead, so that Bike Mode still works with no signal.
  *
  * The audio of a call that failed is kept ([retryLast]) until a call succeeds. Everything runs on the main thread: [scope] must be a main scope.
  */
@@ -22,6 +24,7 @@ class WhisperSpeechToText(
     private val recorder: AudioRecorder,
     private val client: WhisperClient,
     private val settings: SettingsRepository,
+    private val models: ModelRepository,
     private val network: NetworkStatus,
     private val phone: SpeechToText,
     private val scope: CoroutineScope,
@@ -45,9 +48,11 @@ class WhisperSpeechToText(
         this.hints = hints
         setup = scope.launch {
             val saved = settings.load()
+            val state = models.load()
+            val target = ModelResolver.speechTarget(state, ModelResolver.speechIdOf(state, use), saved.whisperLanguage)
             val engine = SpeechEngineChooser.choose(
-                preferred = if (use == SpeechUse.Command) saved.commandEngine else saved.dictateEngine,
-                hasKey = saved.activeProfile.apiKey.isNotBlank(),
+                preferred = if (target.isOnDevice) SpeechEngine.Phone else SpeechEngine.Whisper,
+                hasKey = target.isReady,
                 isOnline = network.isOnline(),
             )
             usesPhone = engine == SpeechEngine.Phone
@@ -56,7 +61,7 @@ class WhisperSpeechToText(
                 launch { mine.complete(phone.awaitResult()) }
                 return@launch
             }
-            endpoint = saved.toWhisperEndpoint()
+            endpoint = target.endpoint
             try {
                 recorder.start(saved.micSource)
                 isRecording = true

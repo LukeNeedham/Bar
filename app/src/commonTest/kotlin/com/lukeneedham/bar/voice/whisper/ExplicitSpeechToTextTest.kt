@@ -1,7 +1,14 @@
 package com.lukeneedham.bar.voice.whisper
 
+import com.lukeneedham.bar.voice.FakeModels
 import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.models.ModelAccount
+import com.lukeneedham.bar.voice.models.ModelEntry
+import com.lukeneedham.bar.voice.models.ModelJob
+import com.lukeneedham.bar.voice.models.ModelResolver
+import com.lukeneedham.bar.voice.models.ModelsState
+import com.lukeneedham.bar.voice.models.ProviderKind
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -58,41 +65,54 @@ class ExplicitSpeechToTextTest {
         }
     }
 
-    private val key = WhisperProfile(apiKey = "key")
+    /** A Groq account with a key and one with none (an OpenAI one), each with a speech model. */
+    private val state = ModelsState(
+        accounts = listOf(
+            ModelAccount("groq", "Groq", ProviderKind.Groq, apiKey = "key"),
+            ModelAccount("openai", "OpenAI", ProviderKind.OpenAi),
+        ),
+        models = listOf(
+            ModelEntry("groq-speech", "Groq speech", ModelJob.SpeechToText, "groq"),
+            ModelEntry("openai-speech", "OpenAI speech", ModelJob.SpeechToText, "openai"),
+        ),
+    ).normalized()
+
+    private fun choice(id: String) = ModelResolver.speechChoices(state).first { it.modelId == id }
+
+    private val onDeviceChoice = ModelResolver.speechChoices(state).first { it.isOnDevice }
 
     @Test
     fun aMissingKeyIsAnErrorAndNeverFallsBackToTheOtherService() = runTest {
-        // Only Groq has a key; OpenAI is the one chosen
         val recorder = FakeRecorder()
         val onDevice = FakeOnDevice()
-        val speech = ExplicitSpeechToText(recorder, FakeTranscriber(TranscribeResult.Empty), FakeSettings(BikeSettings(groqProfile = key)), onDevice, backgroundScope)
-        speech.start(SpeechChoice.OpenAi)
+        val speech = ExplicitSpeechToText(recorder, FakeTranscriber(TranscribeResult.Empty), FakeSettings(BikeSettings()), FakeModels(state), onDevice, backgroundScope)
+        speech.start(choice("openai-speech"))
         advanceUntilIdle()
         val result = speech.awaitResult()
         assertIs<ExplicitSpeechResult.Error>(result)
-        assertTrue("OpenAi" in result.reason)
+        assertTrue("OpenAI" in result.reason)
         assertFalse(recorder.started)
         assertFalse(onDevice.started)
     }
 
     @Test
-    fun theChosenServiceIsTheOneThatIsCalled() = runTest {
+    fun theChosenModelIsTheOneThatIsCalled() = runTest {
         val transcriber = FakeTranscriber(TranscribeResult.Text("play daft punk"))
-        val settings = BikeSettings(whisperProvider = WhisperProvider.OpenAi, groqProfile = key, openAiProfile = key)
-        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(settings), FakeOnDevice(), backgroundScope)
-        speech.start(SpeechChoice.Groq)
+        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings()), FakeModels(state), FakeOnDevice(), backgroundScope)
+        speech.start(choice("groq-speech"))
         advanceUntilIdle()
         speech.stopListening()
         advanceUntilIdle()
         assertEquals(ExplicitSpeechResult.Text("play daft punk"), speech.awaitResult())
         assertEquals(listOf(WhisperProvider.Groq.defaultBaseUrl), transcriber.endpoints.map { it.baseUrl })
+        assertEquals(listOf(WhisperProvider.Groq.defaultModel), transcriber.endpoints.map { it.model })
     }
 
     @Test
-    fun theHintsAreSentToTheChosenService() = runTest {
+    fun theHintsAreSentToTheChosenModel() = runTest {
         val transcriber = FakeTranscriber(TranscribeResult.Text("hey genie what time is it"))
-        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings(groqProfile = key)), FakeOnDevice(), backgroundScope)
-        speech.start(SpeechChoice.Groq, listOf("Genie", "Spotify"))
+        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings()), FakeModels(state), FakeOnDevice(), backgroundScope)
+        speech.start(choice("groq-speech"), listOf("Genie", "Spotify"))
         advanceUntilIdle()
         speech.stopListening()
         advanceUntilIdle()
@@ -104,8 +124,8 @@ class ExplicitSpeechToTextTest {
     fun aFailedCallShowsItsReasonInsteadOfUsingThePhone() = runTest {
         val onDevice = FakeOnDevice(text = "should not be used")
         val transcriber = FakeTranscriber(TranscribeResult.Failed("UnknownHostException: api.groq.com"))
-        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings(groqProfile = key)), onDevice, backgroundScope)
-        speech.start(SpeechChoice.Groq)
+        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings()), FakeModels(state), onDevice, backgroundScope)
+        speech.start(choice("groq-speech"))
         advanceUntilIdle()
         speech.stopListening()
         advanceUntilIdle()
@@ -114,11 +134,21 @@ class ExplicitSpeechToTextTest {
     }
 
     @Test
+    fun aModelThatWasDeletedIsAnErrorAndNotAFallback() = runTest {
+        val onDevice = FakeOnDevice(text = "should not be used")
+        val speech = ExplicitSpeechToText(FakeRecorder(), FakeTranscriber(TranscribeResult.Empty), FakeSettings(BikeSettings()), FakeModels(state), onDevice, backgroundScope)
+        speech.start(choice("groq-speech").copy(modelId = "gone"))
+        advanceUntilIdle()
+        assertIs<ExplicitSpeechResult.Error>(speech.awaitResult())
+        assertFalse(onDevice.started)
+    }
+
+    @Test
     fun onDeviceUsesOnlyThePhoneAndNeverTheNetwork() = runTest {
         val transcriber = FakeTranscriber(TranscribeResult.Text("cloud"))
         val onDevice = FakeOnDevice(text = "pause the music")
-        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings(groqProfile = key)), onDevice, backgroundScope)
-        speech.start(SpeechChoice.OnDevice)
+        val speech = ExplicitSpeechToText(FakeRecorder(), transcriber, FakeSettings(BikeSettings()), FakeModels(state), onDevice, backgroundScope)
+        speech.start(onDeviceChoice)
         advanceUntilIdle()
         speech.stopListening()
         advanceUntilIdle()
@@ -129,8 +159,8 @@ class ExplicitSpeechToTextTest {
     @Test
     fun onDeviceReportsWhyItCouldNotRun() = runTest {
         val onDevice = FakeOnDevice(text = null, lastFailure = "This phone has no on-device speech recognizer")
-        val speech = ExplicitSpeechToText(FakeRecorder(), FakeTranscriber(TranscribeResult.Empty), FakeSettings(BikeSettings()), onDevice, backgroundScope)
-        speech.start(SpeechChoice.OnDevice)
+        val speech = ExplicitSpeechToText(FakeRecorder(), FakeTranscriber(TranscribeResult.Empty), FakeSettings(BikeSettings()), FakeModels(state), onDevice, backgroundScope)
+        speech.start(onDeviceChoice)
         advanceUntilIdle()
         speech.stopListening()
         advanceUntilIdle()
@@ -140,8 +170,8 @@ class ExplicitSpeechToTextTest {
     @Test
     fun heardNothingIsNotAnError() = runTest {
         val onDevice = FakeOnDevice(text = null)
-        val speech = ExplicitSpeechToText(FakeRecorder(), FakeTranscriber(TranscribeResult.Empty), FakeSettings(BikeSettings()), onDevice, backgroundScope)
-        speech.start(SpeechChoice.OnDevice)
+        val speech = ExplicitSpeechToText(FakeRecorder(), FakeTranscriber(TranscribeResult.Empty), FakeSettings(BikeSettings()), FakeModels(state), onDevice, backgroundScope)
+        speech.start(onDeviceChoice)
         advanceUntilIdle()
         speech.stopListening()
         advanceUntilIdle()

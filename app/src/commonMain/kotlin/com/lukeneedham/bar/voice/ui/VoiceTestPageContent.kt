@@ -60,9 +60,6 @@ import com.lukeneedham.bar.voice.songs.SongMatch
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingReport
 import kotlin.math.roundToInt
-import com.lukeneedham.bar.generated.resources.voice_test_choice_groq
-import com.lukeneedham.bar.generated.resources.voice_test_choice_on_device
-import com.lukeneedham.bar.generated.resources.voice_test_choice_open_ai
 import com.lukeneedham.bar.generated.resources.voice_test_engine_cloud
 import com.lukeneedham.bar.generated.resources.voice_test_engine_device
 import com.lukeneedham.bar.generated.resources.voice_test_engine_label
@@ -123,7 +120,7 @@ internal fun VoiceTestPageContent(
             text = stringResource(Res.string.voice_test_engine_title),
             style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
         )
-        SpeechChoiceSelector(selected = state.choice, onSelect = onChoose)
+        SpeechChoiceSelector(choices = state.choices, selected = state.choice, onSelect = onChoose)
         BasicText(
             text = if (state.model != null) {
                 stringResource(Res.string.voice_test_engine_cloud, state.model)
@@ -178,18 +175,9 @@ internal fun VoiceTestPageContent(
     }
 }
 
-/** "Groq, whisper-large-v3-turbo", or "On-device". */
-@Composable
-private fun engineName(choice: SpeechChoice, model: String?): String {
-    val name = stringResource(
-        when (choice) {
-            SpeechChoice.OpenAi -> Res.string.voice_test_choice_open_ai
-            SpeechChoice.Groq -> Res.string.voice_test_choice_groq
-            SpeechChoice.OnDevice -> Res.string.voice_test_choice_on_device
-        },
-    )
-    return if (model != null) "$name, $model" else name
-}
+/** "Groq speech, whisper-large-v3-turbo": the name the user gave the model, and the name sent to the service. */
+private fun engineName(choice: SpeechChoice, model: String?): String =
+    if (model != null) "${choice.name}, $model" else choice.name
 
 @Composable
 private fun Status(text: String) {
@@ -311,7 +299,7 @@ private fun Preview() {
         VoiceTestPageContent(
             state = VoiceTestUiState(
                 outcome = VoiceTestOutcome.Heard(
-                    choice = SpeechChoice.Groq,
+                    choice = SpeechChoice("groq", "Groq speech", isOnDevice = false),
                     model = "whisper-large-v3-turbo",
                     trace = IntentTrace(
                         transcript = "Please play Dog Days Are Over by Florence and the Machine",
@@ -362,9 +350,9 @@ private fun PreviewFailed() {
     AppTheme {
         VoiceTestPageContent(
             state = VoiceTestUiState(
-                choice = SpeechChoice.OpenAi,
+                choice = SpeechChoice("openai", "OpenAI speech", isOnDevice = false),
                 model = "gpt-4o-transcribe",
-                outcome = VoiceTestOutcome.Failed(SpeechChoice.OpenAi, "gpt-4o-transcribe", "UnknownHostException: Unable to resolve host \"api.openai.com\""),
+                outcome = VoiceTestOutcome.Failed(SpeechChoice("openai", "OpenAI speech", isOnDevice = false), "gpt-4o-transcribe", "UnknownHostException: Unable to resolve host \"api.openai.com\""),
             ),
             onChoose = {},
             onUseHints = {},
@@ -384,7 +372,7 @@ private fun PreviewRankingFailed() {
         VoiceTestPageContent(
             state = VoiceTestUiState(
                 outcome = VoiceTestOutcome.Heard(
-                    choice = SpeechChoice.Groq,
+                    choice = SpeechChoice("groq", "Groq speech", isOnDevice = false),
                     model = "whisper-large-v3-turbo",
                     trace = IntentTrace(
                         transcript = "play $query",
@@ -414,7 +402,7 @@ private fun PreviewNoMatch() {
         VoiceTestPageContent(
             state = VoiceTestUiState(
                 outcome = VoiceTestOutcome.Heard(
-                    choice = SpeechChoice.Groq,
+                    choice = SpeechChoice("groq", "Groq speech", isOnDevice = false),
                     model = "whisper-large-v3-turbo",
                     trace = IntentTrace(
                         transcript = "What is the capital of France?",
