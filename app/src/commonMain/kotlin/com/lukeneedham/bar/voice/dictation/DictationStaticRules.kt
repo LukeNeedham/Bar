@@ -14,8 +14,8 @@ object DictationStaticRules {
     /** One full stop at the very end, but not the end of an ellipsis ("wait..."). */
     private val trailingFullStop = Regex("(?<!\\.)\\.$")
 
-    /** A comma before a conjunction ("busy atm, but omw"): the user never types one, however long the sentence. A list keeps its commas. */
-    private val commaBeforeConjunction = Regex("\\s*,\\s*(?=(?:but|and|or|so|because)\\b)", RegexOption.IGNORE_CASE)
+    /** A comma before a conjunction ("busy atm, but omw"): the user never types one, however long the sentence. "and" and "or" are left to the language model, because a list ("milk, eggs, and bread", with its Oxford comma) keeps its commas. */
+    private val commaBeforeConjunction = Regex("\\s*,\\s*(?=(?:but|so|because)\\b)", RegexOption.IGNORE_CASE)
 
     /** The same for the short forms ("on my way atm, btw"): no comma before one. The comma after one ("btw, I am late") stays, and "ok" is not one of them. */
     private val commaBeforeShortForm = Regex("\\s*,\\s*(?=(?:btw|tbh|lmk|atm|irl|omw)\\b)", RegexOption.IGNORE_CASE)

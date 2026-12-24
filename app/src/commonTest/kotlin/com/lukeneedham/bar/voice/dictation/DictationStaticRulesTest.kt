@@ -79,7 +79,8 @@ class DictationStaticRulesTest {
             "I'm a little bit busy atm but I'm omw",
             DictationStaticRules.apply("I'm a little bit busy at the moment, but I'm on my way."),
         )
-        assertEquals("tea and coffee or milk", DictationStaticRules.apply("tea , and coffee, or milk"))
+        assertEquals("busy so I left because it rained", DictationStaticRules.apply("busy, so I left, because it rained"))
+        assertEquals("tea, coffee, and milk", DictationStaticRules.apply("tea, coffee, and milk"))
         assertEquals("Hi but", DictationStaticRules.apply("Hi, but"))
     }
 
