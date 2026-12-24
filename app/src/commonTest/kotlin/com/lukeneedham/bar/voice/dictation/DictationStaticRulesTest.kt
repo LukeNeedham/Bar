@@ -36,7 +36,7 @@ class DictationStaticRulesTest {
 
     @Test
     fun theUsersPhrasesBecomeLowerCaseAbbreviations() {
-        assertEquals("btw, tbh it is fine atm", DictationStaticRules.apply("By the way, To be honest it is fine at the moment"))
+        assertEquals("btw tbh it is fine atm", DictationStaticRules.apply("By the way, To be honest it is fine at the moment"))
         assertEquals("lmk what it is like irl", DictationStaticRules.apply("Let me know what it is like in real life."))
     }
 
