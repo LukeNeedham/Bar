@@ -183,12 +183,10 @@ internal fun VoiceSettingsPageContent(
                 },
                 minLines = 8,
             )
-            if (mode in settings.dictationStylePrompts) {
-                AppButton(
-                    text = stringResource(Res.string.settings_dictation_prompt_reset),
-                    onClick = { onSettingsChange(settings.copy(dictationStylePrompts = settings.dictationStylePrompts - mode)) },
-                )
-            }
+            AppButton(
+                text = stringResource(Res.string.settings_dictation_prompt_reset),
+                onClick = { onSettingsChange(settings.copy(dictationStylePrompts = settings.dictationStylePrompts - mode)) },
+            )
         }
 
         SectionTitle(stringResource(Res.string.settings_aliases))
