@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.dictation
 
+import com.lukeneedham.bar.voice.BikeModeTestRig
 import com.lukeneedham.bar.voice.settle
 import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.bar.voice.notes.ClipboardGateway
@@ -46,12 +47,16 @@ class DictationSessionTest {
         }
     }
 
+    private object NoStyler : DictationStyler {
+        override suspend fun restyle(text: String, prompt: String): String? = null
+    }
+
     private val field = FieldRef("a")
 
     @Test
     fun dictationListensWithNoHintsBecauseItTypesWhatIsSaid() = runTest {
         val speech = FakeSpeech()
-        val session = DictationSession(speech, FakeFields(field), FakeClipboard(), backgroundScope)
+        val session = DictationSession(speech, FakeFields(field), FakeClipboard(), DictationCleaner(NoStyler, BikeModeTestRig.FakeSettings()), backgroundScope)
 
         session.onTap()
 
@@ -63,7 +68,7 @@ class DictationSessionTest {
         val speech = FakeSpeech()
         val fields = FakeFields(field)
         val clipboard = FakeClipboard()
-        val session = DictationSession(speech, fields, clipboard, backgroundScope)
+        val session = DictationSession(speech, fields, clipboard, DictationCleaner(NoStyler, BikeModeTestRig.FakeSettings()), backgroundScope)
 
         session.onTap()
         assertEquals(DictationPhase.Listening, session.state.value.phase)
@@ -82,7 +87,7 @@ class DictationSessionTest {
         val speech = FakeSpeech()
         val fields = FakeFields(field)
         val clipboard = FakeClipboard()
-        val session = DictationSession(speech, fields, clipboard, backgroundScope)
+        val session = DictationSession(speech, fields, clipboard, DictationCleaner(NoStyler, BikeModeTestRig.FakeSettings()), backgroundScope)
 
         session.onTap()
         fields.focused = FieldRef("b")
@@ -98,7 +103,7 @@ class DictationSessionTest {
         val speech = FakeSpeech()
         val fields = FakeFields(null)
         val clipboard = FakeClipboard()
-        val session = DictationSession(speech, fields, clipboard, backgroundScope)
+        val session = DictationSession(speech, fields, clipboard, DictationCleaner(NoStyler, BikeModeTestRig.FakeSettings()), backgroundScope)
 
         session.onTap()
         fields.focused = field
@@ -112,7 +117,7 @@ class DictationSessionTest {
     fun cancellingInsertsNothing() = runTest {
         val speech = FakeSpeech()
         val fields = FakeFields(field)
-        val session = DictationSession(speech, fields, FakeClipboard(), backgroundScope)
+        val session = DictationSession(speech, fields, FakeClipboard(), DictationCleaner(NoStyler, BikeModeTestRig.FakeSettings()), backgroundScope)
 
         session.onTap()
         session.cancel()
