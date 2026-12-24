@@ -48,6 +48,8 @@ class CloudSpeaker(
             // Cancelled by stop(): the caller goes on. Cancelled itself: it goes on being cancelled.
             currentCoroutineContext().ensureActive()
         } finally {
+            // Ends the job, which is a child of the caller's and would otherwise never complete
+            scope.cancel()
             if (running === scope) running = null
         }
     }
