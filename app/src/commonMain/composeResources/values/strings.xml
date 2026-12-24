@@ -322,8 +322,8 @@
     <string name="settings_models_open">Models</string>
     <string name="models_back">Back</string>
     <string name="models_title">Models</string>
-    <string name="models_intro">Set up an account once and every model that uses it shares its key. Then pick, for each use case, the model that is used everywhere in the app.</string>
-    <string name="models_in_use_title">Model in use for each use case</string>
+    <string name="models_intro">Add an account for each provider you use, with its key. Then pick, for each use case below, what is used everywhere in the app.</string>
+    <string name="models_in_use_title">What is used for each use case</string>
     <string name="models_job_speech">Speech to text</string>
     <string name="models_job_language">Language model</string>
     <string name="models_job_voice">Voice</string>
@@ -332,13 +332,14 @@
     <string name="models_dictation_same">Same as speech to text</string>
     <string name="models_dictation_help">Dictate can use another speech model than the voice commands, for example the phone\'s own recognizer so that nothing is sent anywhere.</string>
     <string name="models_accounts_title">Accounts</string>
-    <string name="models_accounts_help">A provider and its credentials. Add as many as you like, also several of one provider.</string>
+    <string name="models_accounts_help">A provider and its key. Each use case below offers every account that can do it.</string>
     <string name="models_add_account">Add account</string>
     <string name="models_models_title">Models</string>
     <string name="models_models_help">A model is a name of your own, a job and an account, listed under its account. Tap one to edit it; pick the one in use for each use case above.</string>
     <string name="models_add_model">Add model</string>
     <string name="models_models_count">%1$d models</string>
     <string name="models_on_phone">On this phone (no account)</string>
+    <string name="models_option_settings">Settings</string>
     <string name="models_built_in">Built in</string>
     <string name="models_status_ready">Ready</string>
     <string name="models_status_key_missing">API key missing</string>

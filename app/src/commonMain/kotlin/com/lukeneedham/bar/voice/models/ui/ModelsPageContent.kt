@@ -24,7 +24,6 @@ import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.models_accounts_help
 import com.lukeneedham.bar.generated.resources.models_accounts_title
 import com.lukeneedham.bar.generated.resources.models_add_account
-import com.lukeneedham.bar.generated.resources.models_add_model
 import com.lukeneedham.bar.generated.resources.models_dictation_help
 import com.lukeneedham.bar.generated.resources.models_dictation_label
 import com.lukeneedham.bar.generated.resources.models_dictation_same
@@ -33,16 +32,12 @@ import com.lukeneedham.bar.generated.resources.models_intro
 import com.lukeneedham.bar.generated.resources.models_job_language
 import com.lukeneedham.bar.generated.resources.models_job_speech
 import com.lukeneedham.bar.generated.resources.models_job_voice
-import com.lukeneedham.bar.generated.resources.models_models_help
-import com.lukeneedham.bar.generated.resources.models_models_title
-import com.lukeneedham.bar.generated.resources.models_on_phone
 import com.lukeneedham.bar.generated.resources.models_title
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.models.ModelJob
 import com.lukeneedham.bar.voice.models.ProviderKind
 import com.lukeneedham.bar.voice.models.ui.components.AccountCard
 import com.lukeneedham.bar.voice.models.ui.components.JobChoiceGroup
-import com.lukeneedham.bar.voice.models.ui.components.ModelCard
 import com.lukeneedham.bar.voice.ui.components.AppButton
 import com.lukeneedham.bar.voice.ui.components.AppDropdown
 import com.lukeneedham.bar.voice.ui.components.AppDropdownOption
@@ -57,9 +52,8 @@ internal fun ModelsPageContent(
     onBack: () -> Unit,
     onAddAccount: () -> Unit,
     onEditAccount: (String) -> Unit,
-    onAddModel: () -> Unit,
-    onEditModel: (String) -> Unit,
-    onSetActive: (String) -> Unit,
+    onOpenSettings: (String) -> Unit,
+    onSetActive: (ModelJob, String) -> Unit,
     onSetDictation: (String) -> Unit,
 ) {
     val theme = AppTheme.current
@@ -81,6 +75,13 @@ internal fun ModelsPageContent(
         }
         Hint(stringResource(Res.string.models_intro))
 
+        SectionTitle(stringResource(Res.string.models_accounts_title))
+        Hint(stringResource(Res.string.models_accounts_help))
+        state.accounts.forEach { account ->
+            AccountCard(item = account, onClick = { onEditAccount(account.id) })
+        }
+        AppButton(text = stringResource(Res.string.models_add_account), onClick = onAddAccount)
+
         SectionTitle(stringResource(Res.string.models_in_use_title))
         Column(
             modifier = Modifier
@@ -88,14 +89,15 @@ internal fun ModelsPageContent(
                 .clip(RoundedCornerShape(16.dp))
                 .background(theme.colors.card.background)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             state.jobs.forEach { choice ->
                 JobChoiceGroup(
                     title = jobTitle(choice.job),
                     options = choice.options,
                     activeId = choice.activeId,
-                    onSelect = onSetActive,
+                    onSelect = { id -> onSetActive(choice.job, id) },
+                    onSettings = onOpenSettings,
                 )
             }
             val same = AppDropdownOption("", stringResource(Res.string.models_dictation_same))
@@ -107,27 +109,6 @@ internal fun ModelsPageContent(
             )
             Hint(stringResource(Res.string.models_dictation_help))
         }
-
-        SectionTitle(stringResource(Res.string.models_accounts_title))
-        Hint(stringResource(Res.string.models_accounts_help))
-        state.accounts.forEach { account ->
-            AccountCard(item = account, onClick = { onEditAccount(account.id) })
-        }
-        AppButton(text = stringResource(Res.string.models_add_account), onClick = onAddAccount)
-
-        SectionTitle(stringResource(Res.string.models_models_title))
-        Hint(stringResource(Res.string.models_models_help))
-        // The models of each account together, and the ones that need no account (the phone's own) last
-        val (builtIn, ofAccounts) = state.models.partition { it.isBuiltIn }
-        ofAccounts.groupBy { it.accountName.orEmpty() }.forEach { (accountName, models) ->
-            GroupTitle(accountName)
-            models.forEach { model -> ModelCard(item = model, onClick = { onEditModel(model.id) }) }
-        }
-        if (builtIn.isNotEmpty()) {
-            GroupTitle(stringResource(Res.string.models_on_phone))
-            builtIn.forEach { model -> ModelCard(item = model, onClick = { onEditModel(model.id) }) }
-        }
-        AppButton(text = stringResource(Res.string.models_add_model), onClick = onAddModel)
     }
 }
 
@@ -151,15 +132,6 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun GroupTitle(text: String) {
-    val theme = AppTheme.current
-    BasicText(
-        text = text,
-        style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-    )
-}
-
-@Composable
 private fun Hint(text: String) {
     val theme = AppTheme.current
     BasicText(
@@ -179,24 +151,26 @@ private fun Preview() {
                     AccountItem("a", "OpenAI", ProviderKind.OpenAi, AccountStatus.Ready, 2, isBuiltIn = false),
                     AccountItem("b", "Groq", ProviderKind.Groq, AccountStatus.KeyMissing, 1, isBuiltIn = false),
                 ),
-                models = listOf(
-                    ModelItem("m1", "Speech", ModelJob.SpeechToText, "OpenAI", "gpt-4o-transcribe", true, ModelStatus.Ready, false),
-                    ModelItem("m2", "Chat", ModelJob.LanguageModel, "Groq", "llama-3.3-70b-versatile", false, ModelStatus.KeyMissing, false),
-                    ModelItem("m3", "On-device recognizer", ModelJob.SpeechToText, "Phone", "", false, ModelStatus.Ready, true),
-                ),
                 jobs = listOf(
-                    JobChoice(ModelJob.SpeechToText, listOf(ChoiceItem("m1", "Speech")), "m1"),
-                    JobChoice(ModelJob.LanguageModel, listOf(ChoiceItem("m2", "Chat")), null),
-                    JobChoice(ModelJob.Voice, listOf(ChoiceItem("v", "On-device voice")), "v"),
+                    JobChoice(
+                        ModelJob.SpeechToText,
+                        listOf(
+                            JobOption("device", "On-device recognizer", "builtin", ModelStatus.Ready, isBuiltIn = true, exists = true),
+                            JobOption("m1", "OpenAI", "a", ModelStatus.Ready, isBuiltIn = false, exists = true),
+                            JobOption("m2", "Groq", "b", ModelStatus.KeyMissing, isBuiltIn = false, exists = false),
+                        ),
+                        "m1",
+                    ),
+                    JobChoice(ModelJob.LanguageModel, listOf(JobOption("m3", "OpenAI", "a", ModelStatus.Ready, isBuiltIn = false, exists = false)), null),
+                    JobChoice(ModelJob.Voice, listOf(JobOption("v", "On-device voice", "builtin", ModelStatus.Ready, isBuiltIn = true, exists = true)), "v"),
                 ),
-                speechModels = listOf(ChoiceItem("m1", "Speech")),
+                speechModels = listOf(ChoiceItem("m1", "OpenAI")),
             ),
             onBack = {},
             onAddAccount = {},
             onEditAccount = {},
-            onAddModel = {},
-            onEditModel = {},
-            onSetActive = {},
+            onOpenSettings = {},
+            onSetActive = { _, _ -> },
             onSetDictation = {},
         )
     }

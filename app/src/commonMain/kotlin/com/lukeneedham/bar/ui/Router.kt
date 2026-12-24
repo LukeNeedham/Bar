@@ -52,7 +52,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
 
         is Route.Account -> AccountPage(accountId = route.id, onBack = ::onBack)
 
-        is Route.Model -> ModelPage(modelId = route.id, onBack = ::onBack, onAddAccount = { navigateTo(Route.Account()) })
+        is Route.Model -> ModelPage(modelId = route.id, onBack = ::onBack)
 
         Route.Commands -> CommandsPage(onBack = ::onBack)
 

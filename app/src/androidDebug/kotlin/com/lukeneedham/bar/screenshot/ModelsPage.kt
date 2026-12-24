@@ -9,32 +9,45 @@ import com.lukeneedham.bar.voice.models.ui.AccountItem
 import com.lukeneedham.bar.voice.models.ui.AccountStatus
 import com.lukeneedham.bar.voice.models.ui.ChoiceItem
 import com.lukeneedham.bar.voice.models.ui.JobChoice
-import com.lukeneedham.bar.voice.models.ui.ModelItem
+import com.lukeneedham.bar.voice.models.ui.JobOption
 import com.lukeneedham.bar.voice.models.ui.ModelStatus
 import com.lukeneedham.bar.voice.models.ui.ModelsPageContent
 import com.lukeneedham.bar.voice.models.ui.ModelsUiState
 
-/** Rendered by CI to docs/screenshots/<position in order.txt>-ModelsPage.png: an OpenAI account for speech and chat, a Groq account with no key yet. */
+/** Rendered by CI to docs/screenshots/<position in order.txt>-ModelsPage.png: an OpenAI account and a Groq account with no key yet, and what each use case can use. */
 @Preview
 @Composable
 private fun ModelsPageScreenshot() {
     val state = ModelsUiState(
         accounts = listOf(
             AccountItem("openai", "OpenAI", ProviderKind.OpenAi, AccountStatus.Ready, modelCount = 2, isBuiltIn = false),
-            AccountItem("groq", "Groq", ProviderKind.Groq, AccountStatus.KeyMissing, modelCount = 1, isBuiltIn = false),
-        ),
-        models = listOf(
-            ModelItem("speech", "Speech", ModelJob.SpeechToText, "OpenAI", "gpt-4o-transcribe", true, ModelStatus.Ready, isBuiltIn = false),
-            ModelItem("fast", "Fast speech", ModelJob.SpeechToText, "Groq", "whisper-large-v3-turbo", false, ModelStatus.KeyMissing, isBuiltIn = false),
-            ModelItem("chat", "Chat", ModelJob.LanguageModel, "OpenAI", "gpt-4o-mini", true, ModelStatus.Ready, isBuiltIn = false),
-            ModelItem("device", "On-device recognizer", ModelJob.SpeechToText, "Phone", "", false, ModelStatus.Ready, isBuiltIn = true),
+            AccountItem("groq", "Groq", ProviderKind.Groq, AccountStatus.KeyMissing, modelCount = 0, isBuiltIn = false),
         ),
         jobs = listOf(
-            JobChoice(ModelJob.SpeechToText, listOf(ChoiceItem("speech", "Speech"), ChoiceItem("fast", "Fast speech"), ChoiceItem("device", "On-device recognizer")), "speech"),
-            JobChoice(ModelJob.LanguageModel, listOf(ChoiceItem("chat", "Chat")), "chat"),
-            JobChoice(ModelJob.Voice, listOf(ChoiceItem("builtin", "On-device voice"), ChoiceItem("natural", "Natural voice")), "natural"),
+            JobChoice(
+                ModelJob.SpeechToText,
+                listOf(
+                    JobOption("device", "On-device recognizer", "builtin", ModelStatus.Ready, isBuiltIn = true, exists = true),
+                    JobOption("speech", "OpenAI", "openai", ModelStatus.Ready, isBuiltIn = false, exists = true),
+                    JobOption("auto-groq", "Groq", "groq", ModelStatus.KeyMissing, isBuiltIn = false, exists = false),
+                ),
+                "speech",
+            ),
+            JobChoice(
+                ModelJob.LanguageModel,
+                listOf(JobOption("chat", "OpenAI", "openai", ModelStatus.Ready, isBuiltIn = false, exists = true), JobOption("auto-groq-chat", "Groq", "groq", ModelStatus.KeyMissing, isBuiltIn = false, exists = false)),
+                "chat",
+            ),
+            JobChoice(
+                ModelJob.Voice,
+                listOf(
+                    JobOption("builtin", "On-device voice", "builtin", ModelStatus.Ready, isBuiltIn = true, exists = true),
+                    JobOption("auto-openai-voice", "OpenAI", "openai", ModelStatus.Ready, isBuiltIn = false, exists = false),
+                ),
+                "builtin",
+            ),
         ),
-        speechModels = listOf(ChoiceItem("speech", "Speech"), ChoiceItem("fast", "Fast speech"), ChoiceItem("device", "On-device recognizer")),
+        speechModels = listOf(ChoiceItem("device", "On-device recognizer"), ChoiceItem("speech", "OpenAI")),
     )
     AppTheme {
         ModelsPageContent(
@@ -42,9 +55,8 @@ private fun ModelsPageScreenshot() {
             onBack = {},
             onAddAccount = {},
             onEditAccount = {},
-            onAddModel = {},
-            onEditModel = {},
-            onSetActive = {},
+            onOpenSettings = {},
+            onSetActive = { _, _ -> },
             onSetDictation = {},
         )
     }

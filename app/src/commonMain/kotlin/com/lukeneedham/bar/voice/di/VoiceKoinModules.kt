@@ -100,7 +100,7 @@ object VoiceKoinModules {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::ModelsViewModel)
         viewModel { params -> AccountViewModel(params.getOrNull(), get()) }
-        viewModel { params -> ModelViewModel(params.getOrNull(), get(), get(named(KoinQualifier.uncachedSynthesizer)), get()) }
+        viewModel { params -> ModelViewModel(params.get<String>(), get(), get(named(KoinQualifier.uncachedSynthesizer)), get()) }
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
         viewModelOf(::VoiceTestViewModel)
