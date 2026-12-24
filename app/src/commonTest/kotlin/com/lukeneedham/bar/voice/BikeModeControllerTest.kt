@@ -353,7 +353,8 @@ class BikeModeControllerTest {
         rig.controller.onTrigger()
         rig.speech.result.complete("hey Genie what is the time right now please")
         settle()
-        assertEquals(listOf("what is the time right now please"), rig.llm.routed)
+        // "please" is a polite word: it is cut off before the phrase is matched
+        assertEquals(listOf("what is the time right now"), rig.llm.routed)
         assertEquals(listOf(Phrase.CurrentTime), rig.speaker.said)
     }
 
