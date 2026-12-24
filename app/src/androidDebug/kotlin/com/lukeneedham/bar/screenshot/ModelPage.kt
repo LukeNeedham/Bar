@@ -29,6 +29,7 @@ private fun ModelPageScreenshot() {
             onJobChange = {},
             onAccountChange = {},
             onModelNameChange = {},
+            onVoiceNameChange = {},
             onAddAccount = {},
             onSave = {},
             onDelete = {},

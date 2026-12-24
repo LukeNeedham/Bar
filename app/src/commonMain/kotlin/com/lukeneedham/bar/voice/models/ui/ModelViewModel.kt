@@ -37,9 +37,9 @@ class ModelViewModel(
                 saved = latest
                 val current = _uiState.value
                 _uiState.value = when {
-                    !isFirst -> form(current.job, current.accountId, current.name, current.modelName, current.isNew)
-                    latest.model(modelId) != null -> latest.model(modelId)!!.let { form(it.job, it.accountId, it.name, it.modelName, isNew = false) }
-                    else -> form(ModelJob.SpeechToText, accountId = null, name = "", modelName = "", isNew = true)
+                    !isFirst -> form(current.job, current.accountId, current.name, current.modelName, current.voiceName, current.isNew)
+                    latest.model(modelId) != null -> latest.model(modelId)!!.let { form(it.job, it.accountId, it.name, it.modelName, it.voiceName, isNew = false) }
+                    else -> form(ModelJob.SpeechToText, accountId = null, name = "", modelName = "", voiceName = "", isNew = true)
                 }
                 isFirst = false
             }
@@ -51,12 +51,14 @@ class ModelViewModel(
     /** A new job lists its own accounts; the account and the model name are picked again. */
     fun onJobChange(job: ModelJob) {
         val current = _uiState.value
-        _uiState.value = form(job, accountId = null, name = current.name, modelName = "", isNew = current.isNew)
+        _uiState.value = form(job, accountId = null, name = current.name, modelName = "", voiceName = "", isNew = current.isNew)
     }
 
     fun onAccountChange(accountId: String) = update(_uiState.value.copy(accountId = accountId))
 
     fun onModelNameChange(modelName: String) = update(_uiState.value.copy(modelName = modelName))
+
+    fun onVoiceNameChange(voiceName: String) = update(_uiState.value.copy(voiceName = voiceName))
 
     fun onSave() {
         val form = _uiState.value
@@ -65,7 +67,6 @@ class ModelViewModel(
         viewModelScope.launch {
             val latest = repository.load()
             val id = modelId ?: ModelIds.newId("model")
-            val existing = latest.model(modelId)
             repository.save(
                 latest.withModel(
                     ModelEntry(
@@ -74,7 +75,7 @@ class ModelViewModel(
                         job = form.job,
                         accountId = account,
                         modelName = form.modelName.trim(),
-                        voiceName = existing?.voiceName.orEmpty(),
+                        voiceName = if (form.job == ModelJob.Voice) form.voiceName.trim() else "",
                     ),
                 ),
             )
@@ -94,11 +95,12 @@ class ModelViewModel(
         val account = saved.account(changed.accountId)
         _uiState.value = changed.copy(
             defaultModelName = account?.provider?.defaultModel(changed.job).orEmpty(),
+            defaultVoiceName = account?.provider?.defaultVoice.orEmpty(),
             canSave = changed.name.isNotBlank() && account != null,
         )
     }
 
-    private fun form(job: ModelJob, accountId: String?, name: String, modelName: String, isNew: Boolean): ModelUiState {
+    private fun form(job: ModelJob, accountId: String?, name: String, modelName: String, voiceName: String, isNew: Boolean): ModelUiState {
         // The built-in accounts have one model each, already there: a model of the user's is on an account with credentials
         val accounts = saved.accountsFor(job).filterNot { it.provider.isBuiltIn }
         val picked = accounts.firstOrNull { it.id == accountId } ?: accounts.firstOrNull()
@@ -107,14 +109,16 @@ class ModelViewModel(
             isNew = isNew,
             name = name,
             job = job,
-            jobs = if (isNew) listOf(ModelJob.SpeechToText, ModelJob.LanguageModel) else listOf(job),
+            jobs = if (isNew) listOf(ModelJob.SpeechToText, ModelJob.LanguageModel, ModelJob.Voice) else listOf(job),
             accounts = accounts.map { ChoiceItem(it.id, it.name) },
             accountId = picked?.id,
             modelName = modelName,
+            voiceName = voiceName,
         )
         val account = saved.account(base.accountId)
         return base.copy(
             defaultModelName = account?.provider?.defaultModel(job).orEmpty(),
+            defaultVoiceName = account?.provider?.defaultVoice.orEmpty(),
             canSave = name.isNotBlank() && account != null,
         )
     }

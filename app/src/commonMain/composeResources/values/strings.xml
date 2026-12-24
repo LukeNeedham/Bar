@@ -365,6 +365,8 @@
     <string name="model_account">Account</string>
     <string name="model_model_name">Model name</string>
     <string name="model_model_name_default">Model name (empty: %1$s)</string>
+    <string name="model_voice_name">Voice (a name, or the voice id for ElevenLabs)</string>
+    <string name="model_voice_name_default">Voice (empty: %1$s)</string>
     <string name="model_no_account">No account offers this job yet. Add one first.</string>
     <string name="model_add_account">Add account</string>
     <string name="model_save">Save</string>

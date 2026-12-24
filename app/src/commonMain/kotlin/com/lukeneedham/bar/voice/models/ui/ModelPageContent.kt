@@ -27,6 +27,8 @@ import com.lukeneedham.bar.generated.resources.model_model_name_default
 import com.lukeneedham.bar.generated.resources.model_name
 import com.lukeneedham.bar.generated.resources.model_no_account
 import com.lukeneedham.bar.generated.resources.model_save
+import com.lukeneedham.bar.generated.resources.model_voice_name
+import com.lukeneedham.bar.generated.resources.model_voice_name_default
 import com.lukeneedham.bar.generated.resources.model_title_edit
 import com.lukeneedham.bar.generated.resources.model_title_new
 import com.lukeneedham.bar.generated.resources.models_job_language
@@ -51,6 +53,7 @@ internal fun ModelPageContent(
     onJobChange: (ModelJob) -> Unit,
     onAccountChange: (String) -> Unit,
     onModelNameChange: (String) -> Unit,
+    onVoiceNameChange: (String) -> Unit,
     onAddAccount: () -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
@@ -102,6 +105,17 @@ internal fun ModelPageContent(
                 value = state.modelName,
                 onValueChange = onModelNameChange,
             )
+            if (state.job == ModelJob.Voice) {
+                AppTextField(
+                    label = if (state.defaultVoiceName.isEmpty()) {
+                        stringResource(Res.string.model_voice_name)
+                    } else {
+                        stringResource(Res.string.model_voice_name_default, state.defaultVoiceName)
+                    },
+                    value = state.voiceName,
+                    onValueChange = onVoiceNameChange,
+                )
+            }
         }
         AppButton(text = stringResource(Res.string.model_save), onClick = onSave)
         if (!state.isNew) AppButton(text = stringResource(Res.string.model_delete), onClick = onDelete)
@@ -137,6 +151,7 @@ private fun Preview() {
             onJobChange = {},
             onAccountChange = {},
             onModelNameChange = {},
+            onVoiceNameChange = {},
             onAddAccount = {},
             onSave = {},
             onDelete = {},

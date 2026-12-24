@@ -28,6 +28,7 @@ fun ModelPage(modelId: String?, onBack: () -> Unit, onAddAccount: () -> Unit) {
         onJobChange = viewModel::onJobChange,
         onAccountChange = viewModel::onAccountChange,
         onModelNameChange = viewModel::onModelNameChange,
+        onVoiceNameChange = viewModel::onVoiceNameChange,
         onAddAccount = onAddAccount,
         onSave = viewModel::onSave,
         onDelete = viewModel::onDelete,
