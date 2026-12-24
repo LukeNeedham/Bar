@@ -19,12 +19,15 @@ import com.lukeneedham.bar.voice.songs.TitleNormalizer
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
+import com.lukeneedham.bar.voice.chat.ConversationRecorder
 import com.lukeneedham.bar.voice.llm.Conversation
 import com.lukeneedham.bar.voice.llm.KtorLlmClient
 import com.lukeneedham.bar.voice.llm.LlmClient
 import com.lukeneedham.bar.voice.bike.CommandSheetBuilder
 import com.lukeneedham.bar.voice.ui.BikeModeViewModel
 import com.lukeneedham.bar.voice.ui.CommandsViewModel
+import com.lukeneedham.bar.voice.ui.ConversationViewModel
+import com.lukeneedham.bar.voice.ui.ConversationsViewModel
 import com.lukeneedham.bar.voice.ui.NotesViewModel
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
@@ -77,7 +80,8 @@ object VoiceKoinModules {
         }
         single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get()) }
         single { Conversation() }
-        single<LlmClient> { KtorLlmClient(get(), get(), get()) }
+        single { ConversationRecorder(get(), get()) }
+        single<LlmClient> { KtorLlmClient(get(), get(), get(), get()) }
     }
 
     private val pages = module {
@@ -88,6 +92,8 @@ object VoiceKoinModules {
         singleOf(::VoiceCommandParameters)
         singleOf(::CommandSheetBuilder)
         viewModelOf(::NotesViewModel)
+        viewModelOf(::ConversationsViewModel)
+        viewModelOf(::ConversationViewModel)
     }
 
     val modules: List<Module> = listOf(voice, pages)

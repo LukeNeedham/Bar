@@ -62,6 +62,11 @@ import com.lukeneedham.bar.voice.platform.DataStoreSpeechUsageRepository
 import com.lukeneedham.bar.voice.usage.SpeechUsageRepository
 import com.lukeneedham.bar.voice.whisper.ExplicitSpeechToText
 import com.lukeneedham.bar.voice.whisper.ReportingSpeechToText
+import com.lukeneedham.bar.voice.chat.ChatDatabaseFactory
+import com.lukeneedham.bar.voice.chat.ConversationLog
+import com.lukeneedham.bar.voice.chat.LogClock
+import com.lukeneedham.bar.voice.chat.RoomConversationLog
+import com.lukeneedham.bar.voice.chat.SystemLogClock
 import org.koin.dsl.module
 
 /** The Android side of the ports that the voice commands are written against. */
@@ -70,6 +75,9 @@ object AndroidVoiceModule {
         single<CoroutineScope> { AppScopeFactory.create() }
         single<SettingsRepository> { DataStoreSettingsRepository(androidContext()) }
         single<NoteRepository> { DataStoreNoteRepository(androidContext()) }
+        single { ChatDatabaseFactory.create(androidContext()) }
+        single<ConversationLog> { RoomConversationLog(get()) }
+        single<LogClock> { SystemLogClock() }
         single<ClipboardGateway> { AndroidClipboardGateway(androidContext()) }
         single { ListeningCue(androidContext()) }
         single<SpeechToText>(named(KoinQualifier.phoneSpeech)) { AndroidSpeechToText(androidContext(), get()) }
