@@ -26,6 +26,11 @@ import com.lukeneedham.bar.generated.resources.voice_test_cleaned_polite
 import com.lukeneedham.bar.generated.resources.voice_test_cleaned_text
 import com.lukeneedham.bar.generated.resources.voice_test_cleaned_title
 import com.lukeneedham.bar.generated.resources.voice_test_heard_title
+import com.lukeneedham.bar.generated.resources.voice_test_hints_explain
+import com.lukeneedham.bar.generated.resources.voice_test_hints_none
+import com.lukeneedham.bar.generated.resources.voice_test_hints_off
+import com.lukeneedham.bar.generated.resources.voice_test_hints_on
+import com.lukeneedham.bar.generated.resources.voice_test_hints_title
 import com.lukeneedham.bar.generated.resources.voice_test_intro
 import com.lukeneedham.bar.generated.resources.voice_test_mic_start
 import com.lukeneedham.bar.generated.resources.voice_test_mic_stop
@@ -85,6 +90,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 internal fun VoiceTestPageContent(
     state: VoiceTestUiState,
     onChoose: (SpeechChoice) -> Unit,
+    onUseHints: (Boolean) -> Unit,
     onMicTap: () -> Unit,
     onRetryRanking: () -> Unit,
     onBack: () -> Unit,
@@ -126,10 +132,29 @@ internal fun VoiceTestPageContent(
             },
             style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
         )
+        BasicText(
+            text = stringResource(Res.string.voice_test_hints_explain),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+        )
+        AppButton(
+            text = stringResource(if (state.useHints) Res.string.voice_test_hints_on else Res.string.voice_test_hints_off),
+            onClick = { onUseHints(!state.useHints) },
+        )
         AppButton(
             text = stringResource(if (state.phase == VoiceTestPhase.Listening) Res.string.voice_test_mic_stop else Res.string.voice_test_mic_start),
             onClick = onMicTap,
         )
+        if (state.phase != VoiceTestPhase.Idle || state.outcome != VoiceTestOutcome.None) {
+            TestSectionCard(
+                title = stringResource(Res.string.voice_test_hints_title),
+                rows = listOf(
+                    TestRow(
+                        label = null,
+                        value = if (state.sentHints.isEmpty()) stringResource(Res.string.voice_test_hints_none) else state.sentHints.joinToString(", "),
+                    ),
+                ),
+            )
+        }
         when (state.phase) {
             VoiceTestPhase.Idle -> Unit
             VoiceTestPhase.Listening -> Status(stringResource(Res.string.voice_test_status_listening))
@@ -315,6 +340,7 @@ private fun Preview() {
                 ),
             ),
             onChoose = {},
+            onUseHints = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -326,7 +352,7 @@ private fun Preview() {
 @Composable
 private fun PreviewListening() {
     AppTheme {
-        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
+        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onUseHints = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
     }
 }
 
@@ -341,6 +367,7 @@ private fun PreviewFailed() {
                 outcome = VoiceTestOutcome.Failed(SpeechChoice.OpenAi, "gpt-4o-transcribe", "UnknownHostException: Unable to resolve host \"api.openai.com\""),
             ),
             onChoose = {},
+            onUseHints = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -372,6 +399,7 @@ private fun PreviewRankingFailed() {
                 ),
             ),
             onChoose = {},
+            onUseHints = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -400,6 +428,7 @@ private fun PreviewNoMatch() {
                 ),
             ),
             onChoose = {},
+            onUseHints = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},

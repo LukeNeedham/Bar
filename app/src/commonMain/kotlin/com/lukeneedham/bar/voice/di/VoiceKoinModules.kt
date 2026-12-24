@@ -10,6 +10,7 @@ import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.SilentSpeaker
+import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
 import com.lukeneedham.bar.voice.songs.SongRanker
@@ -18,6 +19,7 @@ import com.lukeneedham.bar.voice.songs.TitleNormalizer
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
+import com.lukeneedham.bar.voice.llm.Conversation
 import com.lukeneedham.bar.voice.llm.KtorLlmClient
 import com.lukeneedham.bar.voice.llm.LlmClient
 import com.lukeneedham.bar.voice.bike.CommandSheetBuilder
@@ -38,6 +40,7 @@ object VoiceKoinModules {
 
     private val voice = module {
         single { IntentParser() }
+        single { SpeechHints(get(), get(), get()) }
         singleOf(::ConfirmationParser)
         singleOf(::ContactResolver)
         single<CurrentTime> { SystemCurrentTime() }
@@ -67,12 +70,14 @@ object VoiceKoinModules {
                 get(named(KoinQualifier.commandMessages)),
                 get(),
                 get(),
+                get(),
                 get(named(KoinQualifier.commandExecutor)),
                 get(),
             )
         }
         single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get()) }
-        single<LlmClient> { KtorLlmClient(get(), get()) }
+        single { Conversation() }
+        single<LlmClient> { KtorLlmClient(get(), get(), get()) }
     }
 
     private val pages = module {

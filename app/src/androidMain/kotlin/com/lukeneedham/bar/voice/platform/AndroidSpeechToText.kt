@@ -45,6 +45,7 @@ class AndroidSpeechToText(
     private var cued = false
     private var segmentStartedAt = 0L
     private var quickFailures = 0
+    private var hints: List<String> = emptyList()
     private val timeout = Runnable {
         Logger.i("Listening ended after $maxListenMs ms without a press", tag = "BikeMode")
         stopListening()
@@ -60,6 +61,7 @@ class AndroidSpeechToText(
         cued = false
         quickFailures = 0
         lastFailure = null
+        this.hints = hints
         logInputDevices()
         val created = createRecognizer()
         if (created == null) {
@@ -152,6 +154,10 @@ class AndroidSpeechToText(
         // Hints: the rider ends the recording with the button, so the recognizer should wait
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs)
+        // Words to expect: only Android 13 and later have the extra, and it is up to the recognizer whether it uses it
+        if (hints.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(hints))
+        }
     }
 
     private val listener = object : RecognitionListener {

@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeModeState
 import com.lukeneedham.bar.voice.bike.Phrase
+import com.lukeneedham.bar.voice.llm.LlmRoute
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
@@ -38,6 +39,17 @@ class BikeModeControllerTest {
         assertEquals(listOf("pause"), rig.music.calls)
         assertEquals(BikeModeState.IdleMusic, rig.controller.state.value)
         assertFalse(rig.focus.isHeld)
+    }
+
+    @Test
+    fun aCommandListeningStartsWithTheHints() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        settle()
+        rig.controller.enter()
+
+        rig.controller.onTrigger()
+        assertEquals(rig.speechHints.latest, rig.speech.startedWith.single())
+        assertEquals("Genie", rig.speech.startedWith.single().first())
     }
 
     @Test
@@ -316,22 +328,144 @@ class BikeModeControllerTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()
         rig.controller.onTrigger()
-        rig.speech.result.complete("Gemini what is the weather like")
+        rig.speech.result.complete("Genie what is the weather like")
         settle()
-        assertEquals(listOf("what is the weather like"), rig.llm.asked)
+        assertEquals(listOf("what is the weather like"), rig.llm.routed)
         assertEquals(listOf("It is sunny."), rig.speaker.texts)
     }
 
     @Test
-    fun aTranscriptThatFitsNoCommandIsNotUnderstoodAndNeverAsksTheLanguageModel() = runTest {
+    fun aQuestionWithTheTriggerWordThatFitsABookPhraseStillGoesToTheLanguageModel() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("Genie go to sleep")
+        settle()
+        assertEquals(listOf("go to sleep"), rig.llm.routed)
+        assertEquals(emptyList(), rig.navigation.destinations)
+    }
+
+    @Test
+    fun theTriggerWordAlsoRunsTheToolThatTheModelCalls() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.ToolCall("current_time", "{}")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("hey Genie what is the time right now please")
+        settle()
+        // "please" is a polite word: it is cut off before the phrase is matched
+        assertEquals(listOf("what is the time right now"), rig.llm.routed)
+        assertEquals(listOf(Phrase.CurrentTime), rig.speaker.said)
+    }
+
+    @Test
+    fun theTriggerWordWithNoModelSetUpSaysSo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.NotConfigured
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("Genie how far is the moon")
+        settle()
+        assertEquals(listOf(Phrase.LlmNotConfigured), rig.speaker.said)
+    }
+
+    @Test
+    fun aTranscriptThatFitsNoCommandAsksTheLanguageModelWhichAnswersInWords() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()
         rig.controller.onTrigger()
         rig.speech.result.complete("what is the weather like")
         settle()
-        assertEquals(emptyList(), rig.llm.asked)
+        assertEquals(listOf("what is the weather like"), rig.llm.routed)
+        assertEquals(listOf("It is sunny."), rig.speaker.texts)
+    }
+
+    @Test
+    fun aTranscriptThatFitsNoCommandRunsTheToolThatTheLanguageModelCalls() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.ToolCall("pause_music", "{}")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("could you stop the tunes for a moment")
+        settle()
+        assertEquals(listOf("could you stop the tunes for a moment"), rig.llm.routed)
+        assertEquals(listOf("pause"), rig.music.calls)
         assertEquals(emptyList(), rig.speaker.texts)
+    }
+
+    @Test
+    fun aToolThatIsNotKnownIsNotUnderstood() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.ToolCall("launch_rocket", "{}")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("do something odd")
+        settle()
         assertEquals(listOf(Phrase.NotUnderstood), rig.speaker.said)
+    }
+
+    @Test
+    fun withNoLanguageModelSetUpAnUnmatchedTranscriptIsNotUnderstood() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.NotConfigured
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("what is the weather like")
+        settle()
+        assertEquals(listOf(Phrase.NotUnderstood), rig.speaker.said)
+    }
+
+    @Test
+    fun aFailedLanguageModelCallIsSaidSo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.Failed
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("what is the weather like")
+        settle()
+        assertEquals(listOf(Phrase.LlmFailed), rig.speaker.said)
+    }
+
+    @Test
+    fun saidNewTopicEndsTheConversation() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("let's switch to something different")
+        settle()
+        assertEquals(1, rig.llm.newConversations)
+        assertEquals(listOf(Phrase.NewConversation), rig.speaker.said)
+        assertEquals(emptyList(), rig.llm.routed)
+    }
+
+    @Test
+    fun theLanguageModelCanEndTheConversationToo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.ToolCall("new_conversation", "{}")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("can we talk about something completely different now")
+        settle()
+        assertEquals(1, rig.llm.newConversations)
+    }
+
+    @Test
+    fun endingBikeModeEndsTheConversation() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.exit()
+        assertEquals(1, rig.llm.newConversations)
+    }
+
+    @Test
+    fun aMatchedCommandNeverAsksTheLanguageModelToRoute() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("Pause the music")
+        settle()
+        assertEquals(emptyList(), rig.llm.routed)
+        assertEquals(listOf("pause"), rig.music.calls)
     }
 
     @Test

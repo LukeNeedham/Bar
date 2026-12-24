@@ -9,4 +9,5 @@ data class ChatRequestDto(
     val model: String? = null,
     val messages: List<ChatMessageDto>? = null,
     @SerialName("max_tokens") val maxTokens: Int? = null,
+    val tools: List<ToolDto>? = null,
 )

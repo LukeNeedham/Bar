@@ -158,36 +158,44 @@ class IntentParserTest {
 
     @Test
     fun theLanguageModelHasTriggerWords() {
-        for (word in listOf("LLM", "Gemi", "Gemini", "Agent", "Clanker", "Computer", "gemini", "AGENT")) {
+        for (word in listOf("Genie", "genie", "GENIE")) {
             assertEquals(VoiceCommand.AskLlm("what is the capital of france"), command("$word, what is the capital of France?"), word)
         }
     }
 
     @Test
-    fun theLanguageModelTriggerWordsAsARecognizerMayWriteThem() {
-        for (word in listOf("jemmy", "Gemmy", "Jemmie", "Jemi", "Gemmie", "clank her", "Jiminy")) {
-            assertEquals(VoiceCommand.AskLlm("tell me a joke"), command("$word tell me a joke"), word)
+    fun theOldTriggerWordsAreNoLongerTriggers() {
+        for (word in listOf("LLM", "Gemi", "Gemini", "Agent", "Clanker", "Computer", "jemmy")) {
+            assertIs<IntentResult.NoMatch>(parser.parse("$word, what is the capital of France?"), word)
         }
     }
 
     @Test
     fun aTriggerWordWithPoliteWords() {
-        assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("Please Gemini how far is the moon"))
-        assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("agent how far is the moon please"))
+        assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("Please Genie how far is the moon"))
+        assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("genie how far is the moon please"))
+    }
+
+    @Test
+    fun aNewTopicStartsANewConversation() {
+        for (text in listOf("new session", "New topic", "a new conversation", "let's start a new topic", "start a new conversation please", "let's switch to something different", "lets talk about something else", "change the topic", "forget everything")) {
+            assertEquals(VoiceCommand.NewConversation, command(text), text)
+        }
     }
 
     @Test
     fun aTriggerWordInTheMiddleOfASentenceIsNoCommand() {
-        for (text in listOf("tell gemini about the weather", "my llm is broken", "what does clanker mean")) {
+        for (text in listOf("tell genie about the weather", "my genie is broken", "what does genie mean")) {
             assertEquals(IntentResult.NoMatch(text), parser.parse(text), text)
         }
     }
 
     @Test
-    fun aGreetingMayComeBeforeTheTriggerWord() {
-        for (greeting in listOf("hey", "Hi", "hi there", "Hello", "good morning", "good afternoon", "good evening")) {
-            assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("$greeting gemi how far is the moon"), greeting)
-            assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("$greeting, Computer, how far is the moon?"), greeting)
+    fun onlyHeyMayComeBeforeTheTriggerWord() {
+        assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("hey genie how far is the moon"))
+        assertEquals(VoiceCommand.AskLlm("how far is the moon"), command("Hey, Genie, how far is the moon?"))
+        for (greeting in listOf("Hi", "hi there", "Hello", "good morning", "good evening")) {
+            assertIs<IntentResult.NoMatch>(parser.parse("$greeting genie how far is the moon"), greeting)
         }
     }
 
@@ -200,7 +208,7 @@ class IntentParserTest {
 
     @Test
     fun aTriggerWordAloneIsNoCommand() {
-        for (text in listOf("Gemini", "agent.", "LLM", "clanker please", "please gemi", "hey gemi", "hi there computer", "good morning", "hello")) {
+        for (text in listOf("Genie", "genie.", "genie please", "please genie", "hey genie", "hi there genie", "good morning", "hello")) {
             assertIs<IntentResult.NoMatch>(parser.parse(text), text)
         }
     }

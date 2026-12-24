@@ -23,6 +23,18 @@ sealed interface VoiceCommand {
     data object CancelAlarm : VoiceCommand
     data object ListAlarms : VoiceCommand
     data object ShowAlarms : VoiceCommand
+    /** A transcript that fits no command of the book: [CommandExecutor.resolve] asks the language model, which calls a tool (a command of this list) or answers. */
+    data class Unmatched(val transcript: String) : VoiceCommand
+
+    /** Forgets the conversation with the language model: the next question starts a new topic. */
+    data object NewConversation : VoiceCommand
+
+    /** Says [text], the words of the language model. */
+    data class Speak(val text: String) : VoiceCommand
+
+    /** Says [phrase]: what the language model could not do. */
+    data class Say(val phrase: Phrase) : VoiceCommand
+
     /** The language model command: [question] is what came after its trigger word. */
     data class AskLlm(val question: String) : VoiceCommand
 }

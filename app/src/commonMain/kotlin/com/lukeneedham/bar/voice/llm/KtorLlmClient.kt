@@ -19,33 +19,48 @@ import kotlinx.coroutines.withTimeoutOrNull
 class KtorLlmClient(
     private val client: HttpClient,
     private val settings: SettingsRepository,
+    private val conversation: Conversation,
 ) : LlmClient {
 
-    override suspend fun ask(transcript: String): LlmAnswer {
+    override suspend fun route(transcript: String): LlmRoute = when (val reply = send(transcript, routingPrompt, VoiceTools.definitions)) {
+        is Sent.Response -> reply.body.toRoute()?.also { route ->
+            if (route is LlmRoute.Reply) conversation.add(transcript, route.text)
+        } ?: LlmRoute.Failed
+        Sent.NotConfigured -> LlmRoute.NotConfigured
+        Sent.Failed -> LlmRoute.Failed
+    }
+
+    override fun newConversation() = conversation.reset()
+
+    private sealed interface Sent {
+        data class Response(val body: ChatResponseDto) : Sent
+        data object NotConfigured : Sent
+        data object Failed : Sent
+    }
+
+    private suspend fun send(transcript: String, prompt: String, tools: List<ToolDto>?): Sent {
         val config = settings.load()
-        if (config.llmEndpoint.isBlank() || config.llmModel.isBlank()) return LlmAnswer.NotConfigured
+        if (config.llmEndpoint.isBlank() || config.llmModel.isBlank()) return Sent.NotConfigured
         return try {
-            withTimeoutOrNull(timeoutMs) { request(config.llmEndpoint, config.llmApiKey, config.llmModel, transcript) }
+            withTimeoutOrNull(timeoutMs) { request(config.llmEndpoint, config.llmApiKey, config.llmModel, transcript, prompt, tools) }
                 ?: run {
                     Logger.w("Language model timed out", tag = "BikeMode")
-                    LlmAnswer.Failed
+                    Sent.Failed
                 }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Logger.e("Language model call failed", e, tag = "BikeMode")
-            LlmAnswer.Failed
+            Sent.Failed
         }
     }
 
-    private suspend fun request(endpoint: String, apiKey: String, model: String, transcript: String): LlmAnswer {
+    private suspend fun request(endpoint: String, apiKey: String, model: String, transcript: String, prompt: String, tools: List<ToolDto>?): Sent {
         val body = ChatRequestDto(
             model = model,
-            messages = listOf(
-                ChatMessageDto(role = "system", content = systemPrompt),
-                ChatMessageDto(role = "user", content = transcript),
-            ),
+            messages = conversation.messages(prompt, transcript),
             maxTokens = maxTokens,
+            tools = tools,
         )
         val response: HttpResponse = client.post(endpoint) {
             contentType(ContentType.Application.Json)
@@ -54,16 +69,17 @@ class KtorLlmClient(
         }
         if (!response.status.isSuccess()) {
             Logger.w("Language model answered ${response.status}", tag = "BikeMode")
-            return LlmAnswer.Failed
+            return Sent.Failed
         }
-        val reply = response.body<ChatResponseDto>().toReply()
-        return if (reply == null) LlmAnswer.Failed else LlmAnswer.Reply(reply)
+        return Sent.Response(response.body<ChatResponseDto>())
     }
 
     private companion object {
         const val timeoutMs = 8000L
         const val maxTokens = 200
-        const val systemPrompt = "You answer a cyclist through earphones. Reply in one to three short plain sentences that sound " +
-            "natural when spoken aloud, with no lists, markdown or symbols."
+        const val routingPrompt = "You are the voice assistant of a cyclist who speaks to a phone through earphones. The text is what a speech " +
+            "recognizer heard, so a word may be wrong. If the request asks for something that one of your tools does, call that tool, once, " +
+            "with the arguments filled in from the request. Otherwise answer in one to three short plain sentences that sound natural when " +
+            "spoken aloud, with no lists, markdown or symbols."
     }
 }

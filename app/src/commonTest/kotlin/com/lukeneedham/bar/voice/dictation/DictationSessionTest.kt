@@ -14,7 +14,9 @@ class DictationSessionTest {
     private class FakeSpeech : SpeechToText {
         var result = CompletableDeferred<String?>()
         var stopRequested = false
+        val startedWith = mutableListOf<List<String>>()
         override fun start(hints: List<String>) {
+            startedWith += hints
             result = CompletableDeferred()
         }
 
@@ -45,6 +47,16 @@ class DictationSessionTest {
     }
 
     private val field = FieldRef("a")
+
+    @Test
+    fun dictationListensWithNoHintsBecauseItTypesWhatIsSaid() = runTest {
+        val speech = FakeSpeech()
+        val session = DictationSession(speech, FakeFields(field), FakeClipboard(), backgroundScope)
+
+        session.onTap()
+
+        assertEquals(listOf(emptyList<String>()), speech.startedWith)
+    }
 
     @Test
     fun theTranscriptGoesIntoTheFocusedField() = runTest {

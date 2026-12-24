@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
@@ -33,6 +34,7 @@ class VoiceTestViewModel(
     private val parameters: VoiceCommandParameters,
     private val rankingExplainer: SongRankingExplainer,
     private val settings: SettingsRepository,
+    private val hints: SpeechHints,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VoiceTestUiState())
@@ -65,6 +67,12 @@ class VoiceTestViewModel(
 
     private suspend fun modelOf(choice: SpeechChoice): String? =
         choice.provider?.let { settings.load().toWhisperEndpoint(it).model }
+
+    /** Switches the hints of the next listening on or off, to compare the transcripts. Not while it listens. */
+    fun onUseHints(use: Boolean) {
+        if (_uiState.value.phase != VoiceTestPhase.Idle) return
+        _uiState.value = _uiState.value.copy(useHints = use)
+    }
 
     /** Sends the Spotify search of the last result again, and shows the new answer in its place. */
     fun onRetryRanking() {
@@ -107,9 +115,11 @@ class VoiceTestViewModel(
     private fun startListening() {
         val choice = _uiState.value.choice
         val model = _uiState.value.model
-        _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Listening, outcome = VoiceTestOutcome.None)
-        speech.start(choice)
+        _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Listening, outcome = VoiceTestOutcome.None, sentHints = emptyList())
         job = viewModelScope.launch {
+            val sent = if (_uiState.value.useHints) hints.refresh() else emptyList()
+            _uiState.value = _uiState.value.copy(sentHints = sent)
+            speech.start(choice, sent)
             val outcome = try {
                 outcomeOf(choice, model, speech.awaitResult())
             } catch (e: CancellationException) {

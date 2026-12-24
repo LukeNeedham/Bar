@@ -26,6 +26,7 @@ class BikeModeController(
     private val music: MusicController,
     private val headset: HeadsetMonitor,
     private val intentParser: IntentParser,
+    private val hints: SpeechHints,
     private val confirmationParser: ConfirmationParser,
     private val executor: CommandExecutor,
     private val contacts: ContactResolver,
@@ -112,6 +113,7 @@ class BikeModeController(
         signal.cancel()
         messages.discard()
         songs.discard()
+        executor.endConversation()
         focus.abandon()
         headset.stop()
     }
@@ -126,7 +128,9 @@ class BikeModeController(
             _state.value = BikeModeState.ExecutingAction
             return false
         }
-        speech.start()
+        // The answer to a question (yes, send it, the second one) is not a command: no hints
+        speech.start(if (newKind == RecordingKind.Command) hints.latest else emptyList())
+        hints.refreshSoon()
         job = scope.launch { onTranscript(speech.awaitResult()) }
         return true
     }
@@ -171,22 +175,22 @@ class BikeModeController(
         } else if (kind == RecordingKind.Confirmation) {
             runAction { if (messages.handle(confirmationParser.parse(text))) recordMessage() }
         } else {
-            when (val result = intentParser.parse(text)) {
+            val matched = when (val result = intentParser.parse(text)) {
                 is IntentResult.NoMatch -> {
-                    Logger.w("No command matched: ${result.transcript}", tag = "BikeMode")
-                    runAction { speaker.say(Phrase.NotUnderstood) }
+                    Logger.w("No command matched, asking the language model: ${result.transcript}", tag = "BikeMode")
+                    VoiceCommand.Unmatched(result.transcript)
                 }
-                is IntentResult.Matched -> {
-                    val command = result.command
-                    Logger.d("Command: $command", tag = "BikeMode")
-                    runAction {
-                        if (command is VoiceCommand.SendSignalVoice) {
-                            messages.begin(contacts.contactName(command.contact))
-                            recordMessage()
-                        } else {
-                            executor.execute(command)
-                        }
-                    }
+                is IntentResult.Matched -> result.command
+            }
+            Logger.d("Command: $matched", tag = "BikeMode")
+            runAction {
+                // The language model may turn an unmatched request into a command, even the voice message one
+                val command = executor.resolve(matched)
+                if (command is VoiceCommand.SendSignalVoice) {
+                    messages.begin(contacts.contactName(command.contact))
+                    recordMessage()
+                } else {
+                    executor.execute(command)
                 }
             }
         }

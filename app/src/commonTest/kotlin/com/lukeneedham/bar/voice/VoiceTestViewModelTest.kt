@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
@@ -36,9 +37,11 @@ class VoiceTestViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     private class OnDevice(private val text: String) : ReportingSpeechToText {
+        val startedWith = mutableListOf<List<String>>()
         private var result = CompletableDeferred<String?>()
         override val lastFailure: String? = null
         override fun start(hints: List<String>) {
+            startedWith += hints
             result = CompletableDeferred()
         }
 
@@ -70,9 +73,11 @@ class VoiceTestViewModelTest {
     fun aFailedSpotifySearchCanBeSentAgainAndTheNewAnswerReplacesIt() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.music.searchAnswer = SongSearch.Failed("Timed out after 10 s while getting the access token")
-        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, OnDevice("play daft punk"), backgroundScope)
+        val onDevice = OnDevice("play daft punk")
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, onDevice, backgroundScope)
         val viewModel = VoiceTestViewModel(
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), rig.settings,
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope),
         )
         settle()
         viewModel.onChoose(SpeechChoice.OnDevice)
@@ -100,6 +105,33 @@ class VoiceTestViewModelTest {
         assertIs<SongRankingReport.Found>(retried.ranking)
         assertEquals(failed.trace, retried.trace)
         assertEquals(listOf("search daft punk", "search daft punk"), rig.music.calls)
+    }
+
+    @Test
+    fun theHintsAreSentAndShownUnlessTheSwitchIsOff() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        val onDevice = OnDevice("play daft punk")
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, onDevice, backgroundScope)
+        val viewModel = VoiceTestViewModel(
+            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), rig.settings,
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope),
+        )
+        settle()
+        viewModel.onChoose(SpeechChoice.OnDevice)
+        settle()
+
+        viewModel.onMicTap()
+        settle()
+        assertEquals("Genie", onDevice.startedWith.single().first())
+        assertEquals(onDevice.startedWith.single(), viewModel.uiState.value.sentHints)
+        viewModel.onMicTap()
+        settle()
+
+        viewModel.onUseHints(false)
+        viewModel.onMicTap()
+        settle()
+        assertEquals(emptyList(), onDevice.startedWith.last())
+        assertEquals(emptyList(), viewModel.uiState.value.sentHints)
     }
 
     private fun runTest(block: suspend TestScope.() -> Unit) = kotlinx.coroutines.test.runTest(dispatcher, testBody = block)

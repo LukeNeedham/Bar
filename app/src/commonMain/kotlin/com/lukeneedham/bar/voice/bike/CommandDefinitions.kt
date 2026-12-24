@@ -1,21 +1,32 @@
 package com.lukeneedham.bar.voice.bike
 
 /**
- * The phrase book: every command there is; a transcript that fits none of them is not understood (there is no default). Add a phrase here, nothing else.
+ * The phrase book: every command there is; a transcript that fits none of them goes to the language model, which calls a tool (see `VoiceTools`) or answers. Add a phrase here to make a request instant, offline and free.
  * Syntax: `word`, `[optional]`, `(a|b choice)`, `{slot}` for the rest of the words. Lower case, no punctuation.
  * `politeWords` may be said before or after any command, so no phrase needs them.
  * The first command with a matching phrase wins, so put the specific ones before the general ones.
  * The language model command (`askLlm`) is first: its trigger words must start the transcript, and the rest is the question. A greeting may come before the trigger word and is not part of the question.
- * besides the real words (jemmy, clank her ...) are what a speech recognizer is likely to write down; add more to the list when a test shows one.
+ * The trigger word is Genie. When a test shows that a speech recognizer writes it another way, add that spelling to the phrase (not to `hints`, which holds the real words).
  */
 object CommandDefinitions {
     const val json = """
 {
   "politeWords": ["please"],
+  "greetings": ["Hey"],
   "commands": [
     { "action": "askLlm",
+      "hints": ["Genie"],
       "say": [
-        "[hey|hi|hi there|hello|good morning|good afternoon|good evening] (gemi|gemini|jemi|jemmy|jemmie|gemmy|gemmie|geminy|gemeni|jiminy|llm|agent|clanker|clank her|computer) {question}"
+        "[hey] genie {question}"
+      ] },
+    { "action": "newConversation",
+      "say": [
+        "[let's|lets|please] (start|begin) [a] new (session|topic|conversation|chat)",
+        "[a] new (session|topic|conversation|chat)",
+        "(let's|lets) (switch|change|move) to something (different|else|new)",
+        "(let's|lets) talk about something (different|else|new)",
+        "(change|switch) [the] (topic|subject)",
+        "(forget|clear) (everything|this conversation|the conversation|what we said)"
       ] },
     { "action": "currentTime",
       "say": [
@@ -40,6 +51,7 @@ object CommandDefinitions {
         "[the|todays|today's] weekday"
       ] },
     { "action": "setTimer",
+      "hints": ["timer"],
       "say": [
         "(set|start|create|make) [me] [a|an|the] timer [for|of] {duration}",
         "(set|start|create|make) [me] [a|an] {duration} timer",
@@ -47,6 +59,7 @@ object CommandDefinitions {
         "{duration} timer"
       ] },
     { "action": "setAlarm",
+      "hints": ["alarm"],
       "say": [
         "(set|create|make) [me] [a|an|the] alarm (for|at) {time}",
         "(set|create|make) [me] [a|an] {time} alarm",
@@ -111,10 +124,12 @@ object CommandDefinitions {
     { "action": "makeNote",
       "say": ["(make|take|write|add|create) [me] [a|another|new] note [that|saying|says|to] {text}"] },
     { "action": "navigate",
+      "hints": ["navigate"],
       "say": ["(navigate|take me|directions|route|cycle|go) to {destination}"] },
     { "action": "openApp",
       "say": ["(open|launch) [the] [app] {app}"] },
     { "action": "playSong",
+      "hints": ["Spotify"],
       "say": ["play {query}"],
       "dropSuffix": ["on spotify"] }
   ]

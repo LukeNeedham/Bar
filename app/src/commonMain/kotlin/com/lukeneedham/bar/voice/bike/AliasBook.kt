@@ -6,6 +6,10 @@ package com.lukeneedham.bar.voice.bike
  */
 class AliasBook(private val aliases: List<Alias>) {
 
+    /** Every name that an alias is spoken as, in the order written. */
+    val spokenNames: List<String>
+        get() = aliases.flatMap { it.spokenNames }
+
     /** The alias whose spoken name is [spoken], or is said inside it ("judith's house" finds judith). */
     fun find(spoken: String): Alias? {
         val text = spoken.lowercase().trim()
