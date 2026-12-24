@@ -17,6 +17,9 @@ object DictationStaticRules {
     /** A comma before a conjunction ("busy atm, but omw"): the user never types one, however long the sentence. A list keeps its commas. */
     private val commaBeforeConjunction = Regex("\\s*,\\s*(?=(?:but|and|or|so|because)\\b)", RegexOption.IGNORE_CASE)
 
+    /** The same for the short forms ("on my way atm, btw"): no comma before one. The comma after one ("btw, I am late") stays, and "ok" is not one of them. */
+    private val commaBeforeShortForm = Regex("\\s*,\\s*(?=(?:btw|tbh|lmk|atm|irl|omw)\\b)", RegexOption.IGNORE_CASE)
+
     /** The phrases the user types as abbreviations, and "ok" and "okay", always in lower case, even at the start of a sentence. A hyphen may stand for a space. */
     private val abbreviations: List<Pair<Regex, String>> = listOf(
         "by the way" to "btw",
@@ -33,6 +36,7 @@ object DictationStaticRules {
         val tidy = abbreviations
             .fold(text) { current, (phrase, short) -> current.replace(phrase, short) }
             .replace(commaBeforeConjunction, " ")
+            .replace(commaBeforeShortForm, " ")
             .replace(repeatedSpaces, " ")
             .replace(spaceAtLineEnd, "")
             .replace(spaceAfterLineBreak, "")

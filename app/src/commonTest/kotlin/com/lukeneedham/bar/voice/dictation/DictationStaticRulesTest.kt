@@ -84,6 +84,19 @@ class DictationStaticRulesTest {
     }
 
     @Test
+    fun noCommaBeforeAShortForm() {
+        assertEquals("I'm omw atm btw", DictationStaticRules.apply("I'm on my way at the moment, by the way"))
+        assertEquals("busy atm btw", DictationStaticRules.apply("busy atm, btw."))
+        assertEquals("sorry omw", DictationStaticRules.apply("sorry, on my way"))
+    }
+
+    @Test
+    fun theCommaAfterAShortFormAndBeforeOkStays() {
+        assertEquals("btw, I am late", DictationStaticRules.apply("by the way, I am late"))
+        assertEquals("yes, ok", DictationStaticRules.apply("yes, okay"))
+    }
+
+    @Test
     fun aCommaBeforeAnOrdinaryWordStays() {
         assertEquals("yes, please, thanks", DictationStaticRules.apply("yes, please, thanks"))
         assertEquals("a, band", DictationStaticRules.apply("a, band"))
