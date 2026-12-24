@@ -22,7 +22,9 @@ import com.lukeneedham.bar.voice.platform.AccessibilityFieldInserter
 import com.lukeneedham.bar.voice.platform.AndroidAppLauncher
 import com.lukeneedham.bar.voice.platform.AndroidAudioFocus
 import com.lukeneedham.bar.voice.platform.AndroidClipPlayer
+import com.lukeneedham.bar.voice.tts.AudioCache
 import com.lukeneedham.bar.voice.tts.AudioClipPlayer
+import com.lukeneedham.bar.voice.platform.AudioCacheFactory
 import com.lukeneedham.bar.voice.tts.CloudSpeaker
 import com.lukeneedham.bar.voice.platform.AndroidAudioRecorder
 import com.lukeneedham.bar.voice.platform.AndroidNetworkStatus
@@ -116,6 +118,7 @@ object AndroidVoiceModule {
         single<FieldInserter> { get<AccessibilityFieldInserter>() }
         single<MessageRecorder> { AndroidMessageRecorder(androidContext()) }
         single<Speaker>(named(KoinQualifier.phoneSpeaker)) { AndroidSpeaker(androidContext(), get()) }
+        single<AudioCache> { AudioCacheFactory.create(androidContext()) }
         single<AudioClipPlayer> { AndroidClipPlayer(androidContext(), get()) }
         single<Speaker> { CloudSpeaker(get(), get(), get(), get(), get(named(KoinQualifier.phoneSpeaker))) }
         single<AudioFocus> { AndroidAudioFocus(androidContext()) }

@@ -25,4 +25,7 @@ object KoinQualifier {
 
     /** The phone's own voice, which the cloud voice falls back to. */
     const val phoneSpeaker = "phoneSpeaker"
+
+    /** The cloud voice without the cache of the clips: the sample of the model page always asks the provider. */
+    const val uncachedSynthesizer = "uncachedSynthesizer"
 }

@@ -11,13 +11,14 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 
 /**
  * Speaks with the chosen cloud voice, and with the [phone]'s own voice whenever the cloud one cannot: no voice chosen, no key, no network,
  * a request that fails or takes too long, a clip that cannot be played. The rider never gets a silence.
  *
  * The text is cut into sentences; the next one is fetched while the one before is played. The fixed phrases of the app
- * ([say]) always use the phone's voice: they are short, and a round trip would delay each of them.
+ * ([say]) use the same voice, so that the rider hears one voice; they are repetitive, so the synthesizer's cache serves them after the first time.
  */
 class CloudSpeaker(
     private val synthesizer: SpeechSynthesizer,
@@ -30,7 +31,7 @@ class CloudSpeaker(
     private var running: Job? = null
 
     override suspend fun say(phrase: Phrase, vararg args: Any) {
-        phone.say(phrase, *args)
+        speakText(getString(phrase.resource, *args))
     }
 
     override suspend fun speakText(text: String) {

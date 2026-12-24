@@ -36,6 +36,7 @@ import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import com.lukeneedham.bar.voice.tts.ActiveVoice
+import com.lukeneedham.bar.voice.tts.CachingSpeechSynthesizer
 import com.lukeneedham.bar.voice.tts.ModelsActiveVoice
 import com.lukeneedham.bar.voice.tts.RoutingSpeechSynthesizer
 import com.lukeneedham.bar.voice.tts.SpeechSynthesizer
@@ -90,7 +91,8 @@ object VoiceKoinModules {
         single { Conversation() }
         single { ConversationRecorder(get(), get()) }
         single<ActiveVoice> { ModelsActiveVoice(get()) }
-        single<SpeechSynthesizer> { RoutingSpeechSynthesizer.create(get()) }
+        single<SpeechSynthesizer>(named(KoinQualifier.uncachedSynthesizer)) { RoutingSpeechSynthesizer.create(get()) }
+        single<SpeechSynthesizer> { CachingSpeechSynthesizer(get(named(KoinQualifier.uncachedSynthesizer)), get()) }
         single<LlmClient> { KtorLlmClient(get(), get(), get(), get()) }
     }
 
@@ -98,7 +100,7 @@ object VoiceKoinModules {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::ModelsViewModel)
         viewModel { params -> AccountViewModel(params.getOrNull(), get()) }
-        viewModel { params -> ModelViewModel(params.getOrNull(), get(), get(), get()) }
+        viewModel { params -> ModelViewModel(params.getOrNull(), get(), get(named(KoinQualifier.uncachedSynthesizer)), get()) }
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
         viewModelOf(::VoiceTestViewModel)
