@@ -65,12 +65,12 @@ class DictationCleanerTest {
     }
 
     @Test
-    fun switchedOffTheModelIsNotCalledButTheStaticRulesStillApply() = runTest {
+    fun unchangedTypesWhatWasHeardAndNeverCallsTheModel() = runTest {
         val styler = FakeStyler("never used")
 
-        val typed = cleaner(styler, BikeSettings(isDictationStyleOn = false)).clean("Okay, by the way.")
+        val typed = cleaner(styler, BikeSettings(dictationMode = DictationMode.Unchanged)).clean("Okay, by the way. Hi new line there.")
 
-        assertEquals("ok btw", typed)
+        assertEquals("Okay, by the way. Hi\nthere.", typed)
         assertEquals(emptyList(), styler.received)
     }
 

@@ -22,13 +22,11 @@ import com.lukeneedham.bar.generated.resources.settings_aliases_help
 import com.lukeneedham.bar.generated.resources.settings_app_info
 import com.lukeneedham.bar.generated.resources.settings_commands
 import com.lukeneedham.bar.generated.resources.dictation_mode_informal
+import com.lukeneedham.bar.generated.resources.dictation_mode_unchanged
 import com.lukeneedham.bar.generated.resources.settings_dictation_help
 import com.lukeneedham.bar.generated.resources.settings_dictation_mode
 import com.lukeneedham.bar.generated.resources.settings_dictation_prompt
-import com.lukeneedham.bar.generated.resources.settings_dictation_style
 import com.lukeneedham.bar.generated.resources.settings_dictation_title
-import com.lukeneedham.bar.generated.resources.status_off
-import com.lukeneedham.bar.generated.resources.status_on
 import com.lukeneedham.bar.generated.resources.settings_test_voice
 import com.lukeneedham.bar.generated.resources.mic_plain
 import com.lukeneedham.bar.generated.resources.mic_voice_recognition
@@ -161,19 +159,14 @@ internal fun VoiceSettingsPageContent(
             text = stringResource(Res.string.settings_dictation_mode, dictationModeName(settings.dictationMode)),
             onClick = { onSettingsChange(settings.copy(dictationMode = settings.dictationMode.next())) },
         )
-        AppButton(
-            text = stringResource(
-                Res.string.settings_dictation_style,
-                stringResource(if (settings.isDictationStyleOn) Res.string.status_on else Res.string.status_off),
-            ),
-            onClick = { onSettingsChange(settings.copy(isDictationStyleOn = !settings.isDictationStyleOn)) },
-        )
-        AppTextField(
-            label = stringResource(Res.string.settings_dictation_prompt),
-            value = settings.dictationStylePrompts[settings.dictationMode].orEmpty(),
-            onValueChange = { onSettingsChange(settings.copy(dictationStylePrompts = settings.dictationStylePrompts + (settings.dictationMode to it))) },
-            minLines = 4,
-        )
+        if (settings.dictationMode.usesLanguageModel) {
+            AppTextField(
+                label = stringResource(Res.string.settings_dictation_prompt),
+                value = settings.dictationStylePrompts[settings.dictationMode].orEmpty(),
+                onValueChange = { onSettingsChange(settings.copy(dictationStylePrompts = settings.dictationStylePrompts + (settings.dictationMode to it))) },
+                minLines = 4,
+            )
+        }
 
         SectionTitle(stringResource(Res.string.settings_aliases))
         BasicText(
@@ -199,6 +192,7 @@ private fun micSourceName(source: MicSource): String = when (source) {
 @Composable
 private fun dictationModeName(mode: DictationMode): String = when (mode) {
     DictationMode.Informal -> stringResource(Res.string.dictation_mode_informal)
+    DictationMode.Unchanged -> stringResource(Res.string.dictation_mode_unchanged)
 }
 
 private fun DictationMode.next() = DictationMode.entries[(ordinal + 1) % DictationMode.entries.size]

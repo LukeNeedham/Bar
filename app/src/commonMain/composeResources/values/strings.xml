@@ -85,10 +85,10 @@
 
 
     <string name="settings_dictation_title">Dictate style</string>
-    <string name="settings_dictation_help">Dictate types what you say in the way of typing you choose (each way has its own rules and its own instructions below), then asks the language model of the Models page to tidy the punctuation the way you type (commas or dashes in place of full stops). It only changes punctuation and capitals, never the words. With no language model, no signal or a slow answer, the text is typed with the fixed rules alone.</string>
+    <string name="settings_dictation_help">Dictate types what you say in the way of typing you choose. Informal (texting) has its own fixed rules, then asks the language model of the Models page to tidy the punctuation the way you type, and may not change a word; with no language model, no signal or a slow answer only the fixed rules are used. Unchanged types exactly what was heard. Each way of typing that uses the language model has its own instructions below.</string>
     <string name="settings_dictation_mode">Way of typing: %1$s</string>
     <string name="dictation_mode_informal">Informal (texting)</string>
-    <string name="settings_dictation_style">Tidy with the language model: %1$s</string>
+    <string name="dictation_mode_unchanged">Unchanged (as heard)</string>
     <string name="settings_dictation_prompt">How you type in this mode (empty for the built-in style)</string>
     <string name="settings_whisper_language">Language code (empty for automatic)</string>
 

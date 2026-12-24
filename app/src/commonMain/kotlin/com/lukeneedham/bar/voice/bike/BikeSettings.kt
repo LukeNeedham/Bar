@@ -14,8 +14,6 @@ data class BikeSettings(
     val micSource: MicSource = MicSource.VoiceRecognition,
     /** An ISO 639-1 code, or empty for automatic. */
     val whisperLanguage: String = "",
-    /** Dictate sends the transcript to the language model to be tidied into the user's way of typing (see `DictationCleaner`). */
-    val isDictationStyleOn: Boolean = true,
     /** The way of typing Dictate follows. */
     val dictationMode: DictationMode = DictationMode.Informal,
     /** The instructions for the language model, for each mode that has its own; a mode with none (or an empty text) uses `DictationMode.defaultPrompt`. */
