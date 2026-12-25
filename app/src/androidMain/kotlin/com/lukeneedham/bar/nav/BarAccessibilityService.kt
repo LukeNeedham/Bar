@@ -28,6 +28,7 @@ import com.lukeneedham.bar.R
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.VoiceSessionState
+import com.lukeneedham.bar.voice.bike.CaptionBoard
 import com.lukeneedham.bar.voice.dictation.DictationEvent
 import com.lukeneedham.bar.voice.dictation.DictationPhase
 import com.lukeneedham.bar.voice.dictation.DictationSession
@@ -57,11 +58,13 @@ import org.koin.core.component.inject
 class BarAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val voice: VoiceSession by inject()
+    private val captions: CaptionBoard by inject()
     private val dictation: DictationSession by inject()
     private val fieldInserter: AccessibilityFieldInserter by inject()
     private val nicknameRepository: NicknameRepository by inject()
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var voiceStateJob: Job? = null
+    private var captionJob: Job? = null
     private var callJob: Job? = null
 
     private val handler = Handler(Looper.getMainLooper())
@@ -155,9 +158,14 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         navBar = bar
         voiceStateJob?.cancel()
         voiceStateJob = combine(voice.state, dictation.state) { _, _ -> }.onEach {
+            // A new command starts with a bar that has nothing left to read from the last one
+            if (voice.state.value == VoiceSessionState.Listening) captions.clear()
             pushVoiceState()
             updateMic()
         }.launchIn(uiScope)
+        bar.onCaptionDismissed = { captions.clear() }
+        captionJob?.cancel()
+        captionJob = captions.text.onEach { bar.setCaption(it) }.launchIn(uiScope)
         callJob?.cancel()
         callJob = BikeNotificationListener.call.onEach { bar.setCallOngoing(it != null) }.launchIn(uiScope)
         addEdgeSwipes(wm, height)
@@ -172,6 +180,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         closeMenu()
         closeSearch(animate = false)
         voiceStateJob?.cancel()
+        captionJob?.cancel()
+        captions.clear()
         callJob?.cancel()
         voice.cancel()
         dictation.cancel()

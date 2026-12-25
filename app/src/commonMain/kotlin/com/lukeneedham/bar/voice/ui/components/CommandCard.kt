@@ -31,7 +31,7 @@ import com.lukeneedham.bar.voice.ui.descriptionResource
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.ui.titleResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** One command of the cheat sheet: its name, what it does and every phrase that triggers it. */
 @Composable

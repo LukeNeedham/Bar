@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
@@ -32,7 +33,6 @@ import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.models.ui.JobOption
 import com.lukeneedham.bar.voice.models.ui.ModelStatus
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
  * One use case: its [title] and a button for everything that can do it. The one in use ([activeId]) is filled and, unless it is the phone's own, has

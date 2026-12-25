@@ -14,4 +14,6 @@ class NavBarCallbacks(
     val onAppLongPress: (NavBarApp, Int) -> Unit = { _, _ -> },
     val onResult: (NavBarApp) -> Unit = {},
     val onResultLongPress: (NavBarApp, Int) -> Unit = { _, _ -> },
+    /** A tap on the caption, which takes it away. */
+    val onCaptionTap: () -> Unit = {},
 )

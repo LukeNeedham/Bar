@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** One chip per speech model set up on the models page, the [selected] one filled: exactly one is used, never a fallback. */
 @OptIn(ExperimentalLayoutApi::class)

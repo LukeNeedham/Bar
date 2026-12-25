@@ -4,12 +4,13 @@ import com.lukeneedham.bar.di.KoinQualifier
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.dictation.DictationSession
 import com.lukeneedham.bar.voice.bike.BikeModeController
+import com.lukeneedham.bar.voice.bike.CaptionBoard
+import com.lukeneedham.bar.voice.bike.CaptionSpeaker
 import com.lukeneedham.bar.voice.bike.CommandExecutor
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
 import com.lukeneedham.bar.voice.bike.IntentParser
-import com.lukeneedham.bar.voice.bike.SilentSpeaker
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
@@ -67,18 +68,19 @@ object VoiceKoinModules {
         singleOf(::SongChoiceParser)
         single { SongChoiceFlow(get(), get(), get(), get(), get()) }
         singleOf(::BikeModeController)
-        single<Speaker>(named(KoinQualifier.silentSpeaker)) { SilentSpeaker() }
+        single { CaptionBoard(get()) }
+        single<Speaker>(named(KoinQualifier.captionSpeaker)) { CaptionSpeaker(get()) }
         single(named(KoinQualifier.commandExecutor)) {
             CommandExecutor(
-                get(), get(), get(), get(), get(), get(named(KoinQualifier.silentSpeaker)), get(), get(), get(), get(), get(),
-                SongChoiceFlow(get(), get(named(KoinQualifier.silentSpeaker)), get(), get(), get(), asks = false),
+                get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),
+                SongChoiceFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), asks = false),
             )
         }
-        single(named(KoinQualifier.commandMessages)) { VoiceMessageFlow(get(), get(named(KoinQualifier.silentSpeaker)), get(), get()) }
+        single(named(KoinQualifier.commandMessages)) { VoiceMessageFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get()) }
         single {
             VoiceSession(
                 get(named(KoinQualifier.commandSpeech)),
-                get(named(KoinQualifier.silentSpeaker)),
+                get(named(KoinQualifier.captionSpeaker)),
                 get(),
                 get(),
                 get(),
