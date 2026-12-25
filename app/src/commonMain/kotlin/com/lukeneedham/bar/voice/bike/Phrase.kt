@@ -36,6 +36,18 @@ import com.lukeneedham.bar.generated.resources.speak_sent
 import com.lukeneedham.bar.generated.resources.speak_song_choice
 import com.lukeneedham.bar.generated.resources.speak_song_choice_help
 import com.lukeneedham.bar.generated.resources.speak_spotify_not_connected
+import com.lukeneedham.bar.generated.resources.speak_wishlist_apps_failed
+import com.lukeneedham.bar.generated.resources.speak_wishlist_app_unknown
+import com.lukeneedham.bar.generated.resources.speak_wishlist_app_unclear
+import com.lukeneedham.bar.generated.resources.speak_wishlist_dictate
+import com.lukeneedham.bar.generated.resources.speak_wishlist_added
+import com.lukeneedham.bar.generated.resources.speak_wishlist_queued
+import com.lukeneedham.bar.generated.resources.speak_wishlist_failed
+import com.lukeneedham.bar.generated.resources.speak_wishlist_failed_no_reason
+import com.lukeneedham.bar.generated.resources.speak_wishlist_starting
+import com.lukeneedham.bar.generated.resources.speak_wishlist_start_failed
+import com.lukeneedham.bar.generated.resources.speak_wishlist_left
+import com.lukeneedham.bar.generated.resources.speak_wishlist_answer_help
 import org.jetbrains.compose.resources.StringResource
 
 /** Everything Bike Mode says by itself. The text is in the string resources. */
@@ -75,4 +87,16 @@ enum class Phrase(val resource: StringResource) {
     NoAlarms(Res.string.speak_no_alarms),
     ClockFailed(Res.string.speak_clock_failed),
     LlmFailed(Res.string.speak_llm_failed),
+    WishlistAppsFailed(Res.string.speak_wishlist_apps_failed),
+    WishlistAppUnknown(Res.string.speak_wishlist_app_unknown),
+    WishlistAppUnclear(Res.string.speak_wishlist_app_unclear),
+    WishlistDictate(Res.string.speak_wishlist_dictate),
+    WishlistAdded(Res.string.speak_wishlist_added),
+    WishlistQueued(Res.string.speak_wishlist_queued),
+    WishlistFailed(Res.string.speak_wishlist_failed),
+    WishlistFailedNoReason(Res.string.speak_wishlist_failed_no_reason),
+    WishlistStarting(Res.string.speak_wishlist_starting),
+    WishlistStartFailed(Res.string.speak_wishlist_start_failed),
+    WishlistLeft(Res.string.speak_wishlist_left),
+    WishlistAnswerHelp(Res.string.speak_wishlist_answer_help),
 }

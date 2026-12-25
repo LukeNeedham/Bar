@@ -121,6 +121,11 @@ object CommandDefinitions {
       "variants": [ { "words": ["much", "a lot", "way"], "steps": 5 } ] },
     { "action": "sendSignalVoice",
       "say": ["(send|record) [a|an] [signal] voice (message|note) (to|for) {contact}"] },
+    { "action": "addWishlistItem",
+      "say": [
+        "(new|add|create|make) [a|another] [new] wishlist item (for|to|in|on) [the] {app}",
+        "(add|put) [it|this|something] (to|on|in) [the] {app} wishlist"
+      ] },
     { "action": "makeNote",
       "say": ["(make|take|write|add|create) [me] [a|another|new] note [that|saying|says|to] {text}"] },
     { "action": "navigate",

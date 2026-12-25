@@ -44,6 +44,18 @@
     <string name="speak_clock_failed">I could not reach the clock app.</string>
     <string name="speak_new_conversation">Okay, a new topic.</string>
     <string name="speak_llm_failed">I could not reach the assistant. Check your connection.</string>
+    <string name="speak_wishlist_apps_failed">I could not read the list of your apps. Check your connection.</string>
+    <string name="speak_wishlist_app_unknown">I could not find an app called %1$s in your apps.</string>
+    <string name="speak_wishlist_app_unclear">I am not sure which app you mean: %1$s. Say the command again with the full name.</string>
+    <string name="speak_wishlist_dictate">Wishlist item for %1$s. Say what you want, then stop the recording.</string>
+    <string name="speak_wishlist_added">Added to the %1$s wishlist, it is on the repo. Start work on it now?</string>
+    <string name="speak_wishlist_queued">Saved on the phone. AppHub will add it to the %1$s wishlist when it can.</string>
+    <string name="speak_wishlist_failed">I could not add it to the wishlist: %1$s</string>
+    <string name="speak_wishlist_failed_no_reason">I could not add it to the wishlist.</string>
+    <string name="speak_wishlist_starting">Opening Claude Code.</string>
+    <string name="speak_wishlist_start_failed">I could not open Claude Code. The prompt is on the clipboard.</string>
+    <string name="speak_wishlist_left">Okay, it stays on the wishlist.</string>
+    <string name="speak_wishlist_answer_help">Say yes to start work on it now, or no.</string>
 
     <string name="voice_settings_title">Bike Mode</string>
 
@@ -295,6 +307,10 @@
     <string name="command_send_signal_voice_description">Records a voice message, plays it back and sends it in Signal.</string>
 
     <string name="command_make_note_title">Make a note</string>
+
+    <string name="command_add_wishlist_item_title">Add a wishlist item</string>
+
+    <string name="command_add_wishlist_item_description">Says which app, then records what you want and adds it to that app's wishlist on its repo through AppHub, and asks whether to start work on it.</string>
 
     <string name="command_make_note_description">Saves what you say after it as a note, to read and copy in the Notes page.</string>
 

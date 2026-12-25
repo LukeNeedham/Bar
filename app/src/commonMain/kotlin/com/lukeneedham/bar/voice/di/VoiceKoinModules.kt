@@ -39,6 +39,14 @@ import com.lukeneedham.bar.voice.ui.NotesViewModel
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
+import com.lukeneedham.bar.voice.wishlist.AppHubWishlistGateway
+import com.lukeneedham.bar.voice.wishlist.KtorWishlistApps
+import com.lukeneedham.bar.voice.wishlist.WishlistAnswerParser
+import com.lukeneedham.bar.voice.wishlist.WishlistAppMatcher
+import com.lukeneedham.bar.voice.wishlist.WishlistApps
+import com.lukeneedham.bar.voice.wishlist.WishlistFlow
+import com.lukeneedham.bar.voice.wishlist.WishlistGateway
+import com.lukeneedham.bar.voice.wishlist.WishlistItemWriter
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -62,6 +70,15 @@ object VoiceKoinModules {
         singleOf(::SongRankingExplainer)
         singleOf(::SongChoiceParser)
         single { SongChoiceFlow(get(), get(), get(), get(), get()) }
+        single<WishlistApps> { KtorWishlistApps(get()) }
+        single<WishlistGateway> { AppHubWishlistGateway() }
+        singleOf(::WishlistAppMatcher)
+        singleOf(::WishlistItemWriter)
+        singleOf(::WishlistAnswerParser)
+        single { WishlistFlow(get(), get(), get(), get(), get(), get(), get()) }
+        single(named(KoinQualifier.commandWishlist)) {
+            WishlistFlow(get(), get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)))
+        }
         singleOf(::BikeModeController)
         single { CaptionBoard(get()) }
         single<Speaker>(named(KoinQualifier.captionSpeaker)) { CaptionSpeaker(get()) }
@@ -84,6 +101,7 @@ object VoiceKoinModules {
                 get(),
                 get(),
                 get(named(KoinQualifier.commandExecutor)),
+                get(named(KoinQualifier.commandWishlist)),
                 get(),
             )
         }

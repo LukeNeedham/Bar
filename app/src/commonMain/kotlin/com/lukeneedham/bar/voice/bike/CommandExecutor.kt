@@ -165,6 +165,7 @@ class CommandExecutor(
             is VoiceCommand.Speak -> speaker.speakText(command.text)
             is VoiceCommand.Say -> speaker.say(command.phrase)
             is VoiceCommand.SendSignalVoice -> Unit // The controller records the message itself
+            is VoiceCommand.AddWishlistItem -> Unit // The controller or the session starts the wishlist flow itself, which listens on
         }
     }
 

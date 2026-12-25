@@ -39,6 +39,14 @@ object VoiceTools {
         Tool("open_app", "Open an app on the phone.", listOf(Parameter("app", "string", "The name of the app, as said."))),
         Tool("send_signal_voice", "Record a voice message and send it to a contact on Signal.", listOf(Parameter("contact", "string", "The contact, as said."))),
         Tool("make_note", "Save a note.", listOf(Parameter("text", "string", "The text of the note."))),
+        Tool(
+            "add_wishlist_item",
+            "Add an item to the wishlist of one of the user's apps (a wanted feature or change), on its repo, and offer to start work on it.",
+            listOf(
+                Parameter("app", "string", "The name of the app, as said."),
+                Parameter("text", "string", "What is wanted, when it was said in the same request; leave it out when only the app was named."),
+            ),
+        ),
         Tool("set_timer", "Start a timer in the clock app.", listOf(Parameter("seconds", "integer", "The length of the timer in seconds."))),
         Tool(
             "set_alarm",
@@ -101,6 +109,7 @@ object VoiceTools {
             "open_app" -> text("app")?.let { VoiceCommand.OpenApp(it) }
             "send_signal_voice" -> text("contact")?.let { VoiceCommand.SendSignalVoice(it) }
             "make_note" -> text("text")?.let { VoiceCommand.MakeNote(it) }
+            "add_wishlist_item" -> text("app")?.let { VoiceCommand.AddWishlistItem(it, text("text")) }
             "set_timer" -> number("seconds")?.takeIf { it > 0 }?.let { VoiceCommand.SetTimer(it) }
             "set_alarm" -> {
                 val hour = number("hour")?.takeIf { it in 0..23 }

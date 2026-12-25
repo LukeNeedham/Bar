@@ -13,6 +13,7 @@ import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SpeechToText
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
+import com.lukeneedham.bar.voice.wishlist.WishlistFlow
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,8 @@ enum class VoiceSessionState {
  * "Send a voice message to Judith" records instead, until the next tap. The next listening is then for what to do with the message
  * (hear it, send it, record it again, cancel it), as in Bike Mode, which this shares [VoiceMessageFlow] with.
  *
+ * "New wishlist item for Lyric Tutor" listens again for the item, and then for the answer to "Start work on it now?" ([WishlistFlow]).
+ *
  * Everything runs on the main thread: [scope] must be a main scope.
  */
 class VoiceSession(
@@ -54,6 +57,7 @@ class VoiceSession(
     private val intentParser: IntentParser,
     private val hints: SpeechHints,
     private val executor: CommandExecutor,
+    private val wishlist: WishlistFlow,
     private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow(VoiceSessionState.Idle)
@@ -87,29 +91,40 @@ class VoiceSession(
         recorder.cancel()
         speaker.stop()
         messages.discard()
+        wishlist.discard()
         focus.abandon()
         _state.value = VoiceSessionState.Idle
     }
 
     private fun start() {
         val isConfirmation = messages.hasPending
+        val isWishlist = !isConfirmation && wishlist.hasPending
         focus.requestTransient()
         _state.value = VoiceSessionState.Listening
-        // The answer to a question about a voice message is not a command: no hints
-        speech.start(if (isConfirmation) emptyList() else hints.latest)
+        // The answer to a question about a voice message, and the words of a wishlist item, are not commands: no hints
+        speech.start(if (isConfirmation || isWishlist) emptyList() else hints.latest)
         hints.refreshSoon()
         job = scope.launch {
             var isRecording = false
+            var listensAgain = false
             try {
                 val text = speech.awaitResult()
                 _state.value = VoiceSessionState.Working
-                isRecording = if (isConfirmation) confirm(text) else run(text)
+                if (isWishlist) {
+                    wishlist.handle(text)
+                } else {
+                    isRecording = if (isConfirmation) confirm(text) else run(text)
+                }
+                // The item itself is the next thing said
+                listensAgain = wishlist.isDictating
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Logger.e("Voice command failed", e, tag = "Voice")
             } finally {
-                if (isRecording) {
+                if (listensAgain) {
+                    start()
+                } else if (isRecording) {
                     _state.value = VoiceSessionState.Recording
                 } else {
                     focus.abandon()
@@ -138,6 +153,10 @@ class VoiceSession(
         if (command is VoiceCommand.SendSignalVoice) {
             messages.begin(contacts.contactName(command.contact))
             return startRecording()
+        }
+        if (command is VoiceCommand.AddWishlistItem) {
+            wishlist.begin(command.app, command.text)
+            return false
         }
         executor.execute(command)
         return false

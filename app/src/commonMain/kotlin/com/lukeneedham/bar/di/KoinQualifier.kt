@@ -22,4 +22,7 @@ object KoinQualifier {
     /** The command executor and the voice message flow of Command, which use the caption speaker. */
     const val commandExecutor = "commandExecutor"
     const val commandMessages = "commandMessages"
+
+    /** The wishlist flow of Command, which uses the caption speaker. */
+    const val commandWishlist = "commandWishlist"
 }

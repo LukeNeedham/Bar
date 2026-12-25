@@ -27,6 +27,9 @@ class VoiceToolsTest {
         assertEquals(VoiceCommand.SetTimer(600), VoiceTools.toCommand("set_timer", """{"seconds":"600"}"""))
         assertEquals(VoiceCommand.SetAlarm(SpokenTime(7, 30, isAmbiguous = false)), VoiceTools.toCommand("set_alarm", """{"hour":7,"minute":30}"""))
         assertEquals(VoiceCommand.PauseMusic, VoiceTools.toCommand("pause_music", "{}"))
+        assertEquals(VoiceCommand.AddWishlistItem("Lyric Tutor", null), VoiceTools.toCommand("add_wishlist_item", """{"app":"Lyric Tutor"}"""))
+        assertEquals(VoiceCommand.AddWishlistItem("Lyric Tutor", "pink"), VoiceTools.toCommand("add_wishlist_item", """{"app":"Lyric Tutor","text":"pink"}"""))
+        assertNull(VoiceTools.toCommand("add_wishlist_item", """{"text":"pink"}"""))
     }
 
     @Test
