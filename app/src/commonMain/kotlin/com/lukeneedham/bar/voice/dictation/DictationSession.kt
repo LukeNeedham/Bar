@@ -45,7 +45,11 @@ class DictationSession(
     fun onTap() {
         when (_state.value.phase) {
             DictationPhase.Idle -> start()
-            DictationPhase.Listening -> speech.stopListening()
+            DictationPhase.Listening -> {
+                // Working at once: the transcript can take seconds, and the bar must not say listening while it no longer does
+                _state.value = DictationState(DictationPhase.Working)
+                speech.stopListening()
+            }
             DictationPhase.Working -> Unit
         }
     }

@@ -1,0 +1,8 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24fTVaXU5brNVNCqVv",
+  "description": "Adds five points to the wishlist item *Voice hints, your music and languages*, all of them open questions and none decided. The item stays one item, to be built as one PR.\n\n1. A missing Spotify permission must never break playing (the old token lacks the new permissions until the user logs in again).\n2. Whether the search keeps leaving out `market=from_token`, or asks for `user-read-private`.\n3. Which names may be sent to a hosted speech service as hints.\n4. Whether albums are part of it.\n5. Whether the test page shows each result's bonus and why.\n\nOnly the wishlist file changes: no code, nothing built or run.",
+  "testing": [
+    "Read the new section \"Points to settle before building\" in `wishlist/voice-hints-and-languages.md` and check that the five points say what you meant and that none of them decides anything"
+  ]
+}

@@ -54,6 +54,26 @@ class DictationSessionTest {
     private val field = FieldRef("a")
 
     @Test
+    fun theTapThatEndsTheListeningShowsWorkingAtOnceAndASecondTapChangesNothing() = runTest {
+        val speech = FakeSpeech()
+        val fields = FakeFields(field)
+        val session = DictationSession(speech, fields, FakeClipboard(), DictationCleaner(NoStyler, BikeModeTestRig.FakeSettings()), backgroundScope)
+        session.onTap()
+        assertEquals(DictationPhase.Listening, session.state.value.phase)
+
+        session.onTap()
+        assertEquals(DictationPhase.Working, session.state.value.phase)
+
+        // A second tap while the transcript is awaited does nothing, and the text still goes in
+        session.onTap()
+        assertEquals(DictationPhase.Working, session.state.value.phase)
+        speech.result.complete("open Spotify")
+        settle()
+        assertEquals(listOf("open Spotify"), fields.inserted)
+        assertEquals(DictationPhase.Idle, session.state.value.phase)
+    }
+
+    @Test
     fun dictationListensWithNoHintsBecauseItTypesWhatIsSaid() = runTest {
         val speech = FakeSpeech()
         val session = DictationSession(speech, FakeFields(field), FakeClipboard(), DictationCleaner(NoStyler, BikeModeTestRig.FakeSettings()), backgroundScope)

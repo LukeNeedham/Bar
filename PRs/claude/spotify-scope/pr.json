@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24fTVaXU5brNVNCqVv",
+  "description": "Asking Bar to play a song failed at the Spotify search: it answered **403 \"Insufficient client scope\"**, although the words were heard and the song and artist were picked out correctly.\n\nThe search asked for `market=from_token`, which makes Spotify read the country of the account, and that needs the `user-read-private` permission. Bar only asks for the two playback permissions, so Spotify refused. The `market` parameter is removed: with the user's own token Spotify uses the country of the account anyway, so songs that are not available there are still left out, and no new permission is needed, so **there is no need to connect Spotify again**.\n\nThis is a reading of the 403 and of Spotify's documentation, not something Claude could try against Spotify. Not built or run by Claude.",
+  "testing": [
+    "Long press the circle, choose Command, tap the mic and say \"play Count the Ways by The Last Dinner Party\": the song plays on Spotify (before: it failed at the search)",
+    "In the same way ask for a song by title only, for example \"play Dog Days Are Over\": it plays too",
+    "Use Test voice commands on the Voice commands page with the same sentence: the Spotify results are listed and scored instead of showing HTTP 403"
+  ]
+}

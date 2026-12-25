@@ -30,6 +30,23 @@ class VoiceSessionTest {
     }
 
     @Test
+    fun theTapThatEndsTheListeningShowsWorkingAtOnceAndNotWhenTheAnswerIsBack() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.session.onMicTap()
+        assertEquals(VoiceSessionState.Listening, rig.session.state.value)
+
+        rig.session.onMicTap()
+
+        // The speech model has not answered yet: it is no longer listening
+        assertTrue(rig.speech.stopRequested)
+        assertEquals(VoiceSessionState.Working, rig.session.state.value)
+
+        rig.speech.result.complete("Pause the music")
+        settle()
+        assertEquals(VoiceSessionState.Idle, rig.session.state.value)
+    }
+
+    @Test
     fun theMicStartsListeningWithTheHints() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.settings.value = BikeSettings(aliasesText = "judith = Judith Smith")
