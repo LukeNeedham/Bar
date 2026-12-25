@@ -28,6 +28,8 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
     var onAppMenu: ((RecentApps.App, Int) -> Unit)? = null
     var onCall: (() -> Unit)? = null
     var onResult: ((RecentApps.App) -> Unit)? = null
+    /** The caption was taken away by a tap, or by the search opening over it. */
+    var onCaptionDismissed: (() -> Unit)? = null
 
     private val icons = NavBarIcons(context)
     /** Draws the icons of [apps] ahead, so showing them later costs nothing. Safe off the main thread. */
@@ -57,6 +59,7 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
         onAppLongPress = { app, left -> Haptics.longPress(this); appOf(app)?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
         onResult = { Haptics.tap(this); appOf(it)?.let { app -> onResult?.invoke(app) } },
         onResultLongPress = { app, left -> Haptics.longPress(this); appOf(app)?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
+        onCaptionTap = { Haptics.tap(this); state = state.copy(caption = null); onCaptionDismissed?.invoke() },
     )
 
     private fun screenLeft(leftInWindow: Int): Int {
@@ -90,7 +93,10 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
      */
     fun showResults(apps: NavBarShown, markFirst: Boolean) {
         matches = apps
-        state = state.copy(results = apps.shown, markFirst = markFirst)
+        // The search takes the bar over: the caption goes, and does not come back when the search ends
+        val dismissed = state.caption != null
+        state = state.copy(results = apps.shown, markFirst = markFirst, caption = null)
+        if (dismissed) onCaptionDismissed?.invoke()
     }
 
     fun hideResults() {
@@ -100,6 +106,11 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
     /** The circle is red while the phone is listening or recording, and dimmed while it works out and speaks the answer. */
     fun setVoiceState(voice: VoiceSessionState) {
         state = state.copy(voice = voice)
+    }
+
+    /** What Bike Mode would say aloud, written in the middle of the bar; null takes it away. */
+    fun setCaption(text: String?) {
+        if (state.caption != text) state = state.copy(caption = text)
     }
 
     /** The mic beside the circle. */

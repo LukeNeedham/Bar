@@ -19,7 +19,7 @@ BarAccessibilityService     adds and removes the window, decides when (open, clo
 
 `NavBarContent(state, callbacks)` and the parts it is made of (`NavBarButton`, `NavBarAppButton`) are stateless. State goes in, touches come out:
 
-- `NavBarState`: everything the bar shows (the apps, the search results, the voice state, a call going on).
+- `NavBarState`: everything the bar shows (the apps, the search results, the voice state, a call going on, and the caption: what Bike Mode would say aloud, which Command writes in the middle of the bar instead, `NavBarCaption`, from the `CaptionBoard`).
 - `NavBarCallbacks`: what a touch does. It only *reports* the touch.
 - `NavBarApp`: an app as the bar shows it, with its icon as an **`ImageBitmap`**.
 

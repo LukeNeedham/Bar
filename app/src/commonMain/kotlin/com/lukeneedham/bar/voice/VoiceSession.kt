@@ -120,7 +120,7 @@ class VoiceSession(
         val matched = when (val result = intentParser.parse(text)) {
             is IntentResult.Matched -> result.command
             is IntentResult.NoMatch -> {
-                // The language model picks a tool or answers; the silent speaker of Command says nothing
+                // The language model picks a tool or answers; the speaker of Command only writes it in the bar
                 Logger.w("No command matched, asking the language model: ${result.transcript}", tag = "Voice")
                 VoiceCommand.Unmatched(result.transcript)
             }

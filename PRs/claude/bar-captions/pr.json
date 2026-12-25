@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24fTVaXU5brNVNCqVv",
+  "description": "Bar never speaks in Command, so what Bike Mode would say aloud is now written in the middle of the bar instead.\n\n- `SilentSpeaker`, which threw every phrase away, is replaced by `CaptionSpeaker`: it makes no sound and puts the phrase on a new `CaptionBoard`.\n- The bar draws the board's text over the apps (`NavBarCaption`, up to two lines, with its own previews). It stays a few seconds, longer for a longer text, and goes at once on a tap on it, when a new command starts listening, or when the search opens. A command that is cut short takes its caption with it.\n- Every flow of Command that already spoke shows its words with no change of its own (notes, timers and alarms, time and date, voice messages, failures), and so will the flows to come, such as adding a wishlist item and asking whether to start work on it.\n\nBike Mode is untouched: it still speaks through `AndroidSpeaker`.\n\nNot built or run by Claude: CI compiles and tests it. A long sentence may still look cramped in the bar's height, which only the phone shows.",
+  "testing": [
+    "Long press the circle, choose Command, say \"set a timer for ten minutes\" and wait: no sound, and the apps in the bar are covered by the words of the answer for a few seconds, then the apps come back",
+    "Say something that is not a command: the bar shows that it was not understood, and nothing is spoken",
+    "While a caption is showing, tap it: it goes at once and the apps are back",
+    "While a caption is showing, tap the circle and type a letter in the search: the caption does not come back when the search is closed",
+    "While a caption is showing, tap the mic and speak a new command: the old caption goes as it starts listening",
+    "Start Bike Mode and give it a command: it still speaks aloud, and the bar shows no caption"
+  ]
+}

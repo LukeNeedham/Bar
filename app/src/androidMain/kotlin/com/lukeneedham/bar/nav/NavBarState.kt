@@ -16,6 +16,8 @@ data class NavBarState(
      */
     val mic: Boolean = false,
     val callOngoing: Boolean = false,
+    /** What Bike Mode would say aloud, written over the apps: the bar never speaks. Null when there is nothing to show. */
+    val caption: String? = null,
 ) {
     val searching: Boolean get() = results != null
 }
