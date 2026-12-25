@@ -7,6 +7,8 @@ import com.lukeneedham.bar.voice.bike.BikeModeController
 import com.lukeneedham.bar.voice.bike.CaptionBoard
 import com.lukeneedham.bar.voice.bike.CaptionSpeaker
 import com.lukeneedham.bar.voice.bike.CommandExecutor
+import com.lukeneedham.bar.voice.bike.CommandRunner
+import com.lukeneedham.bar.voice.bike.SpokenCommandRunner
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
@@ -70,6 +72,13 @@ object VoiceKoinModules {
         singleOf(::BikeModeController)
         single { CaptionBoard(get()) }
         single<Speaker>(named(KoinQualifier.captionSpeaker)) { CaptionSpeaker(get()) }
+        single(named(KoinQualifier.spokenExecutor)) {
+            CommandExecutor(
+                get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+                SongChoiceFlow(get(), get(), get(), get(), get(), asks = false),
+            )
+        }
+        single<CommandRunner> { SpokenCommandRunner(get(named(KoinQualifier.spokenExecutor)), get(), get(), get()) }
         single(named(KoinQualifier.commandExecutor)) {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),

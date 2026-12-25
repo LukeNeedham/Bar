@@ -32,6 +32,11 @@ import com.lukeneedham.bar.generated.resources.voice_test_hints_off
 import com.lukeneedham.bar.generated.resources.voice_test_hints_on
 import com.lukeneedham.bar.generated.resources.voice_test_hints_title
 import com.lukeneedham.bar.generated.resources.voice_test_intro
+import com.lukeneedham.bar.generated.resources.voice_test_run_explain
+import com.lukeneedham.bar.generated.resources.voice_test_run_on
+import com.lukeneedham.bar.generated.resources.voice_test_run_off
+import com.lukeneedham.bar.generated.resources.voice_test_run_stop
+import com.lukeneedham.bar.generated.resources.voice_test_status_running
 import com.lukeneedham.bar.generated.resources.voice_test_mic_start
 import com.lukeneedham.bar.generated.resources.voice_test_mic_stop
 import com.lukeneedham.bar.generated.resources.voice_test_nothing_heard
@@ -77,6 +82,7 @@ import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.IntentTrace
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.ui.components.AppButton
+import com.lukeneedham.bar.voice.ui.components.RunReportCard
 import com.lukeneedham.bar.voice.ui.components.TestRow
 import com.lukeneedham.bar.voice.ui.components.TestSectionCard
 import org.jetbrains.compose.resources.stringResource
@@ -88,6 +94,7 @@ internal fun VoiceTestPageContent(
     state: VoiceTestUiState,
     onChoose: (SpeechChoice) -> Unit,
     onUseHints: (Boolean) -> Unit,
+    onRunCommand: (Boolean) -> Unit,
     onMicTap: () -> Unit,
     onRetryRanking: () -> Unit,
     onBack: () -> Unit,
@@ -137,8 +144,22 @@ internal fun VoiceTestPageContent(
             text = stringResource(if (state.useHints) Res.string.voice_test_hints_on else Res.string.voice_test_hints_off),
             onClick = { onUseHints(!state.useHints) },
         )
+        BasicText(
+            text = stringResource(Res.string.voice_test_run_explain),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+        )
         AppButton(
-            text = stringResource(if (state.phase == VoiceTestPhase.Listening) Res.string.voice_test_mic_stop else Res.string.voice_test_mic_start),
+            text = stringResource(if (state.runCommand) Res.string.voice_test_run_on else Res.string.voice_test_run_off),
+            onClick = { onRunCommand(!state.runCommand) },
+        )
+        AppButton(
+            text = stringResource(
+                when (state.phase) {
+                    VoiceTestPhase.Listening -> Res.string.voice_test_mic_stop
+                    VoiceTestPhase.Running -> Res.string.voice_test_run_stop
+                    else -> Res.string.voice_test_mic_start
+                },
+            ),
             onClick = onMicTap,
         )
         if (state.phase != VoiceTestPhase.Idle || state.outcome != VoiceTestOutcome.None) {
@@ -156,6 +177,7 @@ internal fun VoiceTestPageContent(
             VoiceTestPhase.Idle -> Unit
             VoiceTestPhase.Listening -> Status(stringResource(Res.string.voice_test_status_listening))
             VoiceTestPhase.Working -> Status(stringResource(Res.string.voice_test_status_working))
+            VoiceTestPhase.Running -> Status(stringResource(Res.string.voice_test_status_running))
         }
         when (val outcome = state.outcome) {
             VoiceTestOutcome.None -> Unit
@@ -169,7 +191,10 @@ internal fun VoiceTestPageContent(
                 ),
             )
 
-            is VoiceTestOutcome.Heard -> Trace(outcome.choice, outcome.model, outcome.trace, outcome.parameters, outcome.ranking, state.isRetryingRanking, onRetryRanking)
+            is VoiceTestOutcome.Heard -> {
+                outcome.run?.let { RunReportCard(it) }
+                Trace(outcome.choice, outcome.model, outcome.trace, outcome.parameters, outcome.ranking, state.isRetryingRanking, onRetryRanking)
+            }
         }
         AppButton(text = stringResource(Res.string.voice_test_back), onClick = onBack)
     }
@@ -328,7 +353,7 @@ private fun Preview() {
                 ),
             ),
             onChoose = {},
-            onUseHints = {},
+            onUseHints = {}, onRunCommand = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -340,7 +365,7 @@ private fun Preview() {
 @Composable
 private fun PreviewListening() {
     AppTheme {
-        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onUseHints = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
+        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onUseHints = {}, onRunCommand = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
     }
 }
 
@@ -355,7 +380,7 @@ private fun PreviewFailed() {
                 outcome = VoiceTestOutcome.Failed(SpeechChoice("openai", "OpenAI speech", isOnDevice = false), "gpt-4o-transcribe", "UnknownHostException: Unable to resolve host \"api.openai.com\""),
             ),
             onChoose = {},
-            onUseHints = {},
+            onUseHints = {}, onRunCommand = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -387,7 +412,7 @@ private fun PreviewRankingFailed() {
                 ),
             ),
             onChoose = {},
-            onUseHints = {},
+            onUseHints = {}, onRunCommand = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -416,7 +441,7 @@ private fun PreviewNoMatch() {
                 ),
             ),
             onChoose = {},
-            onUseHints = {},
+            onUseHints = {}, onRunCommand = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},

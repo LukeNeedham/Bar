@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lukeneedham.bar.voice.bike.CommandRunner
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.VoiceCommand
@@ -24,8 +25,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Listens once, with the engine that was picked by hand and no other, and shows how the text was understood. If the engine cannot do it
- * (no key, offline, an error answer) the error is shown: there is no fallback. Nothing is carried out: no command runs and the language
- * model is not asked. A song to play is searched and ranked, but not played.
+ * (no key, offline, an error answer) the error is shown: there is no fallback. By default nothing is carried out: no command runs and the
+ * language model is not asked, and a song to play is searched and ranked, but not played. With the run switch on, the command is then carried
+ * out for real and its answer spoken, as in Bike Mode.
  */
 class VoiceTestViewModel(
     private val speech: ExplicitSpeechToText,
@@ -34,6 +36,7 @@ class VoiceTestViewModel(
     private val rankingExplainer: SongRankingExplainer,
     private val models: ModelRepository,
     private val hints: SpeechHints,
+    private val runner: CommandRunner,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VoiceTestUiState())
@@ -64,6 +67,12 @@ class VoiceTestViewModel(
 
     private suspend fun modelOf(choice: SpeechChoice): String? =
         if (choice.isOnDevice) null else ModelResolver.speechTarget(models.load(), choice.modelId, null).endpoint?.model
+
+    /** Switches the carrying out of the command on or off, for the next listening. Not while it listens. */
+    fun onRunCommand(run: Boolean) {
+        if (_uiState.value.phase != VoiceTestPhase.Idle) return
+        _uiState.value = _uiState.value.copy(runCommand = run)
+    }
 
     /** Switches the hints of the next listening on or off, to compare the transcripts. Not while it listens. */
     fun onUseHints(use: Boolean) {
@@ -106,7 +115,15 @@ class VoiceTestViewModel(
             }
 
             VoiceTestPhase.Working -> Unit
+            VoiceTestPhase.Running -> stopRunning()
         }
+    }
+
+    /** Cuts off the command that runs, and what it says. */
+    private fun stopRunning() {
+        job?.cancel()
+        runner.stop()
+        _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Idle)
     }
 
     private fun startListening() {
@@ -126,6 +143,19 @@ class VoiceTestViewModel(
                 VoiceTestOutcome.Failed(choice, model, "${e::class.simpleName}: ${e.message}")
             }
             _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Idle, outcome = outcome)
+            if (outcome is VoiceTestOutcome.Heard && _uiState.value.runCommand) run(outcome)
+        }
+    }
+
+    /** Carries out the command that [heard] came to, and adds what came of it to the result on screen. */
+    private suspend fun run(heard: VoiceTestOutcome.Heard) {
+        _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Running)
+        val report = runner.run(heard.trace.command, heard.trace.transcript)
+        _uiState.update { current ->
+            val outcome = current.outcome
+            // Only if the result on screen is still the one that ran
+            val updated = if (outcome is VoiceTestOutcome.Heard && outcome.trace === heard.trace) outcome.copy(run = report) else outcome
+            current.copy(phase = VoiceTestPhase.Idle, outcome = updated)
         }
     }
 
@@ -143,6 +173,7 @@ class VoiceTestViewModel(
 
     override fun onCleared() {
         job?.cancel()
+        runner.stop()
         speech.cancel()
     }
 }

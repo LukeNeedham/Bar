@@ -1,8 +1,11 @@
 package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeSettings
+import com.lukeneedham.bar.voice.bike.CommandRunner
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.RunReport
 import com.lukeneedham.bar.voice.bike.SpeechHints
+import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
@@ -29,6 +32,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VoiceTestViewModelTest {
@@ -71,13 +75,14 @@ class VoiceTestViewModelTest {
     @Test
     fun aFailedSpotifySearchCanBeSentAgainAndTheNewAnswerReplacesIt() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
+        val runner = FakeRunner()
         rig.music.searchAnswer = SongSearch.Failed("Timed out after 10 s while getting the access token")
         val models = FakeModels()
         val onDevice = OnDevice("play daft punk")
         val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, onDevice, backgroundScope)
         val viewModel = VoiceTestViewModel(
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
-            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope),
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -110,12 +115,13 @@ class VoiceTestViewModelTest {
     @Test
     fun theHintsAreSentAndShownUnlessTheSwitchIsOff() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
+        val runner = FakeRunner()
         val models = FakeModels()
         val onDevice = OnDevice("play daft punk")
         val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, onDevice, backgroundScope)
         val viewModel = VoiceTestViewModel(
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
-            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope),
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -133,6 +139,100 @@ class VoiceTestViewModelTest {
         settle()
         assertEquals(emptyList(), onDevice.startedWith.last())
         assertEquals(emptyList(), viewModel.uiState.value.sentHints)
+    }
+
+    @Test
+    fun nothingIsCarriedOutUnlessTheSwitchIsOn() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        val runner = FakeRunner()
+        val models = FakeModels()
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, OnDevice("what time is it"), backgroundScope)
+        val viewModel = VoiceTestViewModel(
+            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
+        )
+        settle()
+        viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
+        settle()
+
+        viewModel.onMicTap()
+        settle()
+        viewModel.onMicTap()
+        settle()
+
+        assertEquals(emptyList(), runner.transcripts)
+        assertNull((viewModel.uiState.value.outcome as VoiceTestOutcome.Heard).run)
+    }
+
+    @Test
+    fun withTheSwitchOnTheCommandIsCarriedOutAndTheReportShown() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        val runner = FakeRunner()
+        val models = FakeModels()
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, OnDevice("what time is it"), backgroundScope)
+        val viewModel = VoiceTestViewModel(
+            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
+        )
+        settle()
+        viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
+        viewModel.onRunCommand(true)
+        settle()
+
+        viewModel.onMicTap()
+        settle()
+        viewModel.onMicTap()
+        settle()
+
+        assertEquals(listOf("what time is it"), runner.transcripts)
+        assertEquals(VoiceTestPhase.Idle, viewModel.uiState.value.phase)
+        val heard = viewModel.uiState.value.outcome
+        assertIs<VoiceTestOutcome.Heard>(heard)
+        assertEquals(RunReport.Ran("Fake", emptyList()), heard.run)
+    }
+
+    @Test
+    fun theMicButtonCutsOffACommandThatIsRunning() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        val runner = FakeRunner().also { it.running = CompletableDeferred() }
+        val models = FakeModels()
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, OnDevice("what time is it"), backgroundScope)
+        val viewModel = VoiceTestViewModel(
+            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
+        )
+        settle()
+        viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
+        viewModel.onRunCommand(true)
+        settle()
+        viewModel.onMicTap()
+        settle()
+        viewModel.onMicTap()
+        settle()
+        assertEquals(VoiceTestPhase.Running, viewModel.uiState.value.phase)
+
+        viewModel.onMicTap()
+        settle()
+
+        assertEquals(VoiceTestPhase.Idle, viewModel.uiState.value.phase)
+        assertEquals(1, runner.stops)
+    }
+
+    private class FakeRunner : CommandRunner {
+        val transcripts = mutableListOf<String>()
+        var stops = 0
+
+        /** While set, the command does not end until it is completed: it is still being said. */
+        var running: CompletableDeferred<Unit>? = null
+        override suspend fun run(command: VoiceCommand?, transcript: String): RunReport {
+            transcripts += transcript
+            running?.await()
+            return RunReport.Ran("Fake", emptyList())
+        }
+
+        override fun stop() {
+            stops++
+        }
     }
 
     private fun runTest(block: suspend TestScope.() -> Unit) = kotlinx.coroutines.test.runTest(dispatcher, testBody = block)
