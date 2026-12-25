@@ -20,7 +20,7 @@ class KtorWishlistApps(
         cached?.let { return it }
         return try {
             val response = client.get(url)
-            if (!response.isSuccess()) {
+            if (!response.status.isSuccess()) {
                 Logger.w("The list of apps answered ${response.status}", tag = "Wishlist")
                 return null
             }
