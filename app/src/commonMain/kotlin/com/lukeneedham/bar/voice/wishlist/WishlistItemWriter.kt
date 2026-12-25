@@ -19,7 +19,7 @@ class WishlistItemWriter(private val llm: LlmClient) {
         val lines = answer.trim().lines()
         val first = lines.indexOfFirst { it.isNotBlank() }
         if (first == -1) return null
-        val title = lines[first].trim().trimStart('#').trim().removePrefix("Title:").trim().trim('"', '*').trim()
+        val title = lines[first].trim().trimStart('#').trim().trim('"', '*').trim().removePrefix("Title:").trim().trim('"', '*').trim()
         val text = lines.drop(first + 1).joinToString("\n").trim()
         if (title.isEmpty() || text.isEmpty()) return null
         return WishlistItem(title.take(maxTitleLength).trim(), text)
