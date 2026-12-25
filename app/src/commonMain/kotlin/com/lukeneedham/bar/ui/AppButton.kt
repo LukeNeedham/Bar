@@ -52,3 +52,9 @@ fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
 private fun Preview() {
     AppTheme { AppButton(text = stringResource(Res.string.status_open), onClick = {}) }
 }
+
+@Preview
+@Composable
+private fun PreviewTestGuard() {
+    AppTheme { AppButton(text = stringResource(Res.string.status_open), onClick = {}, modifier = Modifier.padding(16.dp)) }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj25gbyFVycjvikdpnBv",
+  "description": "A throwaway test PR: adds one preview to `AppButton` to check that CI renders it and the preview count check passes. It is closed unmerged once the result is read.",
+  "testing": ["Nothing to test: this PR is closed without merging."]
+}
