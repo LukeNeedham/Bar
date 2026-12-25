@@ -34,7 +34,7 @@ import com.lukeneedham.bar.voice.models.ModelJob
 import com.lukeneedham.bar.voice.models.ui.ModelItem
 import com.lukeneedham.bar.voice.models.ui.ModelStatus
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * One model in the list: its name, job, account and the name sent to the provider; a warning when its account cannot work; and a pill when it is

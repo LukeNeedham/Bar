@@ -19,7 +19,7 @@ import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.status_open
 import com.lukeneedham.bar.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** The app's one button: [AppTheme]'s primary colour, and at least 48dp square to touch. */
 @Composable

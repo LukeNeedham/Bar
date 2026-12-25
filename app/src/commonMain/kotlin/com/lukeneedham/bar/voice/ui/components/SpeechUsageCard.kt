@@ -30,7 +30,7 @@ import com.lukeneedham.bar.voice.usage.SpeechUsageFormatter
 import com.lukeneedham.bar.voice.usage.SpeechUsageTotal
 import com.lukeneedham.bar.voice.whisper.WhisperProvider
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** What each speech model has been used for: requests, minutes of audio, tokens where the service reports them, and an estimated cost. */
 @Composable

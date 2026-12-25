@@ -37,7 +37,7 @@ import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.ui.components.AppButton
 import com.lukeneedham.bar.voice.ui.components.AppTextField
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /** All of the page's UI: every app with a field for its nicknames, which the search finds the app by as well as by its name. */
 @Composable
