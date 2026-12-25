@@ -56,7 +56,14 @@ fun NavBarContent(state: NavBarState, callbacks: NavBarCallbacks, modifier: Modi
             .padding(start = 20.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppButtons(state, callbacks, Modifier.weight(1f).fillMaxHeight())
+        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            AppButtons(state, callbacks, Modifier.fillMaxSize())
+            // What Bike Mode would say aloud: the bar never speaks, so the words cover the apps for a while. The apps stay composed under them.
+            val caption = state.caption
+            if (caption != null && !state.searching) {
+                NavBarCaption(caption, callbacks.onCaptionTap, Modifier.fillMaxSize().background(AppTheme.current.colors.navBar.background))
+            }
+        }
         if (state.callOngoing) {
             NavBarButton(onClick = callbacks.onCall, description = stringResource(R.string.nav_call)) {
                 Image(painterResource(R.drawable.ic_nav_call), null, colorFilter = ColorFilter.tint(AppTheme.current.colors.navBar.content), modifier = Modifier.padding(10.dp).fillMaxSize())
@@ -210,6 +217,23 @@ private const val SpinMs = 1000
 @Composable
 private fun Preview() {
     AppTheme { NavBarContent(NavBarState(apps = NavBarMockData.apps), NavBarCallbacks()) }
+}
+
+@Preview(widthDp = 360, heightDp = 48)
+@Composable
+private fun PreviewCaption() {
+    AppTheme { NavBarContent(NavBarState(apps = NavBarMockData.apps, mic = true, caption = "Note saved."), NavBarCallbacks()) }
+}
+
+@Preview(widthDp = 360, heightDp = 48)
+@Composable
+private fun PreviewLongCaption() {
+    AppTheme {
+        NavBarContent(
+            NavBarState(apps = NavBarMockData.apps, mic = true, callOngoing = true, caption = "I could not send it through Signal. The message is kept. Hold the button and say send it to try again."),
+            NavBarCallbacks(),
+        )
+    }
 }
 
 @Preview(widthDp = 360, heightDp = 48)

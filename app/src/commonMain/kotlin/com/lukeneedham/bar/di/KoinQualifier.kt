@@ -16,10 +16,10 @@ object KoinQualifier {
     /** The on-device recognizer of the voice test page, which never uses one that sends audio away. */
     const val onDeviceTestSpeech = "onDeviceTestSpeech"
 
-    /** The speaker of Command, which says nothing: only Bike Mode speaks. */
-    const val silentSpeaker = "silentSpeaker"
+    /** The speaker of Command, which makes no sound (only Bike Mode speaks) and shows its words in the bar instead. */
+    const val captionSpeaker = "captionSpeaker"
 
-    /** The command executor and the voice message flow of Command, which use the silent speaker. */
+    /** The command executor and the voice message flow of Command, which use the caption speaker. */
     const val commandExecutor = "commandExecutor"
     const val commandMessages = "commandMessages"
 }
