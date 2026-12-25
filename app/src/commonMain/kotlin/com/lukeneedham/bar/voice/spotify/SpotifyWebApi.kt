@@ -110,8 +110,8 @@ class SpotifyWebApi(
             parameter("q", query)
             parameter("type", "track,artist")
             parameter("limit", searchLimit)
-            // What is not available in the user's country is dropped
-            parameter("market", "from_token")
+            // No market: "from_token" needs the user-read-private scope, which Bar does not ask for, and the search answered 403 "Insufficient client scope".
+            // With the user's own token Spotify uses the country of the account anyway, so what is not available there is still dropped.
         }
         if (!response.status.isSuccess()) {
             Logger.w("Spotify search answered ${response.status}", tag = "BikeMode")
