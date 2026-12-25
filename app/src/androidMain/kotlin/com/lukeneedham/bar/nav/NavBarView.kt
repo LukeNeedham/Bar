@@ -7,6 +7,7 @@ import android.view.ViewConfiguration
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.lukeneedham.bar.voice.TapGuard
 import com.lukeneedham.bar.voice.VoiceSessionState
 
 /**
@@ -49,12 +50,15 @@ class NavBarView(context: Context) : ComposeWindowView(context) {
     private var state by mutableStateOf(NavBarState())
     private var searchOpenedAt = 0L
 
+    private val micTaps = TapGuard({ SystemClock.uptimeMillis() })
+
     /** The bar only reports touches. Here they get their haptic feedback, and a position in the window becomes one on the screen. */
     private val callbacks = NavBarCallbacks(
         onCircleTap = { Haptics.tap(this); onSearchTap() },
         onCircleLongPress = { Haptics.longPress(this); onMenu?.invoke() },
         onCall = { Haptics.tap(this); onCall?.invoke() },
-        onMic = { Haptics.tap(this); onMic?.invoke() },
+        // A double tap on the mic is one tap: the second would cut short what the first started
+        onMic = { if (micTaps.accept()) { Haptics.tap(this); onMic?.invoke() } },
         onApp = { Haptics.tap(this); appOf(it)?.let { app -> onApp?.invoke(app) } },
         onAppLongPress = { app, left -> Haptics.longPress(this); appOf(app)?.let { onAppMenu?.invoke(it, screenLeft(left)) } },
         onResult = { Haptics.tap(this); appOf(it)?.let { app -> onResult?.invoke(app) } },

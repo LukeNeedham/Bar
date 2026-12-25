@@ -64,10 +64,19 @@ class VoiceSession(
     fun onMicTap() {
         when (_state.value) {
             VoiceSessionState.Idle -> start()
-            VoiceSessionState.Listening -> speech.stopListening()
+            VoiceSessionState.Listening -> stopListening()
             VoiceSessionState.Recording -> finishRecording()
             VoiceSessionState.Working -> cancel()
         }
+    }
+
+    /**
+     * The tap that ends the listening. The bar shows it at once, as working: the answer of the speech model can take seconds, and until it is
+     * there the state would still say listening, which it no longer is.
+     */
+    private fun stopListening() {
+        _state.value = VoiceSessionState.Working
+        speech.stopListening()
     }
 
     /** Ends whatever is going on, and drops a voice message that waits for an answer. Safe to call again. */

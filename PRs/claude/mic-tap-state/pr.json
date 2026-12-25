@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24fTVaXU5brNVNCqVv",
+  "description": "The mic beside the circle now changes at once when you tap it to stop, and a double tap no longer puts it in a strange state.\n\n**It spins as soon as you tap.** The tap that ends a Command or a Dictate used to leave the mic red until the speech model had answered, which can take seconds, although the phone was no longer listening. `VoiceSession` and `DictationSession` now switch to working in the tap itself, so the mic is dimmed and spinning at once.\n\n**Duplicate taps are ignored.** The second tap of a quick double tap used to cut the command short (a tap while it works cancels it, on purpose), which is the odd state. The mic of the bar now ignores a tap that comes less than half a second after the one before it (`TapGuard`). A tap later than that still cancels a command that is working, as before. Dictate already ignored taps while it works.\n\nNot built or run by Claude: CI compiles and tests it.",
+  "testing": [
+    "Long press the circle, choose Command, tap the mic and say \"what time is it\", then tap the mic to stop: it turns from red to spinning the moment you tap, not seconds later",
+    "Do the same with Dictate, from the mic that shows over a keyboard: it spins the moment you tap to stop, and the text is typed in when it is ready",
+    "Tap the mic twice quickly to stop a command: the command is not cancelled, it runs as if you had tapped once",
+    "Tap the mic once to stop a command, wait a second while it spins, and tap again: the command is cut short and the mic goes back to white"
+  ]
+}
