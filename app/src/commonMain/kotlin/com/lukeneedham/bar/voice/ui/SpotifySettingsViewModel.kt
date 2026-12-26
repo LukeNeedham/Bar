@@ -27,7 +27,8 @@ class SpotifySettingsViewModel(
     init {
         viewModelScope.launch {
             val saved = settings.load()
-            _uiState.update { it.copy(clientId = saved.spotifyClientId) }
+            // Not over what was typed while the settings were being read
+            _uiState.update { if (it.clientId.isEmpty()) it.copy(clientId = saved.spotifyClientId) else it }
         }
     }
 
