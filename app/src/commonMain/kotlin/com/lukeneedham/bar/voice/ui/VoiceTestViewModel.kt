@@ -104,6 +104,32 @@ class VoiceTestViewModel(
         }
     }
 
+    /** Chooses between speaking and typing the next command. Not while a command is being worked on. */
+    fun onInputChange(input: VoiceTestInput) {
+        if (_uiState.value.phase != VoiceTestPhase.Idle) return
+        _uiState.value = _uiState.value.copy(input = input)
+    }
+
+    fun onTypedTextChange(text: String) {
+        _uiState.value = _uiState.value.copy(typedText = text)
+    }
+
+    /** Sends the typed command: from here on it is handled exactly as the text of a listening is. */
+    fun onSendTyped() {
+        val state = _uiState.value
+        val text = state.typedText.trim()
+        if (text.isEmpty() || state.phase != VoiceTestPhase.Idle) return
+        _uiState.value = state.copy(phase = VoiceTestPhase.Working, outcome = VoiceTestOutcome.None, sentHints = emptyList())
+        job = viewModelScope.launch {
+            val outcome = try {
+                heard(choice = null, model = null, text = text)
+            } finally {
+                _uiState.update { it.copy(phase = VoiceTestPhase.Idle) }
+            }
+            _uiState.update { it.copy(outcome = outcome) }
+        }
+    }
+
     /** Switches the hints of the next listening on or off, to compare the transcripts. Not while it listens. */
     fun onUseHints(use: Boolean) {
         if (_uiState.value.phase != VoiceTestPhase.Idle) return
@@ -209,13 +235,25 @@ class VoiceTestViewModel(
     private suspend fun outcomeOf(choice: SpeechChoice, model: String?, result: ExplicitSpeechResult): VoiceTestOutcome = when (result) {
         ExplicitSpeechResult.NothingHeard -> VoiceTestOutcome.NothingHeard(choice, model)
         is ExplicitSpeechResult.Error -> VoiceTestOutcome.Failed(choice, model, result.reason)
-        is ExplicitSpeechResult.Text -> {
-            val trace = intentParser.explain(result.text)
-            val command = trace.command
-            if (command == null) Logger.w("No command matched: ${result.text}", tag = "Voice")
-            val ranking = if (command is VoiceCommand.PlaySong) rankingExplainer.explain(command.query) else null
-            VoiceTestOutcome.Heard(choice, model, trace, command?.let { parameters.of(it) }.orEmpty(), ranking)
-        }
+        is ExplicitSpeechResult.Text -> heard(choice, model, result.text)
+    }
+
+    private suspend fun rankingOf(query: String): SongRankingReport = try {
+        rankingExplainer.explain(query)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.e("The Spotify search failed", e, tag = "Voice")
+        SongRankingReport.Failed("${e::class.simpleName}: ${e.message}")
+    }
+
+    /** What the steps of the test make of [text], however it came: heard by [choice] or typed ([choice] null). The same for both. */
+    private suspend fun heard(choice: SpeechChoice?, model: String?, text: String): VoiceTestOutcome.Heard {
+        val trace = intentParser.explain(text)
+        val command = trace.command
+        if (command == null) Logger.w("No command matched: $text", tag = "Voice")
+        val ranking = if (command is VoiceCommand.PlaySong) rankingOf(command.query) else null
+        return VoiceTestOutcome.Heard(choice, model, trace, command?.let { parameters.of(it) }.orEmpty(), ranking)
     }
 
     override fun onCleared() {

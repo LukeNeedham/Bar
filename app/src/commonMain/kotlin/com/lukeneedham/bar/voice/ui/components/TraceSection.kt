@@ -21,7 +21,7 @@ import com.lukeneedham.bar.voice.whisper.SpeechChoice
 /** The steps: what was heard, what was cleaned off it, the phrases that fitted, what came out and, for a song, how Spotify's results were ranked. */
 @Composable
 internal fun TraceSection(
-    choice: SpeechChoice,
+    choice: SpeechChoice?,
     model: String?,
     trace: IntentTrace,
     parameters: List<Pair<String, String>>,
@@ -81,6 +81,29 @@ private fun PreviewNoMatch() {
                 text = "what is the capital of france",
                 attempts = emptyList(),
                 result = IntentResult.NoMatch("What is the capital of France?"),
+            ),
+            parameters = emptyList(),
+            ranking = null,
+            isRetryingRanking = false,
+            onRetryRanking = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewTyped() {
+    AppTheme {
+        TraceSection(
+            choice = null,
+            model = null,
+            trace = IntentTrace(
+                transcript = "what time is it",
+                normalized = "what time is it",
+                politeRemoved = emptyList(),
+                text = "what time is it",
+                attempts = emptyList(),
+                result = IntentResult.NoMatch("what time is it"),
             ),
             parameters = emptyList(),
             ranking = null,

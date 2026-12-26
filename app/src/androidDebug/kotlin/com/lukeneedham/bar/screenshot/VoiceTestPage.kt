@@ -53,6 +53,6 @@ private fun VoiceTestPageScreenshot() {
         ),
     )
     AppTheme {
-        VoiceTestPageContent(state = state, onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {}, onMicTap = {}, onRetryRanking = {}, onProbePlayNow = {}, onProbePlayLater = {}, onBack = {})
+        VoiceTestPageContent(state = state, onInputChange = {}, onTypedTextChange = {}, onSendTyped = {}, onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {}, onMicTap = {}, onRetryRanking = {}, onProbePlayNow = {}, onProbePlayLater = {}, onBack = {})
     }
 }
