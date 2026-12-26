@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_hint">Bar covers the system navigation bar with a mic, your recent apps and a search circle, and a swipe in from either side edge goes Back. It needs both permissions below, only works in portrait with 3-button navigation, and hides on the lock screen. After every update, switch the accessibility service back on.</string>
     <string name="status_accessibility_title">Accessibility service</string>
     <string name="status_usage_title">Usage access</string>
     <string name="status_on">On</string>
     <string name="status_off">Off</string>
     <string name="status_open">Open settings</string>
-    <string name="restricted_hint">Accessibility switch greyed out? Open the app info, tap ⋮ and choose Allow restricted settings, then go back and try again.</string>
+    <string name="restricted_hint">Switch greyed out? Open app info, tap ⋮, choose Allow restricted settings.</string>
     <string name="app_info_open">Open app info</string>
     <string name="speak_not_understood">Sorry, I did not catch that.</string>
     <string name="speak_record_failed">I could not start recording.</string>
@@ -321,14 +320,11 @@
     <string name="command_show_alarms_title">Show the alarms</string>
 
     <string name="command_show_alarms_description">Opens the list of alarms in the clock app, switched on or off.</string>
-    <string name="settings_voice_hint">The mic button on the bar runs voice commands. Set up the names, the language model and Spotify, read the commands and notes, and start Bike Mode, where only the earphone button and your voice are used.</string>
     <string name="settings_voice_open">Voice commands and Bike Mode</string>
-    <string name="settings_nicknames_hint">Give apps nicknames: searching for a nickname finds the app, as well as searching for its name.</string>
     <string name="settings_nicknames_open">App nicknames</string>
     <string name="nicknames_title">App nicknames</string>
     <string name="nicknames_help">Type other names for an app, separated by commas, and the search finds the app by any of them as well as by its name.</string>
     <string name="nicknames_back">Back</string>
-    <string name="settings_models_hint">The accounts and keys of OpenAI, Groq or your own server, and which model does the speech recognition, the answers and the voice.</string>
     <string name="settings_models_open">Models</string>
     <string name="models_back">Back</string>
     <string name="models_title">Models</string>
