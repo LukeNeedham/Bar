@@ -13,66 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
-import com.lukeneedham.bar.generated.resources.voice_test_attempt_accepted
-import com.lukeneedham.bar.generated.resources.voice_test_attempt_rejected
-import com.lukeneedham.bar.generated.resources.voice_test_attempts_none
-import com.lukeneedham.bar.generated.resources.voice_test_attempts_title
 import com.lukeneedham.bar.generated.resources.voice_test_back
-import com.lukeneedham.bar.generated.resources.voice_test_cleaned_normalized
-import com.lukeneedham.bar.generated.resources.voice_test_cleaned_polite
-import com.lukeneedham.bar.generated.resources.voice_test_cleaned_text
-import com.lukeneedham.bar.generated.resources.voice_test_cleaned_title
-import com.lukeneedham.bar.generated.resources.voice_test_heard_title
-import com.lukeneedham.bar.generated.resources.voice_test_hints_explain
-import com.lukeneedham.bar.generated.resources.voice_test_hints_none
-import com.lukeneedham.bar.generated.resources.voice_test_hints_off
-import com.lukeneedham.bar.generated.resources.voice_test_hints_on
-import com.lukeneedham.bar.generated.resources.voice_test_hints_title
 import com.lukeneedham.bar.generated.resources.voice_test_intro
-import com.lukeneedham.bar.generated.resources.voice_test_run_stop
-import com.lukeneedham.bar.generated.resources.voice_test_status_running
-import com.lukeneedham.bar.generated.resources.voice_test_status_speaking
-import com.lukeneedham.bar.generated.resources.voice_test_mic_start
-import com.lukeneedham.bar.generated.resources.voice_test_mic_stop
 import com.lukeneedham.bar.generated.resources.voice_test_nothing_heard
-import com.lukeneedham.bar.generated.resources.voice_test_phrase
-import com.lukeneedham.bar.generated.resources.voice_test_result_command
-import com.lukeneedham.bar.generated.resources.voice_test_result_no_match
-import com.lukeneedham.bar.generated.resources.voice_test_result_no_parameters
-import com.lukeneedham.bar.generated.resources.voice_test_result_title
-import com.lukeneedham.bar.generated.resources.voice_test_slot_cleaned
-import com.lukeneedham.bar.generated.resources.voice_test_slot_raw
-import com.lukeneedham.bar.generated.resources.voice_test_status_listening
-import com.lukeneedham.bar.generated.resources.voice_test_status_working
 import com.lukeneedham.bar.generated.resources.voice_test_title
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_artist
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_asks
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_failed
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_none
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_not_connected
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_plays
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_reason
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_retrying
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_score
-import com.lukeneedham.bar.generated.resources.voice_test_ranking_title
-import com.lukeneedham.bar.voice.songs.SongCandidate
-import com.lukeneedham.bar.voice.songs.SongMatch
-import com.lukeneedham.bar.voice.songs.SongRanker
-import com.lukeneedham.bar.voice.songs.SongRankingReport
-import kotlin.math.roundToInt
-import com.lukeneedham.bar.generated.resources.voice_test_engine_cloud
-import com.lukeneedham.bar.generated.resources.voice_test_engine_device
-import com.lukeneedham.bar.generated.resources.voice_test_engine_label
-import com.lukeneedham.bar.generated.resources.voice_test_engine_title
-import com.lukeneedham.bar.generated.resources.voice_test_failed_no_fallback
-import com.lukeneedham.bar.generated.resources.voice_test_failed_reason
-import com.lukeneedham.bar.generated.resources.voice_test_failed_title
-import com.lukeneedham.bar.voice.ui.components.RetryIconButton
-import com.lukeneedham.bar.voice.ui.components.SpeechChoiceSelector
-import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.voice.bike.IntentAttempt
@@ -80,14 +28,25 @@ import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.IntentTrace
 import com.lukeneedham.bar.voice.bike.RunReport
 import com.lukeneedham.bar.voice.bike.VoiceCommand
+import com.lukeneedham.bar.voice.songs.SongCandidate
+import com.lukeneedham.bar.voice.songs.SongMatch
+import com.lukeneedham.bar.voice.songs.SongRanker
+import com.lukeneedham.bar.voice.songs.SongRankingReport
 import com.lukeneedham.bar.voice.ui.components.AppButton
+import com.lukeneedham.bar.voice.ui.components.EngineFailedCard
+import com.lukeneedham.bar.voice.ui.components.EngineSection
+import com.lukeneedham.bar.voice.ui.components.HintText
+import com.lukeneedham.bar.voice.ui.components.MicButton
 import com.lukeneedham.bar.voice.ui.components.NarrationCard
+import com.lukeneedham.bar.voice.ui.components.PhaseStatus
 import com.lukeneedham.bar.voice.ui.components.RunActions
 import com.lukeneedham.bar.voice.ui.components.RunReportCard
-import com.lukeneedham.bar.voice.ui.components.TestRow
-import com.lukeneedham.bar.voice.ui.components.TestSectionCard
+import com.lukeneedham.bar.voice.ui.components.SentHintsCard
+import com.lukeneedham.bar.voice.ui.components.StatusText
+import com.lukeneedham.bar.voice.ui.components.TraceSection
+import com.lukeneedham.bar.voice.ui.components.UseHintsSection
+import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 
 /** All of the page's UI. `internal`: the screenshots of the app use it too. */
 @Composable
@@ -113,81 +72,30 @@ internal fun VoiceTestPageContent(
     ) {
         BasicText(
             text = stringResource(Res.string.voice_test_title),
-            style = TextStyle(
-                color = theme.colors.text,
-                fontFamily = theme.typefaces.body,
-                fontSize = 24.sp,
-                lineHeight = 32.sp,
-                fontWeight = FontWeight.SemiBold,
-            ),
+            style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold),
         )
-        BasicText(
-            text = stringResource(Res.string.voice_test_intro),
-            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-        )
-        BasicText(
-            text = stringResource(Res.string.voice_test_engine_title),
-            style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
-        )
-        SpeechChoiceSelector(choices = state.choices, selected = state.choice, onSelect = onChoose)
-        BasicText(
-            text = if (state.model != null) {
-                stringResource(Res.string.voice_test_engine_cloud, state.model)
-            } else {
-                stringResource(Res.string.voice_test_engine_device)
-            },
-            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-        )
-        BasicText(
-            text = stringResource(Res.string.voice_test_hints_explain),
-            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-        )
-        AppButton(
-            text = stringResource(if (state.useHints) Res.string.voice_test_hints_on else Res.string.voice_test_hints_off),
-            onClick = { onUseHints(!state.useHints) },
-        )
-        AppButton(
-            text = stringResource(
-                when (state.phase) {
-                    VoiceTestPhase.Listening -> Res.string.voice_test_mic_stop
-                    VoiceTestPhase.Running, VoiceTestPhase.Speaking -> Res.string.voice_test_run_stop
-                    else -> Res.string.voice_test_mic_start
-                },
-            ),
-            onClick = onMicTap,
-        )
+        HintText(stringResource(Res.string.voice_test_intro))
+        EngineSection(choices = state.choices, choice = state.choice, model = state.model, onChoose = onChoose)
+        UseHintsSection(useHints = state.useHints, onUseHints = onUseHints)
+        MicButton(phase = state.phase, onClick = onMicTap)
         if (state.phase != VoiceTestPhase.Idle || state.outcome != VoiceTestOutcome.None) {
-            TestSectionCard(
-                title = stringResource(Res.string.voice_test_hints_title),
-                rows = listOf(
-                    TestRow(
-                        label = null,
-                        value = if (state.sentHints.isEmpty()) stringResource(Res.string.voice_test_hints_none) else state.sentHints.joinToString(", "),
-                    ),
-                ),
-            )
+            SentHintsCard(sentHints = state.sentHints)
         }
-        when (state.phase) {
-            VoiceTestPhase.Idle -> Unit
-            VoiceTestPhase.Listening -> Status(stringResource(Res.string.voice_test_status_listening))
-            VoiceTestPhase.Working -> Status(stringResource(Res.string.voice_test_status_working))
-            VoiceTestPhase.Running -> Status(stringResource(Res.string.voice_test_status_running))
-            VoiceTestPhase.Speaking -> Status(stringResource(Res.string.voice_test_status_speaking))
-        }
+        PhaseStatus(phase = state.phase)
         when (val outcome = state.outcome) {
             VoiceTestOutcome.None -> Unit
-            is VoiceTestOutcome.NothingHeard -> Status(stringResource(Res.string.voice_test_nothing_heard))
-            is VoiceTestOutcome.Failed -> TestSectionCard(
-                title = stringResource(Res.string.voice_test_failed_title),
-                rows = listOf(
-                    TestRow(stringResource(Res.string.voice_test_engine_label), engineName(outcome.choice, outcome.model)),
-                    TestRow(stringResource(Res.string.voice_test_failed_reason), outcome.reason),
-                    TestRow(label = null, value = stringResource(Res.string.voice_test_failed_no_fallback)),
-                ),
-            )
-
+            is VoiceTestOutcome.NothingHeard -> StatusText(stringResource(Res.string.voice_test_nothing_heard))
+            is VoiceTestOutcome.Failed -> EngineFailedCard(outcome)
             is VoiceTestOutcome.Heard -> {
-                Trace(outcome.choice, outcome.model, outcome.trace, outcome.parameters, outcome.ranking, state.isRetryingRanking, onRetryRanking)
+                TraceSection(
+                    choice = outcome.choice,
+                    model = outcome.model,
+                    trace = outcome.trace,
+                    parameters = outcome.parameters,
+                    ranking = outcome.ranking,
+                    isRetryingRanking = state.isRetryingRanking,
+                    onRetryRanking = onRetryRanking,
+                )
                 RunActions(isBusy = state.phase == VoiceTestPhase.Running, onCarryOut = onCarryOut, onStop = onMicTap)
                 outcome.run?.let { run ->
                     RunReportCard(run)
@@ -199,122 +107,6 @@ internal fun VoiceTestPageContent(
         }
         AppButton(text = stringResource(Res.string.voice_test_back), onClick = onBack)
     }
-}
-
-/** "Groq speech, whisper-large-v3-turbo": the name the user gave the model, and the name sent to the service. */
-private fun engineName(choice: SpeechChoice, model: String?): String =
-    if (model != null) "${choice.name}, $model" else choice.name
-
-@Composable
-private fun Status(text: String) {
-    val theme = AppTheme.current
-    BasicText(
-        text = text,
-        style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
-    )
-}
-
-/** The steps: what was heard, what was cleaned off it, the phrases that fitted, what came out and, for a song, how Spotify's results were ranked. */
-@Composable
-private fun Trace(choice: SpeechChoice, model: String?, trace: IntentTrace, parameters: List<Pair<String, String>>, ranking: SongRankingReport?, isRetrying: Boolean, onRetryRanking: () -> Unit) {
-    TestSectionCard(
-        title = stringResource(Res.string.voice_test_heard_title),
-        rows = listOf(
-            TestRow(label = null, value = trace.transcript),
-            TestRow(stringResource(Res.string.voice_test_engine_label), engineName(choice, model)),
-        ),
-    )
-    val cleaned = mutableListOf(TestRow(stringResource(Res.string.voice_test_cleaned_normalized), trace.normalized))
-    if (trace.politeRemoved.isNotEmpty()) {
-        cleaned += TestRow(stringResource(Res.string.voice_test_cleaned_polite), trace.politeRemoved.joinToString())
-    }
-    cleaned += TestRow(stringResource(Res.string.voice_test_cleaned_text), trace.text)
-    TestSectionCard(title = stringResource(Res.string.voice_test_cleaned_title), rows = cleaned)
-
-    val attempts = trace.attempts.flatMap { attempt -> attemptRows(attempt) }
-    TestSectionCard(
-        title = stringResource(Res.string.voice_test_attempts_title),
-        rows = attempts.ifEmpty { listOf(TestRow(label = null, value = stringResource(Res.string.voice_test_attempts_none))) },
-    )
-
-    val result = mutableListOf<TestRow>()
-    val matched = trace.attempts.lastOrNull { it.command != null }
-    if (trace.command == null || matched == null) {
-        result += TestRow(label = null, value = stringResource(Res.string.voice_test_result_no_match))
-    } else {
-        result += TestRow(stringResource(Res.string.voice_test_result_command), stringResource(matched.action.titleResource()))
-    }
-    result += parameters.map { (name, value) -> TestRow(label = name, value = value) }
-    if (parameters.isEmpty() && matched != null) {
-        result += TestRow(label = null, value = stringResource(Res.string.voice_test_result_no_parameters))
-    }
-    TestSectionCard(title = stringResource(Res.string.voice_test_result_title), rows = result)
-    if (ranking != null) {
-        // A failed request, or Spotify not connected yet, can be sent again
-        val canRetry = ranking is SongRankingReport.Failed || ranking is SongRankingReport.NotConnected
-        TestSectionCard(
-            title = stringResource(Res.string.voice_test_ranking_title),
-            rows = if (isRetrying) {
-                listOf(TestRow(label = null, value = stringResource(Res.string.voice_test_ranking_retrying)))
-            } else {
-                rankingRows(ranking)
-            },
-            action = if (canRetry && !isRetrying) {
-                { RetryIconButton(onClick = onRetryRanking) }
-            } else {
-                null
-            },
-        )
-    }
-}
-
-/** The best results of the search with their scores, and what Bar would do with them. */
-@Composable
-private fun rankingRows(ranking: SongRankingReport): List<TestRow> = when (ranking) {
-    SongRankingReport.NotConnected -> listOf(TestRow(null, stringResource(Res.string.voice_test_ranking_not_connected)))
-    is SongRankingReport.Failed -> listOf(
-        TestRow(null, stringResource(Res.string.voice_test_ranking_failed)),
-        TestRow(stringResource(Res.string.voice_test_ranking_reason), ranking.reason),
-    )
-    is SongRankingReport.Found -> {
-        val rows = ranking.ranked.take(maxRankedShown).map { scored ->
-            val name = if (scored.candidate.isArtist) {
-                stringResource(Res.string.voice_test_ranking_artist, scored.candidate.title)
-            } else {
-                scored.candidate.spoken
-            }
-            TestRow(stringResource(Res.string.voice_test_ranking_score, (scored.score * 100).roundToInt()), name)
-        }
-        val decision = when (val match = ranking.match) {
-            is SongMatch.Confident -> stringResource(Res.string.voice_test_ranking_plays, match.candidate.spoken)
-            is SongMatch.Unsure -> stringResource(
-                Res.string.voice_test_ranking_asks,
-                match.options.getOrNull(0)?.spoken.orEmpty(),
-                match.options.getOrNull(1)?.spoken.orEmpty(),
-            )
-            SongMatch.None -> stringResource(Res.string.voice_test_ranking_none)
-        }
-        rows + TestRow(null, decision)
-    }
-}
-
-private const val maxRankedShown = 5
-
-@Composable
-private fun attemptRows(attempt: IntentAttempt): List<TestRow> {
-    val rows = mutableListOf(
-        TestRow(
-            stringResource(Res.string.voice_test_phrase, stringResource(attempt.action.titleResource())),
-            attempt.phrase,
-        ),
-    )
-    if (attempt.rawSlot != null) rows += TestRow(stringResource(Res.string.voice_test_slot_raw), attempt.rawSlot)
-    if (attempt.slot != null && attempt.slot != attempt.rawSlot) rows += TestRow(stringResource(Res.string.voice_test_slot_cleaned), attempt.slot)
-    rows += TestRow(
-        label = null,
-        value = stringResource(if (attempt.command != null) Res.string.voice_test_attempt_accepted else Res.string.voice_test_attempt_rejected),
-    )
-    return rows
 }
 
 /** For Android Studio while building the page. */
