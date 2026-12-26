@@ -53,9 +53,3 @@ private fun PreviewFailed() {
 private fun PreviewNotAvailable() {
     AppTheme { SampleMessage(phase = SamplePhase.NotAvailable, error = "") }
 }
-
-@Preview
-@Composable
-private fun PreviewIdle() {
-    AppTheme { SampleMessage(phase = SamplePhase.Idle, error = "") }
-}
