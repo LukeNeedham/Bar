@@ -72,7 +72,7 @@
 
     <string name="settings_spotify_title">Spotify</string>
 
-    <string name="settings_spotify_help">Playing a song by voice needs Spotify Premium and a free app from developer.spotify.com/dashboard. Add the redirect URI bikemode://spotify to it, paste its client ID here and connect. Spotify has to be open on this phone.</string>
+    <string name="settings_spotify_help">Playing a song by voice needs Spotify Premium and a free app from developer.spotify.com/dashboard. Add the redirect URI bikemode://spotify to it, paste its client ID here and connect. Songs play through the Spotify app, which has to be installed and logged in on this phone.</string>
 
     <string name="settings_spotify_client_id">Spotify client ID</string>
 
@@ -440,4 +440,27 @@
     <string name="model_add_account">Add account</string>
     <string name="model_save">Save</string>
     <string name="model_delete">Delete model</string>
+    <string name="spotify_probe_title">Spotify App Remote probe</string>
+    <string name="spotify_probe_help">Plays a well known track through the Spotify App Remote library, not the web. Close Spotify completely, then press Play now with Bar in front, or Play in 10 seconds and put Bar in the background. The first time, Spotify asks you to allow Bar.</string>
+    <string name="spotify_probe_play_now">Play now</string>
+    <string name="spotify_probe_play_later">Play in 10 seconds</string>
+    <string name="spotify_probe_waiting">Playing in %1$d s…</string>
+    <string name="spotify_probe_playing">Connecting to Spotify and playing…</string>
+    <string name="spotify_probe_result_title">Probe result</string>
+    <string name="spotify_probe_played">Played: Spotify accepted the request.</string>
+    <string name="spotify_probe_connected">Connected: Bar is allowed to control Spotify.</string>
+    <string name="spotify_probe_connected_in">Connected in</string>
+    <string name="spotify_probe_connected_ms">%1$d ms</string>
+    <string name="spotify_probe_on_demand">Can play on demand (Premium)</string>
+    <string name="spotify_probe_yes">yes</string>
+    <string name="spotify_probe_no">no</string>
+    <string name="spotify_probe_unknown">unknown</string>
+    <string name="spotify_probe_failed">Failed at %1$s</string>
+    <string name="spotify_probe_error_class">Error</string>
+    <string name="spotify_probe_error_message">Message</string>
+    <string name="spotify_probe_none">Nothing played yet.</string>
+    <string name="spotify_allow_title">Allow Bar in Spotify</string>
+    <string name="spotify_allow_help">Songs are played through the Spotify app itself, which Bar starts when it is not running. The first time, Spotify asks you to allow Bar, and it can only ask while the Spotify app is in front: press Allow in 10 seconds, open Spotify and leave it in front, then tap Allow when it asks. You only do this once.</string>
+    <string name="spotify_allow_now">Allow now</string>
+    <string name="spotify_allow_later">Allow in 10 seconds</string>
 </resources>

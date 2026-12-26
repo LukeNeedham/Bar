@@ -41,8 +41,8 @@ import com.lukeneedham.bar.voice.platform.AndroidPermissionsGateway
 import com.lukeneedham.bar.voice.platform.AndroidSignalSender
 import com.lukeneedham.bar.voice.platform.AndroidSpeaker
 import com.lukeneedham.bar.voice.platform.AndroidSpotifyAccount
-import com.lukeneedham.bar.voice.platform.AndroidSpotifyApp
-import com.lukeneedham.bar.voice.spotify.SpotifyApp
+import com.lukeneedham.bar.voice.platform.AndroidSpotifyRemote
+import com.lukeneedham.bar.voice.spotify.SpotifyRemote
 import com.lukeneedham.bar.voice.platform.AndroidSpeechToText
 import com.lukeneedham.bar.voice.platform.AndroidVoicePlayer
 import com.lukeneedham.bar.voice.platform.AppScopeFactory
@@ -130,11 +130,11 @@ object AndroidVoiceModule {
         single<VoicePlayer> { AndroidVoicePlayer() }
         single<BikeModeForeground> { AndroidBikeModeForeground(androidContext()) }
         single<SpotifyAuthStore> { DataStoreSpotifyAuthStore(androidContext()) }
-        single<SpotifyApp> { AndroidSpotifyApp(androidContext()) }
-        single { SpotifyWebApiFactory.create(get(), get(), get(), get()) }
+        single<SpotifyRemote> { AndroidSpotifyRemote(androidContext(), get()) }
+        single { SpotifyWebApiFactory.create(get(), get(), get()) }
         single { AndroidSpotifyAccount(androidContext(), get(), get()) }
         single<SpotifyAccount> { get<AndroidSpotifyAccount>() }
-        single<MusicController> { AndroidMusicController(androidContext(), get()) }
+        single<MusicController> { AndroidMusicController(androidContext(), get(), get()) }
         single<AppLauncher> { AndroidAppLauncher(androidContext()) }
         single<WishlistLauncher> { AndroidWishlistLauncher(androidContext()) }
         single<ClockLauncher> { AndroidClockLauncher(androidContext()) }

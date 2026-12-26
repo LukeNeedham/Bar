@@ -60,6 +60,9 @@ kotlin {
             implementation(libs.datastore.preferences)
             implementation(libs.media3.exoplayer)
             implementation(libs.ktor.client.okhttp)
+            // Spotify App Remote SDK: not on Maven Central, so the AAR is committed (app/libs/README.md)
+            implementation(files("libs/spotify-app-remote-release-0.8.0.aar"))
+            implementation(libs.gson)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

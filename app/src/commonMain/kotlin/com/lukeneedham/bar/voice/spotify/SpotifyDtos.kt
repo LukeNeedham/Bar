@@ -33,21 +33,3 @@ data class SpotifyItemDto(
 data class SpotifyArtistDto(
     val name: String? = null,
 )
-
-@Serializable
-data class SpotifyDevicesDto(
-    val devices: List<SpotifyDeviceDto>? = null,
-)
-
-@Serializable
-data class SpotifyDeviceDto(
-    val id: String? = null,
-    @SerialName("is_active") val isActive: Boolean? = null,
-    val type: String? = null,
-)
-
-@Serializable
-data class SpotifyPlayRequestDto(
-    val uris: List<String>? = null,
-    @SerialName("context_uri") val contextUri: String? = null,
-)

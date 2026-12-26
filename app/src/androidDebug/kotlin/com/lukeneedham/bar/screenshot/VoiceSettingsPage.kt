@@ -40,6 +40,8 @@ private fun VoiceSettingsPageScreenshot() {
             onGrant = {},
             onOpenAppInfo = {},
             onConnectSpotify = {},
+            onAllowSpotifyNow = {},
+            onAllowSpotifyLater = {},
             onSettingsChange = {},
             onResetUsage = {},
         )
