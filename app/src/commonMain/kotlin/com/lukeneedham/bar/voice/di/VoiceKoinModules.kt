@@ -59,7 +59,7 @@ object VoiceKoinModules {
 
     private val voice = module {
         single { IntentParser() }
-        single { SpeechHints(get(), get(), get()) }
+        single { SpeechHints(get(), get(), get(), wishlistApps = get()) }
         singleOf(::ConfirmationParser)
         singleOf(::ContactResolver)
         single<CurrentTime> { SystemCurrentTime() }

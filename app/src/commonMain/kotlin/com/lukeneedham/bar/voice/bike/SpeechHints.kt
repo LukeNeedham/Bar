@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice.bike
 
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.nicknames.NicknameText
+import com.lukeneedham.bar.voice.wishlist.WishlistApps
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -13,7 +14,8 @@ import kotlinx.serialization.json.Json
  * The words that the speech engines are told to expect: the trigger words of the language model command (above all) and a few command
  * words come from the command book, the user's own names from the aliases and the app nicknames. Whisper takes them as its prompt, which
  * is short (about 224 tokens) and works better as a list of words than as sentences, so the list is capped and the most important words
- * come first: the book's hints of the first command (the trigger words), then the names, then the greetings, then the other command words.
+ * come first: the book's hints of the first command (the trigger words), then the names (the aliases, the app nicknames and the names of the
+ * user's apps, which the wishlist command needs spelt right), then the greetings, then the other command words.
  *
  * Hints bias the spelling and the vocabulary of a transcript; they do not force a match.
  */
@@ -22,6 +24,7 @@ class SpeechHints(
     private val nicknames: NicknameRepository,
     private val scope: CoroutineScope,
     commandBookJson: String = CommandDefinitions.json,
+    private val wishlistApps: WishlistApps? = null,
 ) {
     private val book = Json.decodeFromString<CommandBookDto>(commandBookJson)
 
@@ -64,7 +67,9 @@ class SpeechHints(
     private suspend fun names(): List<String> {
         val aliasNames = AliasBook.parse(settings.load().aliasesText).spokenNames
         val appNames = nicknames.nicknames.first().values.flatMap { NicknameText.split(it) }
-        return aliasNames + appNames
+        // Read in the background, like the rest: a list that cannot be had now is tried again at the next refresh
+        val ownApps = wishlistApps?.list().orEmpty().map { it.name }
+        return aliasNames + appNames + ownApps
     }
 
     private fun capped(words: List<String>): List<String> {

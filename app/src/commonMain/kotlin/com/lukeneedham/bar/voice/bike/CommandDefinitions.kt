@@ -122,6 +122,7 @@ object CommandDefinitions {
     { "action": "sendSignalVoice",
       "say": ["(send|record) [a|an] [signal] voice (message|note) (to|for) {contact}"] },
     { "action": "addWishlistItem",
+      "hints": ["wishlist"],
       "say": [
         "(new|add|create|make) [a|another] [new] wishlist item (for|to|in|on) [the] {app}",
         "(add|put) [it|this|something] (to|on|in) [the] {app} wishlist"
