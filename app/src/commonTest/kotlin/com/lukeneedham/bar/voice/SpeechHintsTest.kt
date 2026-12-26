@@ -44,6 +44,26 @@ class SpeechHintsTest {
     }
 
     @Test
+    fun theNamesOfTheUsersAppsComeAfterTheOtherNamesForTheWishlistCommand() = runTest {
+        val apps = BikeModeTestRig.FakeWishlistApps()
+        val subject = SpeechHints(
+            BikeModeTestRig.FakeSettings(BikeSettings(aliasesText = "judith = Judith Smith")),
+            BikeModeTestRig.FakeNicknames(),
+            backgroundScope,
+            book,
+            apps,
+        )
+        assertEquals(listOf("Genie", "Clanker", "judith", "LyricTutor", "FlagTutor", "LT Companion", "Bar", "Hey", "Hi", "timer"), subject.refresh())
+    }
+
+    @Test
+    fun anAppListThatCannotBeHadLeavesTheOtherHints() = runTest {
+        val apps = BikeModeTestRig.FakeWishlistApps(apps = null)
+        val subject = SpeechHints(BikeModeTestRig.FakeSettings(), BikeModeTestRig.FakeNicknames(), backgroundScope, book, apps)
+        assertEquals(listOf("Genie", "Clanker", "Hey", "Hi", "timer"), subject.refresh())
+    }
+
+    @Test
     fun aWordIsNeverTwiceWhateverItsCase() = runTest {
         val result = hints(BikeSettings(aliasesText = "genie, Timer = Someone"), scope = backgroundScope).refresh()
         assertEquals(listOf("Genie", "Clanker", "timer", "Hey", "Hi"), result)

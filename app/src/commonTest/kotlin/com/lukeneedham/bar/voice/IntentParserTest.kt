@@ -25,6 +25,17 @@ class IntentParserTest {
     }
 
     @Test
+    fun addWishlistItem() {
+        assertEquals(VoiceCommand.AddWishlistItem("lyric tutor"), command("New wishlist item for Lyric Tutor"))
+        assertEquals(VoiceCommand.AddWishlistItem("lyric tutor"), command("add a new wishlist item to Lyric Tutor."))
+        assertEquals(
+            VoiceCommand.AddWishlistItem("lyric tutor i want it to show the back button in pink"),
+            command("New wishlist item for Lyric Tutor, I want it to show the back button in pink"),
+        )
+        assertEquals(VoiceCommand.AddWishlistItem("lt companion"), command("add it to the LT Companion wishlist"))
+    }
+
+    @Test
     fun setTimer() {
         for (phrase in listOf("set a timer for 5 minutes", "Set a timer for five minutes.", "start a timer for 5 minutes", "set me a 5 minute timer", "set a five-minute timer", "timer for 5 minutes", "5 minutes timer", "please set a timer of 5 minutes")) {
             assertEquals(VoiceCommand.SetTimer(300), command(phrase), phrase)

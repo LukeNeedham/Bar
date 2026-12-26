@@ -22,7 +22,8 @@ class ManualCommandRunner(
         try {
             val resolved = executor.resolve(command ?: VoiceCommand.Unmatched(transcript))
             val name = resolved::class.simpleName.orEmpty()
-            if (resolved is VoiceCommand.SendSignalVoice) return RunReport.NotRun(name)
+            // A voice message and a wishlist item need listening on, which a test does not do (and the item would reach a real repo)
+            if (resolved is VoiceCommand.SendSignalVoice || resolved is VoiceCommand.AddWishlistItem) return RunReport.NotRun(name)
             val outcome = executor.execute(resolved)
             return RunReport.Ran(name, parameters.of(resolved), capture.lines, outcome)
         } catch (e: CancellationException) {

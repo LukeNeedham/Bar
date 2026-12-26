@@ -36,6 +36,16 @@ import com.lukeneedham.bar.voice.llm.LlmClient
 import com.lukeneedham.bar.voice.llm.LlmRoute
 import com.lukeneedham.bar.voice.notes.Note
 import com.lukeneedham.bar.voice.notes.NoteRepository
+import com.lukeneedham.bar.voice.wishlist.WishlistAnswerParser
+import com.lukeneedham.bar.voice.wishlist.WishlistApp
+import com.lukeneedham.bar.voice.wishlist.WishlistAppMatcher
+import com.lukeneedham.bar.voice.wishlist.WishlistApps
+import com.lukeneedham.bar.voice.wishlist.WishlistFlow
+import com.lukeneedham.bar.voice.wishlist.WishlistGateway
+import com.lukeneedham.bar.voice.wishlist.WishlistItemWriter
+import com.lukeneedham.bar.voice.wishlist.WishlistLauncher
+import com.lukeneedham.common.wishlist.WishlistRequest
+import com.lukeneedham.common.wishlist.WishlistRequestStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -61,10 +71,14 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val recorder = FakeRecorder()
     val signal = FakeSignal()
     val llm = FakeLlm()
+    val wishlistApps = FakeWishlistApps()
+    val gateway = FakeWishlistGateway()
+    val wishlistLauncher = FakeWishlistLauncher()
 
     val speechHints: SpeechHints
     val controller: BikeModeController
     val session: VoiceSession
+    val wishlist: WishlistFlow
 
     init {
         val player = FakePlayer()
@@ -74,7 +88,11 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser())
         val executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
-        session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), hints, executor, scope)
+        wishlist = WishlistFlow(
+            wishlistApps, WishlistAppMatcher(), WishlistItemWriter(llm), gateway, wishlistLauncher, WishlistAnswerParser(), speaker,
+            pollMillis = 10, maxPolls = 3,
+        )
+        session = VoiceSession(speech, speaker, focus, recorder, contacts, messages, ConfirmationParser(), IntentParser(), hints, executor, wishlist, scope)
         controller = BikeModeController(
             speech = speech,
             recorder = recorder,
@@ -91,6 +109,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
             contacts = contacts,
             messages = messages,
             songs = songs,
+            wishlist = wishlist,
             scope = scope,
         )
     }
@@ -325,11 +344,76 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         }
         var route: LlmRoute = LlmRoute.Reply("It is sunny.")
 
-        override suspend fun complete(system: String, text: String): String? = null
+        /** What a plain question ([complete]) answers with, and what it was asked. */
+        var completion: String? = null
+        val completed = mutableListOf<String>()
+
+        override suspend fun complete(system: String, text: String): String? {
+            completed += text
+            return completion
+        }
 
         override suspend fun route(transcript: String): LlmRoute {
             routed += transcript
             return route
+        }
+    }
+
+    class FakeWishlistApps(
+        var apps: List<WishlistApp>? = listOf(
+            WishlistApp("LyricTutor", "LukeNeedham/LyricTutor"),
+            WishlistApp("FlagTutor", "LukeNeedham/FlagTutor"),
+            WishlistApp("LT Companion", "LukeNeedham/LT-Companion"),
+            WishlistApp("Bar", "LukeNeedham/Bar"),
+        ),
+    ) : WishlistApps {
+        override suspend fun list(): List<WishlistApp>? = apps
+    }
+
+    class FakeWishlistGateway : WishlistGateway {
+        override var available = true
+
+        /** What the requests become: [WishlistRequestStatus.Pending] stays pending for ever. */
+        var outcome = WishlistRequestStatus.Added
+        var fileName: String? = "show-the-back-button-in-pink.md"
+        var error: String? = null
+
+        /** The number of asks for the status that answer pending before [outcome] is reached. */
+        var pendingAsks = 0
+        var retries = 0
+        var submitFails = false
+        val submitted = mutableListOf<WishlistRequest>()
+        private var asks = 0
+
+        override suspend fun submit(repo: String, title: String, text: String): WishlistRequest {
+            if (submitFails) throw IllegalStateException("The outbox is full")
+            val request = WishlistRequest("id-${submitted.size}", repo, title, text, WishlistRequestStatus.Pending)
+            submitted += request
+            return request
+        }
+
+        override suspend fun status(id: String): WishlistRequest? {
+            val request = submitted.firstOrNull { it.id == id } ?: return null
+            if (asks++ < pendingAsks) return request.copy(error = "Waiting to reach AppHub")
+            return when (outcome) {
+                WishlistRequestStatus.Added -> request.copy(status = outcome, fileName = fileName)
+                WishlistRequestStatus.Failed -> request.copy(status = outcome, error = error)
+                WishlistRequestStatus.Pending -> request.copy(error = "Waiting to reach AppHub")
+            }
+        }
+
+        override suspend fun retryQueued() {
+            retries++
+        }
+    }
+
+    class FakeWishlistLauncher : WishlistLauncher {
+        var opens = true
+        val started = mutableListOf<Pair<String, String>>()
+
+        override fun start(url: String, prompt: String): Boolean {
+            started += url to prompt
+            return opens
         }
     }
 }

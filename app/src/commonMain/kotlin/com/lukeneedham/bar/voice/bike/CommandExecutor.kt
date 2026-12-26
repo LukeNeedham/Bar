@@ -200,6 +200,8 @@ class CommandExecutor(
         }
         // The controller records the message itself
         is VoiceCommand.SendSignalVoice -> ExecutionOutcome.Done
+        // The controller or the session starts the wishlist flow itself, which listens on
+        is VoiceCommand.AddWishlistItem -> ExecutionOutcome.Done
     }
 
     /** Lets the music come back first (it resumes when the focus is given back), then acts on it. */

@@ -2,6 +2,8 @@ package com.lukeneedham.bar.voice.ui
 
 import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.command_add_wishlist_item_description
+import com.lukeneedham.bar.generated.resources.command_add_wishlist_item_title
 import com.lukeneedham.bar.generated.resources.command_list_alarms_description
 import com.lukeneedham.bar.generated.resources.command_list_alarms_title
 import com.lukeneedham.bar.generated.resources.command_show_alarms_description
@@ -67,6 +69,7 @@ internal fun CommandAction.titleResource(): StringResource = when (this) {
     CommandAction.openApp -> Res.string.command_open_app_title
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_title
     CommandAction.makeNote -> Res.string.command_make_note_title
+    CommandAction.addWishlistItem -> Res.string.command_add_wishlist_item_title
     CommandAction.setTimer -> Res.string.command_set_timer_title
     CommandAction.setAlarm -> Res.string.command_set_alarm_title
     CommandAction.cancelTimer -> Res.string.command_cancel_timer_title
@@ -94,6 +97,7 @@ internal fun CommandAction.descriptionResource(): StringResource = when (this) {
     CommandAction.openApp -> Res.string.command_open_app_description
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_description
     CommandAction.makeNote -> Res.string.command_make_note_description
+    CommandAction.addWishlistItem -> Res.string.command_add_wishlist_item_description
     CommandAction.setTimer -> Res.string.command_set_timer_description
     CommandAction.setAlarm -> Res.string.command_set_alarm_description
     CommandAction.cancelTimer -> Res.string.command_cancel_timer_description

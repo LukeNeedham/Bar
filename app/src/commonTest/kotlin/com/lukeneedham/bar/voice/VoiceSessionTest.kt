@@ -183,4 +183,75 @@ class VoiceSessionTest {
         settle()
         assertEquals(listOf("pause"), rig.music.calls)
     }
+
+    @Test
+    fun aWishlistItemIsDictatedAddedAndTheQuestionIsAnsweredByTheNextListening() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.session.onMicTap()
+        rig.speech.result.complete("New wishlist item for Lyric Tutor")
+        settle()
+
+        // It listens at once for the item, which the next tap ends
+        assertEquals(VoiceSessionState.Listening, rig.session.state.value)
+        assertEquals(listOf(Phrase.WishlistDictate), rig.speaker.said)
+        assertTrue(rig.focus.isHeld)
+
+        rig.session.onMicTap()
+        rig.speech.result.complete("I want it to show the back button in pink")
+        settle()
+
+        assertEquals(VoiceSessionState.Idle, rig.session.state.value)
+        assertEquals("LukeNeedham/LyricTutor", rig.gateway.submitted.single().repo)
+        assertEquals(listOf(Phrase.WishlistDictate, Phrase.WishlistAdded), rig.speaker.said)
+        assertTrue(rig.wishlist.hasPending)
+
+        // The question is still there to be answered, whatever became of its words in the bar
+        rig.session.onMicTap()
+        assertTrue(rig.speech.startedWith.last().isEmpty())
+        rig.speech.result.complete("yes")
+        settle()
+
+        assertEquals(1, rig.wishlistLauncher.started.size)
+        assertEquals(Phrase.WishlistStarting, rig.speaker.said.last())
+        assertEquals(VoiceSessionState.Idle, rig.session.state.value)
+        assertFalse(rig.wishlist.hasPending)
+    }
+
+    @Test
+    fun anItemSaidWithTheAppNameIsAddedAtOnce() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.session.onMicTap()
+        rig.speech.result.complete("New wishlist item for Lyric Tutor, I want it to show the back button in pink")
+        settle()
+
+        assertEquals(VoiceSessionState.Idle, rig.session.state.value)
+        assertEquals("i want it to show the back button in pink", rig.gateway.submitted.single().text)
+        assertEquals(listOf(Phrase.WishlistAdded), rig.speaker.said)
+    }
+
+    @Test
+    fun theLanguageModelCanAddAWishlistItemToo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.llm.route = LlmRoute.ToolCall("add_wishlist_item", """{"app":"Flag Tutor","text":"a dark mode"}""")
+        rig.session.onMicTap()
+        rig.speech.result.complete("put a dark mode on my flag app")
+        settle()
+
+        assertEquals("LukeNeedham/FlagTutor", rig.gateway.submitted.single().repo)
+        assertEquals("a dark mode", rig.gateway.submitted.single().text)
+    }
+
+    @Test
+    fun cancellingDropsAWishlistItemThatWaitsForItsWords() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.session.onMicTap()
+        rig.speech.result.complete("New wishlist item for Lyric Tutor")
+        settle()
+        assertTrue(rig.wishlist.hasPending)
+
+        rig.session.cancel()
+
+        assertFalse(rig.wishlist.hasPending)
+        assertEquals(VoiceSessionState.Idle, rig.session.state.value)
+    }
 }

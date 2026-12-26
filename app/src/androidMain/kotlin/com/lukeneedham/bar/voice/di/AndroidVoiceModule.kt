@@ -20,6 +20,8 @@ import com.lukeneedham.bar.voice.notes.NoteRepository
 import com.lukeneedham.bar.voice.permission.PermissionsGateway
 import com.lukeneedham.bar.voice.platform.AccessibilityFieldInserter
 import com.lukeneedham.bar.voice.platform.AndroidAppLauncher
+import com.lukeneedham.bar.voice.platform.AndroidWishlistLauncher
+import com.lukeneedham.bar.voice.wishlist.WishlistLauncher
 import com.lukeneedham.bar.voice.platform.AndroidAudioFocus
 import com.lukeneedham.bar.voice.platform.AndroidClipPlayer
 import com.lukeneedham.bar.voice.tts.AudioCache
@@ -134,6 +136,7 @@ object AndroidVoiceModule {
         single<SpotifyAccount> { get<AndroidSpotifyAccount>() }
         single<MusicController> { AndroidMusicController(androidContext(), get()) }
         single<AppLauncher> { AndroidAppLauncher(androidContext()) }
+        single<WishlistLauncher> { AndroidWishlistLauncher(androidContext()) }
         single<ClockLauncher> { AndroidClockLauncher(androidContext()) }
         single<NavigationLauncher> { AndroidNavigationLauncher(androidContext()) }
         single<PermissionsGateway> { AndroidPermissionsGateway(androidContext()) }
