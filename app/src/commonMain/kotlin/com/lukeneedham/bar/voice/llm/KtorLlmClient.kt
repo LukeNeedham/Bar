@@ -3,6 +3,7 @@ package com.lukeneedham.bar.voice.llm
 import com.lukeneedham.bar.voice.models.ModelRepository
 import com.lukeneedham.bar.voice.models.ModelResolver
 import com.lukeneedham.bar.voice.chat.ChatRole
+import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.chat.ConversationRecorder
 import com.lukeneedham.common.logger.Logger
 import io.ktor.client.HttpClient
@@ -24,9 +25,10 @@ class KtorLlmClient(
     private val models: ModelRepository,
     private val conversation: Conversation,
     private val recorder: ConversationRecorder,
+    private val settings: SettingsRepository,
 ) : LlmClient {
 
-    override suspend fun route(transcript: String): LlmRoute = when (val reply = send(conversation.messages(LlmPrompts.routing, transcript), maxTokens, VoiceTools.definitions, timeoutMs)) {
+    override suspend fun route(transcript: String): LlmRoute = when (val reply = send(conversation.messages(LlmPrompts.effective(settings.load().llmPrompt), transcript), maxTokens, VoiceTools.definitions, timeoutMs)) {
         is Sent.Response -> reply.body.toRoute()?.also { route -> remember(transcript, route) } ?: LlmRoute.Failed
         Sent.NotConfigured -> LlmRoute.NotConfigured
         Sent.Failed -> LlmRoute.Failed

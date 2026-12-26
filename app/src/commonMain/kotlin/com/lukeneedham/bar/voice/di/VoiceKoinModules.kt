@@ -111,7 +111,7 @@ object VoiceKoinModules {
         single<ActiveVoice> { ModelsActiveVoice(get()) }
         single<SpeechSynthesizer>(named(KoinQualifier.uncachedSynthesizer)) { RoutingSpeechSynthesizer.create(get()) }
         single<SpeechSynthesizer> { CachingSpeechSynthesizer(get(named(KoinQualifier.uncachedSynthesizer)), get()) }
-        single<LlmClient> { KtorLlmClient(get(), get(), get(), get()) }
+        single<LlmClient> { KtorLlmClient(get(), get(), get(), get(), get()) }
     }
 
     private val pages = module {

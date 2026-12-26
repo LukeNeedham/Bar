@@ -18,4 +18,6 @@ data class BikeSettings(
     val dictationMode: DictationMode = DictationMode.Informal,
     /** The instructions for the language model, for each mode that has its own; a mode with none (or an empty text) uses `DictationMode.defaultPrompt`. */
     val dictationStylePrompts: Map<DictationMode, String> = emptyMap(),
+    /** The rules the language model is given in every conversation (see `LlmPrompts`); empty uses the ones that ship with the app. */
+    val llmPrompt: String = "",
 )

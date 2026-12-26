@@ -58,6 +58,8 @@ import com.lukeneedham.bar.voice.ui.components.SpeechUsageCard
 import com.lukeneedham.bar.voice.ui.components.AppTextField
 import com.lukeneedham.bar.voice.ui.components.PermissionRow
 import com.lukeneedham.bar.ui.theme.AppTheme
+import com.lukeneedham.bar.voice.llm.LlmPrompts
+import com.lukeneedham.bar.voice.ui.components.LlmRulesSection
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -188,6 +190,13 @@ internal fun VoiceSettingsPageContent(
                 onClick = { onSettingsChange(settings.copy(dictationStylePrompts = settings.dictationStylePrompts - mode)) },
             )
         }
+
+        LlmRulesSection(
+            rules = LlmPrompts.effective(settings.llmPrompt),
+            // A text equal to the shipped one is not kept as an override, so that better shipped rules in a later build are used.
+            onRulesChange = { text -> onSettingsChange(settings.copy(llmPrompt = if (text == LlmPrompts.routing) "" else text)) },
+            onReset = { onSettingsChange(settings.copy(llmPrompt = "")) },
+        )
 
         SectionTitle(stringResource(Res.string.settings_aliases))
         BasicText(
