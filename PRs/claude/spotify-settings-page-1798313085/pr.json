@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj256xQLmBpjn51FHdhz",
+  "description": "All the Spotify settings now live on their own page, **Spotify**, opened with a new button on the home page of the Settings app (the Voice commands page no longer has a Spotify section).\n\n- New `SpotifySettingsPage` (route `Route.SpotifySettings`) with its own `SpotifySettingsViewModel`: the client ID, the **Connect Spotify** sign in (the search), the *Connected* line, and **Allow Bar in Spotify** (Allow now / Allow in 10 seconds). Only the client ID is saved from there, so the rest of the settings is not overwritten.\n- New small composables, each with previews: `SpotifyAccountSection` and the existing `SpotifyAllowSection`; `PageTitleBar` gives the page a back arrow.\n- `VoiceSettingsViewModel` and its page lose everything about Spotify; the spoken \"Spotify is not connected\" now points to the Spotify settings.\n- README screenshot added for the page; docs and `readme.yml` say where the settings are.\n\nNot verified: nothing was built or run on a phone by the author; CI is the first compile.",
+  "testing": [
+    "Open the Settings app: the home page has a Spotify button under Models. Tap it.",
+    "The Spotify page shows the client ID field, Connect Spotify and Allow Bar in Spotify; the back arrow returns to the home page.",
+    "Change the client ID, go back and open the page again: the new client ID is still there.",
+    "Press Connect Spotify and sign in: coming back to the page says Spotify is connected.",
+    "Press Allow in 10 seconds, open Spotify and leave it in front: the result card says Connected (or asks to allow Bar first).",
+    "Open Voice commands and Bike Mode: it no longer has a Spotify section, and the other settings still save."
+  ]
+}
