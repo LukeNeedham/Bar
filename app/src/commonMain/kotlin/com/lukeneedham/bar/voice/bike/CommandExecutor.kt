@@ -76,7 +76,7 @@ class CommandExecutor(
         is VoiceCommand.PlaySong -> {
             focus.abandon()
             delay(focusSettleMs)
-            when (songs.play(command.query)) {
+            when (val result = songs.play(command.query)) {
                 PlayResult.Playing -> ExecutionOutcome.PlayingSong
                 PlayResult.Asked -> ExecutionOutcome.AskedWhichSong
                 PlayResult.NotConnected -> {
@@ -84,10 +84,10 @@ class CommandExecutor(
                     speaker.say(Phrase.SpotifyNotConnected)
                     ExecutionOutcome.SpotifyNotConnected
                 }
-                PlayResult.Failed -> {
+                is PlayResult.Failed -> {
                     focus.requestTransient()
                     speaker.say(Phrase.PlayFailed)
-                    ExecutionOutcome.PlayFailed
+                    ExecutionOutcome.PlayFailed(result.reason)
                 }
             }
         }

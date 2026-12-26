@@ -42,19 +42,17 @@ internal fun RunReportCard(report: RunReport, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun outcomeText(outcome: ExecutionOutcome): String = stringResource(
-    when (outcome) {
-        ExecutionOutcome.Done -> Res.string.voice_test_outcome_done
-        ExecutionOutcome.PlayingSong -> Res.string.voice_test_outcome_playing
-        ExecutionOutcome.AskedWhichSong -> Res.string.voice_test_outcome_asked
-        ExecutionOutcome.SpotifyNotConnected -> Res.string.voice_test_outcome_spotify
-        ExecutionOutcome.PlayFailed -> Res.string.voice_test_outcome_play_failed
-        ExecutionOutcome.ClockFailed -> Res.string.voice_test_outcome_clock_failed
-        ExecutionOutcome.NavigationFailed -> Res.string.voice_test_outcome_navigation_failed
-        ExecutionOutcome.AppNotFound -> Res.string.voice_test_outcome_app_not_found
-        ExecutionOutcome.NoteFailed -> Res.string.voice_test_outcome_note_failed
-    },
-)
+private fun outcomeText(outcome: ExecutionOutcome): String = when (outcome) {
+    ExecutionOutcome.Done -> stringResource(Res.string.voice_test_outcome_done)
+    ExecutionOutcome.PlayingSong -> stringResource(Res.string.voice_test_outcome_playing)
+    ExecutionOutcome.AskedWhichSong -> stringResource(Res.string.voice_test_outcome_asked)
+    ExecutionOutcome.SpotifyNotConnected -> stringResource(Res.string.voice_test_outcome_spotify)
+    is ExecutionOutcome.PlayFailed -> stringResource(Res.string.voice_test_outcome_play_failed, outcome.reason)
+    ExecutionOutcome.ClockFailed -> stringResource(Res.string.voice_test_outcome_clock_failed)
+    ExecutionOutcome.NavigationFailed -> stringResource(Res.string.voice_test_outcome_navigation_failed)
+    ExecutionOutcome.AppNotFound -> stringResource(Res.string.voice_test_outcome_app_not_found)
+    ExecutionOutcome.NoteFailed -> stringResource(Res.string.voice_test_outcome_note_failed)
+}
 
 @Preview
 @Composable
@@ -79,7 +77,9 @@ private fun PreviewAnswer() {
 @Composable
 private fun PreviewFailedOutcome() {
     AppTheme {
-        RunReportCard(RunReport.Ran("PlaySong", listOf("query" to "dog days are over"), listOf("Spotify is not connected."), ExecutionOutcome.SpotifyNotConnected), modifier = Modifier.padding(16.dp))
+        RunReportCard(RunReport.Ran("PlaySong", listOf("query" to "dog days are over"), listOf("I could not play that. Check that Spotify is open and try again."),
+            ExecutionOutcome.PlayFailed("No device to play on: Spotify answered 404 Not Found: Player command failed: No active device found, and the account lists no device (is the Spotify app open?)"),
+        ), modifier = Modifier.padding(16.dp))
     }
 }
 

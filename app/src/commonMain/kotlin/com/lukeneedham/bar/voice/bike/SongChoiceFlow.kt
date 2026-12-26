@@ -31,7 +31,7 @@ class SongChoiceFlow(
         discard()
         val candidates = when (val search = music.searchSongs(query)) {
             SongSearch.NotConnected -> return PlayResult.NotConnected
-            is SongSearch.Failed -> return PlayResult.Failed
+            is SongSearch.Failed -> return PlayResult.Failed("The search failed: ${search.reason}")
             is SongSearch.Found -> search.candidates
         }
         return when (val match = ranker.match(query, candidates)) {
@@ -47,7 +47,7 @@ class SongChoiceFlow(
 
             SongMatch.None -> {
                 Logger.w("Searched: $query. Nothing explains it, among ${candidates.size} results", tag = "BikeMode")
-                PlayResult.Failed
+                PlayResult.Failed("Nothing in the ${candidates.size} results explains what was said")
             }
         }
     }
@@ -87,7 +87,7 @@ class SongChoiceFlow(
                 speaker.say(Phrase.SpotifyNotConnected)
             }
 
-            PlayResult.Failed -> {
+            is PlayResult.Failed -> {
                 focus.requestTransient()
                 speaker.say(Phrase.PlayFailed)
             }

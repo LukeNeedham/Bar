@@ -197,7 +197,7 @@
     <string name="voice_test_outcome_playing">The song is playing.</string>
     <string name="voice_test_outcome_asked">It asked which song was meant.</string>
     <string name="voice_test_outcome_spotify">Spotify is not connected: nothing was played.</string>
-    <string name="voice_test_outcome_play_failed">The song could not be played.</string>
+    <string name="voice_test_outcome_play_failed">The song could not be played: %1$s</string>
     <string name="voice_test_outcome_clock_failed">The clock app did not do it.</string>
     <string name="voice_test_outcome_navigation_failed">Navigation could not be started.</string>
     <string name="voice_test_outcome_app_not_found">No app with that name was found.</string>

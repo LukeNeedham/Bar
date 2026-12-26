@@ -14,6 +14,7 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
@@ -80,13 +81,13 @@ class SpotifyWebApi(
         return try {
             withTimeoutOrNull(timeoutMs) { playCandidate(candidate) } ?: run {
                 Logger.w("Spotify timed out", tag = "BikeMode")
-                PlayResult.Failed
+                PlayResult.Failed("Timed out after ${timeoutMs / 1000} s")
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Logger.e("Spotify play failed", e, tag = "BikeMode")
-            PlayResult.Failed
+            PlayResult.Failed("${e::class.simpleName}: ${e.message}")
         }
     }
 
@@ -126,12 +127,26 @@ class SpotifyWebApi(
         // 404: no device is active right now, pick the phone from the devices that are signed in
         val deviceId = findDevice(token)
         if (deviceId == null) {
-            Logger.w("Spotify has no device to play on (answered ${first.status})", tag = "BikeMode")
-            return PlayResult.Failed
+            val answer = answerOf(first)
+            Logger.w("Spotify has no device to play on (answered $answer)", tag = "BikeMode")
+            return PlayResult.Failed("No device to play on: Spotify answered $answer, and the account lists no device (is the Spotify app open?)")
         }
         val second = putPlay(token, request, deviceId)
-        if (!second.status.isSuccess()) Logger.w("Spotify play answered ${second.status}", tag = "BikeMode")
-        return if (second.status.isSuccess()) PlayResult.Playing else PlayResult.Failed
+        if (second.status.isSuccess()) return PlayResult.Playing
+        val answer = answerOf(second)
+        Logger.w("Spotify play answered $answer", tag = "BikeMode")
+        return PlayResult.Failed("Spotify refused to play: $answer")
+    }
+
+    /** "403 Forbidden: Player command failed: Premium required": the status, and the message that Spotify gives with it. */
+    private suspend fun answerOf(response: HttpResponse): String {
+        val message = try {
+            response.bodyAsText().let { body -> Regex("\"message\"\\s*:\\s*\"([^\"]*)\"").find(body)?.groupValues?.get(1) ?: body.take(160) }
+        } catch (e: Exception) {
+            ""
+        }
+        val status = "${response.status.value} ${response.status.description}"
+        return if (message.isBlank()) status else "$status: $message"
     }
 
     private suspend fun putPlay(token: String, request: SpotifyPlayRequestDto, deviceId: String?): HttpResponse =
