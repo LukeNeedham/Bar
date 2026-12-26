@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.voice.ui
 
 import com.lukeneedham.bar.voice.bike.IntentTrace
+import com.lukeneedham.bar.voice.bike.RunReport
 import com.lukeneedham.bar.voice.songs.SongRankingReport
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
 
@@ -22,5 +23,7 @@ sealed interface VoiceTestOutcome {
         val trace: IntentTrace,
         val parameters: List<Pair<String, String>>,
         val ranking: SongRankingReport? = null,
+        /** What came of carrying the command out; null while it has not been, or when the switch was off. */
+        val run: RunReport? = null,
     ) : VoiceTestOutcome
 }

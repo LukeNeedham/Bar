@@ -126,4 +126,52 @@ class ModelResolverTest {
         assertEquals("m", fresh.activeLanguageId)
         assertEquals("m", fresh.withModel(ModelEntry("n", "Other", ModelJob.LanguageModel, "x")).activeLanguageId)
     }
+
+    private val voices = ModelsState(
+        accounts = listOf(
+            ModelAccount("openai", "OpenAI", ProviderKind.OpenAi, apiKey = " sk "),
+            ModelAccount("eleven", "Eleven", ProviderKind.ElevenLabs, apiKey = "xi"),
+            ModelAccount("nokey", "No key", ProviderKind.ElevenLabs),
+            ModelAccount("groq", "Groq", ProviderKind.Groq, apiKey = "gk"),
+        ),
+        models = listOf(
+            ModelEntry("openai-voice", "Coral", ModelJob.Voice, "openai"),
+            ModelEntry("eleven-voice", "Rachel", ModelJob.Voice, "eleven", modelName = "eleven_multilingual_v2", voiceName = " abc "),
+            ModelEntry("nokey-voice", "Quiet", ModelJob.Voice, "nokey"),
+            ModelEntry("groq-voice", "Wrong", ModelJob.Voice, "groq"),
+            ModelEntry("openai-chat", "Chat", ModelJob.LanguageModel, "openai"),
+        ),
+    )
+
+    @Test
+    fun thePhonesOwnVoiceIsNoCloudVoice() {
+        assertNull(ModelResolver.voice(voices))
+    }
+
+    @Test
+    fun theActiveVoiceModelFillsInTheDefaultsOfItsProvider() {
+        val selection = ModelResolver.voice(voices.withActive(ModelJob.Voice, "openai-voice"))!!
+        assertEquals(com.lukeneedham.bar.voice.tts.VoiceProvider.OpenAi, selection.provider)
+        assertEquals("https://api.openai.com/v1", selection.baseUrl)
+        assertEquals("sk", selection.apiKey)
+        assertEquals("gpt-4o-mini-tts", selection.model)
+        assertEquals("coral", selection.voice)
+    }
+
+    @Test
+    fun anElevenLabsVoiceKeepsItsModelAndVoiceId() {
+        val selection = ModelResolver.voice(voices.withActive(ModelJob.Voice, "eleven-voice"))!!
+        assertEquals(com.lukeneedham.bar.voice.tts.VoiceProvider.ElevenLabs, selection.provider)
+        assertEquals("https://api.elevenlabs.io/v1", selection.baseUrl)
+        assertEquals("eleven_multilingual_v2", selection.model)
+        assertEquals("abc", selection.voice)
+    }
+
+    @Test
+    fun aVoiceWithNoKeyOrNoVoiceJobFallsBackToThePhone() {
+        assertNull(ModelResolver.voice(voices.withActive(ModelJob.Voice, "nokey-voice")))
+        assertNull(ModelResolver.voice(voices.withActive(ModelJob.Voice, "groq-voice")))
+        assertNull(ModelResolver.voice(voices.withActive(ModelJob.Voice, "openai-chat")))
+        assertNull(ModelResolver.voice(voices.withActive(ModelJob.Voice, "gone")))
+    }
 }

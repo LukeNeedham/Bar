@@ -27,6 +27,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             whisperLanguage = preferences[whisperLanguageKey].orEmpty(),
             dictationMode = enumOf(preferences[dictationModeKey], DictationMode.Informal),
             dictationStylePrompts = DictationMode.entries.associateWith { preferences[promptKey(it)].orEmpty() }.filterValues { it.isNotEmpty() },
+            llmPrompt = preferences[llmPromptKey].orEmpty(),
         )
     }
 
@@ -38,6 +39,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             it[whisperLanguageKey] = settings.whisperLanguage
             it[dictationModeKey] = settings.dictationMode.name
             DictationMode.entries.forEach { mode -> it[promptKey(mode)] = settings.dictationStylePrompts[mode].orEmpty() }
+            it[llmPromptKey] = settings.llmPrompt
         }
     }
 
@@ -50,6 +52,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val micSourceKey = stringPreferencesKey("mic_source")
         val whisperLanguageKey = stringPreferencesKey("whisper_language")
         val dictationModeKey = stringPreferencesKey("dictation_mode")
+        val llmPromptKey = stringPreferencesKey("llm_prompt")
         fun promptKey(mode: DictationMode) = stringPreferencesKey("dictation_style_prompt_${mode.name}")
     }
 }

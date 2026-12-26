@@ -3,6 +3,7 @@ package com.lukeneedham.bar.voice.llm
 import com.lukeneedham.bar.voice.models.ModelRepository
 import com.lukeneedham.bar.voice.models.ModelResolver
 import com.lukeneedham.bar.voice.chat.ChatRole
+import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.chat.ConversationRecorder
 import com.lukeneedham.common.logger.Logger
 import io.ktor.client.HttpClient
@@ -24,9 +25,10 @@ class KtorLlmClient(
     private val models: ModelRepository,
     private val conversation: Conversation,
     private val recorder: ConversationRecorder,
+    private val settings: SettingsRepository,
 ) : LlmClient {
 
-    override suspend fun route(transcript: String): LlmRoute = when (val reply = send(conversation.messages(routingPrompt, transcript), maxTokens, VoiceTools.definitions, timeoutMs)) {
+    override suspend fun route(transcript: String): LlmRoute = when (val reply = send(conversation.messages(LlmPrompts.effective(settings.load().llmPrompt), transcript), maxTokens, VoiceTools.definitions, timeoutMs)) {
         is Sent.Response -> reply.body.toRoute()?.also { route -> remember(transcript, route) } ?: LlmRoute.Failed
         Sent.NotConfigured -> LlmRoute.NotConfigured
         Sent.Failed -> LlmRoute.Failed
@@ -107,9 +109,5 @@ class KtorLlmClient(
 
         /** The tidied text is about as long as the transcript (a token is at least a character or two): room for it and a margin. */
         fun tidyMaxTokens(text: String): Int = text.length + 100
-        const val routingPrompt = "You are the voice assistant of a cyclist who speaks to a phone through earphones. The text is what a speech " +
-            "recognizer heard, so a word may be wrong. If the request asks for something that one of your tools does, call that tool, once, " +
-            "with the arguments filled in from the request. Otherwise answer in one to three short plain sentences that sound natural when " +
-            "spoken aloud, with no lists, markdown or symbols."
     }
 }

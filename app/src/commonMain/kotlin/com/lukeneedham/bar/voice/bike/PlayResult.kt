@@ -1,15 +1,15 @@
 package com.lukeneedham.bar.voice.bike
 
 /** What came of asking the music app to play a search. */
-enum class PlayResult {
-    Playing,
+sealed interface PlayResult {
+    data object Playing : PlayResult
 
     /** Spotify is not connected in the settings yet. */
-    NotConnected,
+    data object NotConnected : PlayResult
 
-    /** Nothing found, no device to play on, or Spotify could not be reached. */
-    Failed,
+    /** Nothing found, no device to play on, a refusal, or Spotify could not be reached: [reason] says which, for the logs and the voice test page. */
+    data class Failed(val reason: String) : PlayResult
 
     /** Bar is not sure which song was meant and asked the rider, who is to answer next. */
-    Asked,
+    data object Asked : PlayResult
 }

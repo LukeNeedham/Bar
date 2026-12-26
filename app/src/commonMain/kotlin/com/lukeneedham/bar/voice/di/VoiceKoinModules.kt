@@ -6,7 +6,10 @@ import com.lukeneedham.bar.voice.dictation.DictationSession
 import com.lukeneedham.bar.voice.bike.BikeModeController
 import com.lukeneedham.bar.voice.bike.CaptionBoard
 import com.lukeneedham.bar.voice.bike.CaptionSpeaker
+import com.lukeneedham.bar.voice.bike.CapturingSpeaker
 import com.lukeneedham.bar.voice.bike.CommandExecutor
+import com.lukeneedham.bar.voice.bike.CommandRunner
+import com.lukeneedham.bar.voice.bike.ManualCommandRunner
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
@@ -47,6 +50,11 @@ import com.lukeneedham.bar.voice.wishlist.WishlistApps
 import com.lukeneedham.bar.voice.wishlist.WishlistFlow
 import com.lukeneedham.bar.voice.wishlist.WishlistGateway
 import com.lukeneedham.bar.voice.wishlist.WishlistItemWriter
+import com.lukeneedham.bar.voice.tts.ActiveVoice
+import com.lukeneedham.bar.voice.tts.CachingSpeechSynthesizer
+import com.lukeneedham.bar.voice.tts.ModelsActiveVoice
+import com.lukeneedham.bar.voice.tts.RoutingSpeechSynthesizer
+import com.lukeneedham.bar.voice.tts.SpeechSynthesizer
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -82,6 +90,14 @@ object VoiceKoinModules {
         singleOf(::BikeModeController)
         single { CaptionBoard(get()) }
         single<Speaker>(named(KoinQualifier.captionSpeaker)) { CaptionSpeaker(get()) }
+        single { CapturingSpeaker() }
+        single(named(KoinQualifier.capturingExecutor)) {
+            CommandExecutor(
+                get(), get(), get(), get(), get(), get<CapturingSpeaker>(), get(), get(), get(), get(), get(),
+                SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false),
+            )
+        }
+        single<CommandRunner> { ManualCommandRunner(get(named(KoinQualifier.capturingExecutor)), get(), get(), get(), get()) }
         single(named(KoinQualifier.commandExecutor)) {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),
@@ -110,14 +126,17 @@ object VoiceKoinModules {
         single { DictationSession(get(named(KoinQualifier.dictationSpeech)), get(), get(), get(), get()) }
         single { Conversation() }
         single { ConversationRecorder(get(), get()) }
-        single<LlmClient> { KtorLlmClient(get(), get(), get(), get()) }
+        single<ActiveVoice> { ModelsActiveVoice(get()) }
+        single<SpeechSynthesizer>(named(KoinQualifier.uncachedSynthesizer)) { RoutingSpeechSynthesizer.create(get()) }
+        single<SpeechSynthesizer> { CachingSpeechSynthesizer(get(named(KoinQualifier.uncachedSynthesizer)), get()) }
+        single<LlmClient> { KtorLlmClient(get(), get(), get(), get(), get()) }
     }
 
     private val pages = module {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::ModelsViewModel)
         viewModel { params -> AccountViewModel(params.getOrNull(), get()) }
-        viewModel { params -> ModelViewModel(params.getOrNull(), get()) }
+        viewModel { params -> ModelViewModel(params.get<String>(), get(), get(named(KoinQualifier.uncachedSynthesizer)), get()) }
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
         viewModelOf(::VoiceTestViewModel)

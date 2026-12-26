@@ -25,4 +25,13 @@ object KoinQualifier {
 
     /** The wishlist flow of Command, which uses the caption speaker. */
     const val commandWishlist = "commandWishlist"
+
+    /** The phone's own voice, which the cloud voice falls back to. */
+    const val phoneSpeaker = "phoneSpeaker"
+
+    /** The cloud voice without the cache of the clips: the sample of the model page always asks the provider. */
+    const val uncachedSynthesizer = "uncachedSynthesizer"
+
+    /** The command executor of the voice test page: it makes no sound, keeps what it would say, and never asks a follow-up question. */
+    const val capturingExecutor = "capturingExecutor"
 }
