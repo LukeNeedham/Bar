@@ -1,0 +1,8 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj236hyEkLvHczHFMoyT",
+  "description": "Feedback: the Settings page had too much explanatory text. Removed the intro paragraph and the hint paragraphs above the Voice commands, Models and App nicknames buttons (the button labels already say what they open), and shortened the restricted-settings hint to one line. Removed the now unused strings.",
+  "testing": [
+    "Open Settings and check that the page shows only the title, the two permission rows, one short line about the greyed-out accessibility switch with Open app info, and the Voice commands and Bike Mode, Models and App nicknames buttons, with no long paragraphs."
+  ]
+}

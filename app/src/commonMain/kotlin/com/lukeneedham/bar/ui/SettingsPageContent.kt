@@ -22,13 +22,9 @@ import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.app_info_open
 import com.lukeneedham.bar.generated.resources.restricted_hint
-import com.lukeneedham.bar.generated.resources.settings_hint
-import com.lukeneedham.bar.generated.resources.settings_models_hint
 import com.lukeneedham.bar.generated.resources.settings_models_open
-import com.lukeneedham.bar.generated.resources.settings_nicknames_hint
 import com.lukeneedham.bar.generated.resources.settings_nicknames_open
 import com.lukeneedham.bar.generated.resources.settings_title
-import com.lukeneedham.bar.generated.resources.settings_voice_hint
 import com.lukeneedham.bar.generated.resources.settings_voice_open
 import com.lukeneedham.bar.generated.resources.status_accessibility_title
 import com.lukeneedham.bar.generated.resources.status_off
@@ -72,10 +68,6 @@ internal fun SettingsPageContent(
                 fontWeight = FontWeight.SemiBold,
             ),
         )
-        BasicText(
-            text = stringResource(Res.string.settings_hint),
-            style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp),
-        )
         PermissionRow(
             title = stringResource(Res.string.status_accessibility_title),
             isOk = state.isAccessibilityOk,
@@ -92,20 +84,8 @@ internal fun SettingsPageContent(
             isOk = state.isUsageAccessOk,
             onOpen = onOpenUsageAccess,
         )
-        BasicText(
-            text = stringResource(Res.string.settings_voice_hint),
-            style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp),
-        )
         AppButton(text = stringResource(Res.string.settings_voice_open), onClick = onOpenVoiceSettings)
-        BasicText(
-            text = stringResource(Res.string.settings_models_hint),
-            style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp),
-        )
         AppButton(text = stringResource(Res.string.settings_models_open), onClick = onOpenModels)
-        BasicText(
-            text = stringResource(Res.string.settings_nicknames_hint),
-            style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp),
-        )
         AppButton(text = stringResource(Res.string.settings_nicknames_open), onClick = onOpenNicknames)
         // Draws nothing unless debugging is on, so it stays in the layout for release builds
         if (state.isDebugEnabled) DebugButton(onClick = onOpenDebug)
