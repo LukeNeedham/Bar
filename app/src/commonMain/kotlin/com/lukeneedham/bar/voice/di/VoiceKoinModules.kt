@@ -41,6 +41,7 @@ import com.lukeneedham.bar.voice.ui.ConversationsViewModel
 import com.lukeneedham.bar.voice.ui.NotesViewModel
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
+import com.lukeneedham.bar.voice.ui.SpotifySettingsViewModel
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import com.lukeneedham.bar.voice.wishlist.AppHubWishlistGateway
 import com.lukeneedham.bar.voice.wishlist.KtorWishlistApps
@@ -134,6 +135,7 @@ object VoiceKoinModules {
 
     private val pages = module {
         viewModelOf(::VoiceSettingsViewModel)
+        viewModelOf(::SpotifySettingsViewModel)
         viewModelOf(::ModelsViewModel)
         viewModel { params -> AccountViewModel(params.getOrNull(), get()) }
         viewModel { params -> ModelViewModel(params.get<String>(), get(), get(named(KoinQualifier.uncachedSynthesizer)), get()) }

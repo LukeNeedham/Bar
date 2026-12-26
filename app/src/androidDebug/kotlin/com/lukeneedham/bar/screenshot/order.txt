@@ -1,5 +1,6 @@
 SettingsPage
 ModelsPage
+SpotifySettingsPage
 AccountPage
 ModelPage
 VoiceSettingsPage

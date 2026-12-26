@@ -2,9 +2,6 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.permission.Permission
 import com.lukeneedham.bar.voice.permission.PermissionsGateway
-import com.lukeneedham.bar.voice.spotify.RemoteResult
-import com.lukeneedham.bar.voice.spotify.SpotifyAccount
-import com.lukeneedham.bar.voice.spotify.SpotifyRemote
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -31,17 +28,6 @@ class VoiceSettingsViewModelTest {
         override fun openAppInfo() = Unit
     }
 
-    private class FakeSpotify : SpotifyAccount {
-        override fun startLogin(clientId: String) = clientId.isNotBlank()
-        override suspend fun isConnected() = true
-    }
-
-    private class FakeRemote : SpotifyRemote {
-        var answer: RemoteResult = RemoteResult.Connected(100)
-        override suspend fun connect() = answer
-        override suspend fun play(uri: String) = answer
-    }
-
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -55,7 +41,7 @@ class VoiceSettingsViewModelTest {
     private fun viewModel(isHeadsetConnected: Boolean = true): Pair<VoiceSettingsViewModel, BikeModeTestRig> {
         val rig = BikeModeTestRig(scope, isHeadsetConnected)
         val permissions = FakePermissions(setOf(Permission.Microphone))
-        return VoiceSettingsViewModel(rig.settings, permissions, rig.controller, FakeSpotify(), FakeRemote(), FakeSpeechUsage()) to rig
+        return VoiceSettingsViewModel(rig.settings, permissions, rig.controller, FakeSpeechUsage()) to rig
     }
 
     @Test
@@ -71,13 +57,6 @@ class VoiceSettingsViewModelTest {
         val (viewModel, _) = viewModel(isHeadsetConnected = false)
         viewModel.onStartBikeMode()
         assertTrue(viewModel.uiState.value.isHeadsetMissing)
-    }
-
-    @Test
-    fun theStateSaysWhetherSpotifyIsConnected() {
-        val (viewModel, _) = viewModel()
-        viewModel.refreshPermissions()
-        assertTrue(viewModel.uiState.value.isSpotifyConnected)
     }
 
     @Test
