@@ -15,6 +15,10 @@ sealed interface Route : NavKey {
     @Serializable
     data object BikeMode : Route
 
+    /** The Spotify client ID, the sign in for searching and letting Spotify allow Bar. */
+    @Serializable
+    data object SpotifySettings : Route
+
     /** The accounts and models, and the active model of each job. */
     @Serializable
     data object Models : Route

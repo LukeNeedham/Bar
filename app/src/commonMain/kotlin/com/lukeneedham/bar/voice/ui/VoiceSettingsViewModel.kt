@@ -7,13 +7,8 @@ import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.permission.Permission
 import com.lukeneedham.bar.voice.permission.PermissionsGateway
-import com.lukeneedham.bar.voice.spotify.RemoteResult
-import com.lukeneedham.bar.voice.spotify.SpotifyAccount
-import com.lukeneedham.bar.voice.spotify.SpotifyRemote
 import com.lukeneedham.bar.voice.usage.SpeechUsageRepository
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,8 +21,6 @@ class VoiceSettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val permissions: PermissionsGateway,
     private val bikeMode: BikeModeController,
-    private val spotify: SpotifyAccount,
-    private val spotifyRemote: SpotifyRemote,
     private val usage: SpeechUsageRepository,
 ) : ViewModel() {
 
@@ -54,43 +47,6 @@ class VoiceSettingsViewModel(
     /** The user may have granted something in the system screen: look again. */
     fun refreshPermissions() {
         _uiState.update { it.copy(permissions = permissionItems()) }
-        viewModelScope.launch {
-            val connected = spotify.isConnected()
-            _uiState.update { it.copy(isSpotifyConnected = connected) }
-        }
-    }
-
-    fun onConnectSpotify() {
-        spotify.startLogin(_uiState.value.settings.spotifyClientId)
-    }
-
-    /** Connects to the Spotify app now, so that Spotify asks to allow Bar (the first time). */
-    fun onAllowSpotifyNow() = startAllow(delaySeconds = 0)
-
-    /** The same after a countdown, to open Spotify and leave it in front first. */
-    fun onAllowSpotifyLater() = startAllow(delaySeconds = allowDelaySeconds)
-
-    private fun startAllow(delaySeconds: Int) {
-        if (_uiState.value.spotifyRemote.phase != SpotifyProbePhase.Idle) return
-        viewModelScope.launch {
-            for (left in delaySeconds downTo 1) {
-                setAllow(SpotifyProbeUiState(SpotifyProbePhase.Waiting, secondsLeft = left, result = _uiState.value.spotifyRemote.result))
-                delay(1000)
-            }
-            setAllow(SpotifyProbeUiState(SpotifyProbePhase.Playing, result = _uiState.value.spotifyRemote.result))
-            val result = try {
-                spotifyRemote.connect()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                RemoteResult.Failed("connect", e::class.simpleName.orEmpty(), e.message.orEmpty())
-            }
-            setAllow(SpotifyProbeUiState(SpotifyProbePhase.Idle, result = result))
-        }
-    }
-
-    private fun setAllow(state: SpotifyProbeUiState) {
-        _uiState.update { it.copy(spotifyRemote = state) }
     }
 
     fun onGrant(permission: Permission) {
@@ -113,8 +69,4 @@ class VoiceSettingsViewModel(
     }
 
     private fun permissionItems() = Permission.entries.map { PermissionItem(it, permissions.isGranted(it)) }
-
-    private companion object {
-        const val allowDelaySeconds = 10
-    }
 }

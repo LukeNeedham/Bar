@@ -43,11 +43,6 @@ import com.lukeneedham.bar.generated.resources.settings_conversations
 import com.lukeneedham.bar.generated.resources.settings_notes
 import com.lukeneedham.bar.generated.resources.settings_permissions_title
 import com.lukeneedham.bar.generated.resources.settings_restricted_help
-import com.lukeneedham.bar.generated.resources.settings_spotify_client_id
-import com.lukeneedham.bar.generated.resources.settings_spotify_connect
-import com.lukeneedham.bar.generated.resources.settings_spotify_connected
-import com.lukeneedham.bar.generated.resources.settings_spotify_help
-import com.lukeneedham.bar.generated.resources.settings_spotify_title
 import com.lukeneedham.bar.generated.resources.settings_start
 import com.lukeneedham.bar.generated.resources.voice_settings_title
 import com.lukeneedham.bar.voice.dictation.DictationMode
@@ -60,7 +55,6 @@ import com.lukeneedham.bar.voice.ui.components.PermissionRow
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.llm.LlmPrompts
 import com.lukeneedham.bar.voice.ui.components.LlmRulesSection
-import com.lukeneedham.bar.voice.ui.components.SpotifyAllowSection
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -75,9 +69,6 @@ internal fun VoiceSettingsPageContent(
     onStartBikeMode: () -> Unit,
     onGrant: (Permission) -> Unit,
     onOpenAppInfo: () -> Unit,
-    onConnectSpotify: () -> Unit,
-    onAllowSpotifyNow: () -> Unit,
-    onAllowSpotifyLater: () -> Unit,
     onSettingsChange: (BikeSettings) -> Unit,
     onResetUsage: () -> Unit,
 ) {
@@ -123,25 +114,6 @@ internal fun VoiceSettingsPageContent(
         state.permissions.forEach { item ->
             PermissionRow(permission = item.permission, isGranted = item.isGranted, onGrant = { onGrant(item.permission) })
         }
-
-        SectionTitle(stringResource(Res.string.settings_spotify_title))
-        BasicText(
-            text = stringResource(Res.string.settings_spotify_help),
-            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-        )
-        AppTextField(
-            label = stringResource(Res.string.settings_spotify_client_id),
-            value = settings.spotifyClientId,
-            onValueChange = { onSettingsChange(settings.copy(spotifyClientId = it)) },
-        )
-        if (state.isSpotifyConnected) {
-            BasicText(
-                text = stringResource(Res.string.settings_spotify_connected),
-                style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 15.sp, lineHeight = 20.sp),
-            )
-        }
-        AppButton(text = stringResource(Res.string.settings_spotify_connect), onClick = onConnectSpotify)
-        SpotifyAllowSection(state = state.spotifyRemote, onAllowNow = onAllowSpotifyNow, onAllowLater = onAllowSpotifyLater)
 
         SectionTitle(stringResource(Res.string.settings_whisper_title))
         BasicText(
@@ -271,9 +243,6 @@ private fun Preview() {
             onStartBikeMode = {},
             onGrant = {},
             onOpenAppInfo = {},
-            onConnectSpotify = {},
-            onAllowSpotifyNow = {},
-            onAllowSpotifyLater = {},
             onSettingsChange = {},
             onResetUsage = {},
         )

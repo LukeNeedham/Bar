@@ -8,9 +8,6 @@ data class VoiceSettingsUiState(
     val settings: BikeSettings = BikeSettings(),
     /** Bike Mode did not start because no wired headset is plugged in. */
     val isHeadsetMissing: Boolean = false,
-    val isSpotifyConnected: Boolean = false,
-    /** The check that Spotify lets Bar control it (the App Remote), which is what plays every song. */
-    val spotifyRemote: SpotifyProbeUiState = SpotifyProbeUiState(),
     /** What each speech model has been used for, per model. */
     val usage: List<SpeechUsageTotal> = emptyList(),
 )

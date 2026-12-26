@@ -38,8 +38,8 @@ the phone above, even with the screen off, but it was tested on one phone and on
    - **Redirect URIs**: `bikemode://spotify` (shared with the Web API sign in).
    - **User management**: the Spotify account has to be listed while the app is in development mode.
    - The scope `app-remote-control` has to be among the app's scopes.
-2. **Bar, Voice commands > Spotify**: paste the **client ID**, press **Connect Spotify** (the Web API sign in, for searching).
-3. **Allow Bar in Spotify** (the same section): press **Allow in 10 seconds**, open the Spotify app and leave it in front, and tap **Allow** when Spotify
+2. **Bar, Settings > Spotify**: paste the **client ID**, press **Connect Spotify** (the Web API sign in, for searching).
+3. **Allow Bar in Spotify** (the same page): press **Allow in 10 seconds**, open the Spotify app and leave it in front, and tap **Allow** when Spotify
    asks. The result card says *Connected* when it worked. Needed once per install of Bar (and again if the access is removed in Spotify's settings).
 
 ## How it is built

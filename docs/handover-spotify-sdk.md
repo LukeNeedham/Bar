@@ -15,7 +15,7 @@ Bar plays music **only** through the Spotify App Remote SDK. The Web API is kept
 | SDK implementation | `androidMain/.../voice/platform/AndroidSpotifyRemote.kt` (Koin: `AndroidVoiceModule`) |
 | Playing a song | `AndroidMusicController.play` -> `remote.play(uri)`; search stays `SpotifyWebApi.searchSongs` |
 | The AAR | `app/libs/` (+ README, licence); `app/build.gradle.kts` (`files(...)`, `libs.gson`) |
-| Allow Bar (first time) | `SpotifyAllowSection`, `VoiceSettingsViewModel.onAllowSpotifyNow/Later`, `VoiceSettingsPageContent` |
+| Spotify settings page (client ID, sign in, allow Bar) | `SpotifySettingsPage`, `SpotifySettingsViewModel`, `SpotifyAllowSection`; opened from the home Settings page |
 | Probe | `SpotifyProbeSection`, `VoiceTestViewModel.onProbePlayNow/Later`, Test voice commands page |
 | Tests | `VoiceTestViewModelTest` (probe), `VoiceSettingsViewModelTest` (fake remote) |
 
@@ -30,7 +30,7 @@ Bar plays music **only** through the Spotify App Remote SDK. The Web API is kept
 ## Manual check (do this first)
 
 1. Install the build. In Spotify's dashboard make sure the package, SHA-1 and redirect URI of the one-time setup are set.
-2. Voice commands > Spotify: client ID set, **Connect Spotify**, then **Allow in 10 seconds**, open Spotify, **Allow**. The card says *Connected*.
+2. Settings > Spotify: client ID set, **Connect Spotify**, then **Allow in 10 seconds**, open Spotify, **Allow**. The card says *Connected*.
 3. Force stop Spotify. In Command or Bike Mode say "play Dog Days Are Over by Florence and the Machine": it plays, with Spotify started by the SDK.
 4. Repeat with the screen off and Bar in the background.
 5. Before allowing (fresh install): saying a song must fail with a clear reason on the Test voice commands page ("Spotify has not allowed Bar yet...").
