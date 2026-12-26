@@ -1,7 +1,5 @@
 package com.lukeneedham.bar.voice.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,19 +9,29 @@ import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.voice_test_run_command
 import com.lukeneedham.bar.generated.resources.voice_test_run_failed
 import com.lukeneedham.bar.generated.resources.voice_test_run_not_run
-import com.lukeneedham.bar.generated.resources.voice_test_run_ran
+import com.lukeneedham.bar.generated.resources.voice_test_run_result
 import com.lukeneedham.bar.generated.resources.voice_test_run_title
 import com.lukeneedham.bar.ui.theme.AppTheme
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_app_not_found
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_asked
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_clock_failed
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_done
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_navigation_failed
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_note_failed
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_play_failed
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_playing
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_spotify
+import com.lukeneedham.bar.voice.bike.ExecutionOutcome
 import com.lukeneedham.bar.voice.bike.RunReport
 import org.jetbrains.compose.resources.stringResource
 
-/** What came of carrying out the command: the command it came to (the language model's tool call too) with its parameters, or why it was not. */
+/** What came of carrying out the command: the command it came to (the language model's tool call too) with its parameters, and what actually happened, or why it was not carried out. */
 @Composable
 internal fun RunReportCard(report: RunReport, modifier: Modifier = Modifier) {
     val rows = when (report) {
         is RunReport.Ran -> listOf(TestRow(stringResource(Res.string.voice_test_run_command), report.commandName)) +
             report.parameters.map { (name, value) -> TestRow(label = name, value = value) } +
-            TestRow(label = null, value = stringResource(Res.string.voice_test_run_ran))
+            TestRow(stringResource(Res.string.voice_test_run_result), outcomeText(report.outcome))
         is RunReport.NotRun -> listOf(
             TestRow(stringResource(Res.string.voice_test_run_command), report.commandName),
             TestRow(label = null, value = stringResource(Res.string.voice_test_run_not_run)),
@@ -33,13 +41,26 @@ internal fun RunReportCard(report: RunReport, modifier: Modifier = Modifier) {
     TestSectionCard(title = stringResource(Res.string.voice_test_run_title), rows = rows, modifier = modifier)
 }
 
+@Composable
+private fun outcomeText(outcome: ExecutionOutcome): String = stringResource(
+    when (outcome) {
+        ExecutionOutcome.Done -> Res.string.voice_test_outcome_done
+        ExecutionOutcome.PlayingSong -> Res.string.voice_test_outcome_playing
+        ExecutionOutcome.AskedWhichSong -> Res.string.voice_test_outcome_asked
+        ExecutionOutcome.SpotifyNotConnected -> Res.string.voice_test_outcome_spotify
+        ExecutionOutcome.PlayFailed -> Res.string.voice_test_outcome_play_failed
+        ExecutionOutcome.ClockFailed -> Res.string.voice_test_outcome_clock_failed
+        ExecutionOutcome.NavigationFailed -> Res.string.voice_test_outcome_navigation_failed
+        ExecutionOutcome.AppNotFound -> Res.string.voice_test_outcome_app_not_found
+        ExecutionOutcome.NoteFailed -> Res.string.voice_test_outcome_note_failed
+    },
+)
+
 @Preview
 @Composable
 private fun Preview() {
     AppTheme {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            RunReportCard(RunReport.Ran("SetTimer", listOf("seconds" to "600")))
-        }
+        RunReportCard(RunReport.Ran("SetTimer", listOf("seconds" to "600"), listOf("Timer set for ten minutes."), ExecutionOutcome.Done), modifier = Modifier.padding(16.dp))
     }
 }
 
@@ -47,7 +68,26 @@ private fun Preview() {
 @Composable
 private fun PreviewAnswer() {
     AppTheme {
-        RunReportCard(RunReport.Ran("Speak", listOf("text" to "The moon is about 384,000 kilometres away.")), modifier = Modifier.padding(16.dp))
+        RunReportCard(
+            RunReport.Ran("Speak", listOf("text" to "The moon is about 384,000 kilometres away."), listOf("The moon is about 384,000 kilometres away."), ExecutionOutcome.Done),
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewFailedOutcome() {
+    AppTheme {
+        RunReportCard(RunReport.Ran("PlaySong", listOf("query" to "dog days are over"), listOf("Spotify is not connected."), ExecutionOutcome.SpotifyNotConnected), modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewPlaying() {
+    AppTheme {
+        RunReportCard(RunReport.Ran("PlaySong", listOf("query" to "dog days are over"), emptyList(), ExecutionOutcome.PlayingSong), modifier = Modifier.padding(16.dp))
     }
 }
 

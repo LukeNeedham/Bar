@@ -16,8 +16,6 @@ data class VoiceTestUiState(
     val useHints: Boolean = true,
     /** The hints that the listening in progress, or the last one, sent to the engine: empty when the switch was off. */
     val sentHints: List<String> = emptyList(),
-    /** Whether the next listening also carries out the command and speaks the answer, as Bike Mode does. */
-    val runCommand: Boolean = false,
     /** The Spotify search of the last result is being sent again. */
     val isRetryingRanking: Boolean = false,
 )

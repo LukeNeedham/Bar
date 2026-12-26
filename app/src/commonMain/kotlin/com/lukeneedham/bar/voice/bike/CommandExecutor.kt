@@ -50,166 +50,205 @@ class CommandExecutor(
     /** The next request to the language model starts a new topic: the rider said so, or Bike Mode ended. */
     fun endConversation() = llm.newConversation()
 
-    suspend fun execute(command: VoiceCommand) {
-        when (command) {
-            VoiceCommand.PauseMusic -> {
-                // Pause while the focus is still ours, so that the player does not start again when we let go of it
-                music.pause()
-                delay(focusSettleMs)
-                focus.abandon()
-            }
-
-            VoiceCommand.ResumeMusic -> {
-                focus.abandon()
-                delay(focusSettleMs)
-                music.resume()
-            }
-
-            VoiceCommand.NextTrack -> afterFocus { music.skipToNext() }
-            VoiceCommand.PreviousTrack -> afterFocus { music.skipToPrevious() }
-            VoiceCommand.RestartTrack -> afterFocus { music.restartTrack() }
-            is VoiceCommand.VolumeUp -> afterFocus { music.volumeUp(command.steps) }
-            is VoiceCommand.VolumeDown -> afterFocus { music.volumeDown(command.steps) }
-
-            is VoiceCommand.PlaySong -> {
-                focus.abandon()
-                delay(focusSettleMs)
-                when (songs.play(command.query)) {
-                    PlayResult.Playing, PlayResult.Asked -> Unit
-                    PlayResult.NotConnected -> {
-                        focus.requestTransient()
-                        speaker.say(Phrase.SpotifyNotConnected)
-                    }
-                    PlayResult.Failed -> {
-                        focus.requestTransient()
-                        speaker.say(Phrase.PlayFailed)
-                    }
-                }
-            }
-
-            VoiceCommand.CurrentTime -> {
-                focus.requestTransient()
-                speaker.say(Phrase.CurrentTime, time.now().time.spoken())
-            }
-
-            VoiceCommand.CurrentDate -> {
-                focus.requestTransient()
-                speaker.say(Phrase.CurrentDate, time.now().date.spoken())
-            }
-
-            VoiceCommand.CurrentWeekday -> {
-                focus.requestTransient()
-                speaker.say(Phrase.CurrentWeekday, time.now().date.dayOfWeek.spoken())
-            }
-
-            is VoiceCommand.MakeNote -> makeNote(command.text)
-
-            is VoiceCommand.SetTimer -> {
-                focus.requestTransient()
-                if (clock.setTimer(command.seconds)) {
-                    speaker.say(Phrase.TimerSet, command.seconds.spokenDuration())
-                } else {
-                    speaker.say(Phrase.ClockFailed)
-                }
-            }
-
-            is VoiceCommand.SetAlarm -> {
-                focus.requestTransient()
-                val at = command.time.resolve(time.now().time)
-                if (clock.setAlarm(at.hour, at.minute)) {
-                    speaker.say(Phrase.AlarmSet, at.spokenWithPeriod())
-                } else {
-                    speaker.say(Phrase.ClockFailed)
-                }
-            }
-
-            VoiceCommand.CancelTimer -> {
-                focus.requestTransient()
-                speaker.say(if (clock.cancelTimer()) Phrase.TimerCancelled else Phrase.ClockFailed)
-            }
-
-            VoiceCommand.ListAlarms -> {
-                focus.requestTransient()
-                val next = clock.nextAlarm()
-                if (next == null) {
-                    speaker.say(Phrase.NoAlarms)
-                } else {
-                    speaker.say(Phrase.NextAlarm, next.spokenFrom(time.now()))
-                }
-            }
-
-            VoiceCommand.ShowAlarms -> {
-                focus.abandon()
-                if (clock.showAlarms()) {
-                    speaker.say(Phrase.ShowingAlarms)
-                } else {
-                    focus.requestTransient()
-                    speaker.say(Phrase.ClockFailed)
-                }
-            }
-
-            VoiceCommand.CancelAlarm -> {
-                focus.requestTransient()
-                speaker.say(if (clock.cancelAlarm()) Phrase.AlarmCancelled else Phrase.ClockFailed)
-            }
-
-            is VoiceCommand.Navigate -> navigate(command.destination)
-            is VoiceCommand.OpenApp -> openApp(command.appName)
-            is VoiceCommand.AskLlm -> execute(resolve(command))
-            VoiceCommand.NewConversation -> {
-                endConversation()
-                focus.requestTransient()
-                speaker.say(Phrase.NewConversation)
-            }
-            is VoiceCommand.Unmatched -> execute(resolve(command))
-            is VoiceCommand.Speak -> speaker.speakText(command.text)
-            is VoiceCommand.Say -> speaker.say(command.phrase)
-            is VoiceCommand.SendSignalVoice -> Unit // The controller records the message itself
+    /** Carries out [command], and says what came of it: the rider hears the answer, and the voice test page shows the outcome. */
+    suspend fun execute(command: VoiceCommand): ExecutionOutcome = when (command) {
+        VoiceCommand.PauseMusic -> {
+            // Pause while the focus is still ours, so that the player does not start again when we let go of it
+            music.pause()
+            delay(focusSettleMs)
+            focus.abandon()
+            ExecutionOutcome.Done
         }
+
+        VoiceCommand.ResumeMusic -> {
+            focus.abandon()
+            delay(focusSettleMs)
+            music.resume()
+            ExecutionOutcome.Done
+        }
+
+        VoiceCommand.NextTrack -> afterFocus { music.skipToNext() }
+        VoiceCommand.PreviousTrack -> afterFocus { music.skipToPrevious() }
+        VoiceCommand.RestartTrack -> afterFocus { music.restartTrack() }
+        is VoiceCommand.VolumeUp -> afterFocus { music.volumeUp(command.steps) }
+        is VoiceCommand.VolumeDown -> afterFocus { music.volumeDown(command.steps) }
+
+        is VoiceCommand.PlaySong -> {
+            focus.abandon()
+            delay(focusSettleMs)
+            when (songs.play(command.query)) {
+                PlayResult.Playing -> ExecutionOutcome.PlayingSong
+                PlayResult.Asked -> ExecutionOutcome.AskedWhichSong
+                PlayResult.NotConnected -> {
+                    focus.requestTransient()
+                    speaker.say(Phrase.SpotifyNotConnected)
+                    ExecutionOutcome.SpotifyNotConnected
+                }
+                PlayResult.Failed -> {
+                    focus.requestTransient()
+                    speaker.say(Phrase.PlayFailed)
+                    ExecutionOutcome.PlayFailed
+                }
+            }
+        }
+
+        VoiceCommand.CurrentTime -> {
+            focus.requestTransient()
+            speaker.say(Phrase.CurrentTime, time.now().time.spoken())
+            ExecutionOutcome.Done
+        }
+
+        VoiceCommand.CurrentDate -> {
+            focus.requestTransient()
+            speaker.say(Phrase.CurrentDate, time.now().date.spoken())
+            ExecutionOutcome.Done
+        }
+
+        VoiceCommand.CurrentWeekday -> {
+            focus.requestTransient()
+            speaker.say(Phrase.CurrentWeekday, time.now().date.dayOfWeek.spoken())
+            ExecutionOutcome.Done
+        }
+
+        is VoiceCommand.MakeNote -> makeNote(command.text)
+
+        is VoiceCommand.SetTimer -> {
+            focus.requestTransient()
+            if (clock.setTimer(command.seconds)) {
+                speaker.say(Phrase.TimerSet, command.seconds.spokenDuration())
+                ExecutionOutcome.Done
+            } else {
+                speaker.say(Phrase.ClockFailed)
+                ExecutionOutcome.ClockFailed
+            }
+        }
+
+        is VoiceCommand.SetAlarm -> {
+            focus.requestTransient()
+            val at = command.time.resolve(time.now().time)
+            if (clock.setAlarm(at.hour, at.minute)) {
+                speaker.say(Phrase.AlarmSet, at.spokenWithPeriod())
+                ExecutionOutcome.Done
+            } else {
+                speaker.say(Phrase.ClockFailed)
+                ExecutionOutcome.ClockFailed
+            }
+        }
+
+        VoiceCommand.CancelTimer -> {
+            focus.requestTransient()
+            if (clock.cancelTimer()) {
+                speaker.say(Phrase.TimerCancelled)
+                ExecutionOutcome.Done
+            } else {
+                speaker.say(Phrase.ClockFailed)
+                ExecutionOutcome.ClockFailed
+            }
+        }
+
+        VoiceCommand.ListAlarms -> {
+            focus.requestTransient()
+            val next = clock.nextAlarm()
+            if (next == null) {
+                speaker.say(Phrase.NoAlarms)
+            } else {
+                speaker.say(Phrase.NextAlarm, next.spokenFrom(time.now()))
+            }
+            ExecutionOutcome.Done
+        }
+
+        VoiceCommand.ShowAlarms -> {
+            focus.abandon()
+            if (clock.showAlarms()) {
+                speaker.say(Phrase.ShowingAlarms)
+                ExecutionOutcome.Done
+            } else {
+                focus.requestTransient()
+                speaker.say(Phrase.ClockFailed)
+                ExecutionOutcome.ClockFailed
+            }
+        }
+
+        VoiceCommand.CancelAlarm -> {
+            focus.requestTransient()
+            if (clock.cancelAlarm()) {
+                speaker.say(Phrase.AlarmCancelled)
+                ExecutionOutcome.Done
+            } else {
+                speaker.say(Phrase.ClockFailed)
+                ExecutionOutcome.ClockFailed
+            }
+        }
+
+        is VoiceCommand.Navigate -> navigate(command.destination)
+        is VoiceCommand.OpenApp -> openApp(command.appName)
+        is VoiceCommand.AskLlm -> execute(resolve(command))
+        VoiceCommand.NewConversation -> {
+            endConversation()
+            focus.requestTransient()
+            speaker.say(Phrase.NewConversation)
+            ExecutionOutcome.Done
+        }
+        is VoiceCommand.Unmatched -> execute(resolve(command))
+        is VoiceCommand.Speak -> {
+            speaker.speakText(command.text)
+            ExecutionOutcome.Done
+        }
+        is VoiceCommand.Say -> {
+            speaker.say(command.phrase)
+            ExecutionOutcome.Done
+        }
+        // The controller records the message itself
+        is VoiceCommand.SendSignalVoice -> ExecutionOutcome.Done
     }
 
     /** Lets the music come back first (it resumes when the focus is given back), then acts on it. */
-    private suspend fun afterFocus(action: suspend () -> Unit) {
+    private suspend fun afterFocus(action: suspend () -> Unit): ExecutionOutcome {
         focus.abandon()
         delay(focusSettleMs)
         action()
+        return ExecutionOutcome.Done
     }
 
-    private suspend fun navigate(spoken: String) {
+    private suspend fun navigate(spoken: String): ExecutionOutcome {
         val destination = contacts.destination(spoken)
         speaker.say(Phrase.Navigating, spoken)
         focus.abandon()
-        if (navigation.navigate(destination)) {
+        return if (navigation.navigate(destination)) {
             // Maps keeps guiding by voice from the background: the black screen comes back in front of it
             delay(mapsStartMs)
             foreground.bringToFront()
+            ExecutionOutcome.Done
         } else {
             focus.requestTransient()
             speaker.say(Phrase.NavigationFailed)
+            ExecutionOutcome.NavigationFailed
         }
     }
 
-    private suspend fun openApp(spoken: String) {
+    private suspend fun openApp(spoken: String): ExecutionOutcome {
         focus.abandon()
         val name = apps.open(spoken)
-        if (name != null) {
+        return if (name != null) {
             speaker.say(Phrase.OpeningApp, name)
+            ExecutionOutcome.Done
         } else {
             focus.requestTransient()
             speaker.say(Phrase.AppNotFound, spoken)
+            ExecutionOutcome.AppNotFound
         }
     }
 
-    private suspend fun makeNote(text: String) {
-        try {
-            notes.add(text)
-            speaker.say(Phrase.NoteSaved)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Logger.e("Could not save the note", e, tag = "BikeMode")
-            speaker.say(Phrase.NoteFailed)
-        }
+    private suspend fun makeNote(text: String): ExecutionOutcome = try {
+        notes.add(text)
+        speaker.say(Phrase.NoteSaved)
+        ExecutionOutcome.Done
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.e("Could not save the note", e, tag = "BikeMode")
+        speaker.say(Phrase.NoteFailed)
+        ExecutionOutcome.NoteFailed
     }
 
     private companion object {

@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.CommandRunner
+import com.lukeneedham.bar.voice.bike.ExecutionOutcome
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.RunReport
 import com.lukeneedham.bar.voice.bike.SpeechHints
@@ -141,10 +142,8 @@ class VoiceTestViewModelTest {
         assertEquals(emptyList(), viewModel.uiState.value.sentHints)
     }
 
-    @Test
-    fun nothingIsCarriedOutUnlessTheSwitchIsOn() = runTest {
+    private fun TestScope.heardViewModel(runner: FakeRunner): VoiceTestViewModel {
         val rig = BikeModeTestRig(backgroundScope)
-        val runner = FakeRunner()
         val models = FakeModels()
         val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, OnDevice("what time is it"), backgroundScope)
         val viewModel = VoiceTestViewModel(
@@ -154,60 +153,79 @@ class VoiceTestViewModelTest {
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
         settle()
+        viewModel.onMicTap()
+        settle()
+        viewModel.onMicTap()
+        settle()
+        return viewModel
+    }
 
-        viewModel.onMicTap()
-        settle()
-        viewModel.onMicTap()
-        settle()
+    @Test
+    fun nothingIsCarriedOutOrSpokenUntilAButtonIsTapped() = runTest {
+        val runner = FakeRunner()
+        val viewModel = heardViewModel(runner)
 
         assertEquals(emptyList(), runner.transcripts)
+        assertEquals(emptyList(), runner.spoken)
         assertNull((viewModel.uiState.value.outcome as VoiceTestOutcome.Heard).run)
     }
 
     @Test
-    fun withTheSwitchOnTheCommandIsCarriedOutAndTheReportShown() = runTest {
-        val rig = BikeModeTestRig(backgroundScope)
+    fun carryOutRunsTheCommandAndShowsWhatItSaysWithoutSpeakingIt() = runTest {
         val runner = FakeRunner()
-        val models = FakeModels()
-        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, OnDevice("what time is it"), backgroundScope)
-        val viewModel = VoiceTestViewModel(
-            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
-            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
-        )
-        settle()
-        viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
-        viewModel.onRunCommand(true)
-        settle()
+        val viewModel = heardViewModel(runner)
 
-        viewModel.onMicTap()
-        settle()
-        viewModel.onMicTap()
+        viewModel.onCarryOut()
         settle()
 
         assertEquals(listOf("what time is it"), runner.transcripts)
+        assertEquals(emptyList(), runner.spoken)
         assertEquals(VoiceTestPhase.Idle, viewModel.uiState.value.phase)
         val heard = viewModel.uiState.value.outcome
         assertIs<VoiceTestOutcome.Heard>(heard)
-        assertEquals(RunReport.Ran("Fake", emptyList()), heard.run)
+        assertEquals(RunReport.Ran("Fake", emptyList(), listOf("It is five o'clock."), ExecutionOutcome.Done), heard.run)
     }
 
     @Test
-    fun theMicButtonCutsOffACommandThatIsRunning() = runTest {
-        val rig = BikeModeTestRig(backgroundScope)
+    fun narrateSaysALineOfTheCarriedOutCommandAsOftenAsItIsTapped() = runTest {
+        val runner = FakeRunner()
+        val viewModel = heardViewModel(runner)
+        viewModel.onCarryOut()
+        settle()
+
+        viewModel.onNarrate("It is five o'clock.")
+        settle()
+        viewModel.onNarrate("It is five o'clock.")
+        settle()
+
+        assertEquals(listOf("It is five o'clock.", "It is five o'clock."), runner.spoken)
+        assertEquals(1, runner.transcripts.size)
+        assertEquals(VoiceTestPhase.Idle, viewModel.uiState.value.phase)
+    }
+
+    @Test
+    fun theStopButtonCutsOffAnAnswerThatIsBeingSpoken() = runTest {
+        val runner = FakeRunner()
+        val viewModel = heardViewModel(runner)
+        viewModel.onCarryOut()
+        settle()
+        runner.speaking = CompletableDeferred()
+        viewModel.onNarrate("It is five o'clock.")
+        settle()
+        assertEquals(VoiceTestPhase.Speaking, viewModel.uiState.value.phase)
+
+        viewModel.onMicTap()
+        settle()
+
+        assertEquals(VoiceTestPhase.Idle, viewModel.uiState.value.phase)
+        assertEquals(1, runner.stops)
+    }
+
+    @Test
+    fun theStopButtonCutsOffACommandThatIsRunning() = runTest {
         val runner = FakeRunner().also { it.running = CompletableDeferred() }
-        val models = FakeModels()
-        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, OnDevice("what time is it"), backgroundScope)
-        val viewModel = VoiceTestViewModel(
-            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
-            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
-        )
-        settle()
-        viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
-        viewModel.onRunCommand(true)
-        settle()
-        viewModel.onMicTap()
-        settle()
-        viewModel.onMicTap()
+        val viewModel = heardViewModel(runner)
+        viewModel.onCarryOut()
         settle()
         assertEquals(VoiceTestPhase.Running, viewModel.uiState.value.phase)
 
@@ -220,14 +238,24 @@ class VoiceTestViewModelTest {
 
     private class FakeRunner : CommandRunner {
         val transcripts = mutableListOf<String>()
+        val spoken = mutableListOf<String>()
         var stops = 0
 
-        /** While set, the command does not end until it is completed: it is still being said. */
+        /** While set, the command does not end until it is completed. */
         var running: CompletableDeferred<Unit>? = null
-        override suspend fun run(command: VoiceCommand?, transcript: String): RunReport {
+
+        /** While set, what is being said does not end until it is completed. */
+        var speaking: CompletableDeferred<Unit>? = null
+
+        override suspend fun carryOut(command: VoiceCommand?, transcript: String): RunReport {
             transcripts += transcript
             running?.await()
-            return RunReport.Ran("Fake", emptyList())
+            return RunReport.Ran("Fake", emptyList(), listOf("It is five o'clock."), ExecutionOutcome.Done)
+        }
+
+        override suspend fun speak(lines: List<String>) {
+            speaking?.await()
+            spoken += lines
         }
 
         override fun stop() {

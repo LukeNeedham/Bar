@@ -12,5 +12,5 @@ fun VoiceTestPage(onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     VoiceTestPageContent(state = state, onChoose = viewModel::onChoose, onUseHints = viewModel::onUseHints,
-        onRunCommand = viewModel::onRunCommand, onMicTap = viewModel::onMicTap, onRetryRanking = viewModel::onRetryRanking, onBack = onBack)
+        onCarryOut = viewModel::onCarryOut, onNarrate = viewModel::onNarrate, onMicTap = viewModel::onMicTap, onRetryRanking = viewModel::onRetryRanking, onBack = onBack)
 }

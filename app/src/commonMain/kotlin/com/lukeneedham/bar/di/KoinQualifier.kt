@@ -29,6 +29,6 @@ object KoinQualifier {
     /** The cloud voice without the cache of the clips: the sample of the model page always asks the provider. */
     const val uncachedSynthesizer = "uncachedSynthesizer"
 
-    /** The command executor of the voice test page: it speaks, with the voice of the app, and never asks a follow-up question. */
-    const val spokenExecutor = "spokenExecutor"
+    /** The command executor of the voice test page: it makes no sound, keeps what it would say, and never asks a follow-up question. */
+    const val capturingExecutor = "capturingExecutor"
 }

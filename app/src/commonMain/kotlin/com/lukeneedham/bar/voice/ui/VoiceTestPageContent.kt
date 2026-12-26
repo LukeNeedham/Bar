@@ -32,11 +32,9 @@ import com.lukeneedham.bar.generated.resources.voice_test_hints_off
 import com.lukeneedham.bar.generated.resources.voice_test_hints_on
 import com.lukeneedham.bar.generated.resources.voice_test_hints_title
 import com.lukeneedham.bar.generated.resources.voice_test_intro
-import com.lukeneedham.bar.generated.resources.voice_test_run_explain
-import com.lukeneedham.bar.generated.resources.voice_test_run_on
-import com.lukeneedham.bar.generated.resources.voice_test_run_off
 import com.lukeneedham.bar.generated.resources.voice_test_run_stop
 import com.lukeneedham.bar.generated.resources.voice_test_status_running
+import com.lukeneedham.bar.generated.resources.voice_test_status_speaking
 import com.lukeneedham.bar.generated.resources.voice_test_mic_start
 import com.lukeneedham.bar.generated.resources.voice_test_mic_stop
 import com.lukeneedham.bar.generated.resources.voice_test_nothing_heard
@@ -80,8 +78,11 @@ import com.lukeneedham.bar.voice.bike.CommandAction
 import com.lukeneedham.bar.voice.bike.IntentAttempt
 import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.IntentTrace
+import com.lukeneedham.bar.voice.bike.RunReport
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.ui.components.AppButton
+import com.lukeneedham.bar.voice.ui.components.NarrationCard
+import com.lukeneedham.bar.voice.ui.components.RunActions
 import com.lukeneedham.bar.voice.ui.components.RunReportCard
 import com.lukeneedham.bar.voice.ui.components.TestRow
 import com.lukeneedham.bar.voice.ui.components.TestSectionCard
@@ -94,7 +95,8 @@ internal fun VoiceTestPageContent(
     state: VoiceTestUiState,
     onChoose: (SpeechChoice) -> Unit,
     onUseHints: (Boolean) -> Unit,
-    onRunCommand: (Boolean) -> Unit,
+    onCarryOut: () -> Unit,
+    onNarrate: (String) -> Unit,
     onMicTap: () -> Unit,
     onRetryRanking: () -> Unit,
     onBack: () -> Unit,
@@ -144,19 +146,11 @@ internal fun VoiceTestPageContent(
             text = stringResource(if (state.useHints) Res.string.voice_test_hints_on else Res.string.voice_test_hints_off),
             onClick = { onUseHints(!state.useHints) },
         )
-        BasicText(
-            text = stringResource(Res.string.voice_test_run_explain),
-            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-        )
-        AppButton(
-            text = stringResource(if (state.runCommand) Res.string.voice_test_run_on else Res.string.voice_test_run_off),
-            onClick = { onRunCommand(!state.runCommand) },
-        )
         AppButton(
             text = stringResource(
                 when (state.phase) {
                     VoiceTestPhase.Listening -> Res.string.voice_test_mic_stop
-                    VoiceTestPhase.Running -> Res.string.voice_test_run_stop
+                    VoiceTestPhase.Running, VoiceTestPhase.Speaking -> Res.string.voice_test_run_stop
                     else -> Res.string.voice_test_mic_start
                 },
             ),
@@ -178,6 +172,7 @@ internal fun VoiceTestPageContent(
             VoiceTestPhase.Listening -> Status(stringResource(Res.string.voice_test_status_listening))
             VoiceTestPhase.Working -> Status(stringResource(Res.string.voice_test_status_working))
             VoiceTestPhase.Running -> Status(stringResource(Res.string.voice_test_status_running))
+            VoiceTestPhase.Speaking -> Status(stringResource(Res.string.voice_test_status_speaking))
         }
         when (val outcome = state.outcome) {
             VoiceTestOutcome.None -> Unit
@@ -192,8 +187,14 @@ internal fun VoiceTestPageContent(
             )
 
             is VoiceTestOutcome.Heard -> {
-                outcome.run?.let { RunReportCard(it) }
                 Trace(outcome.choice, outcome.model, outcome.trace, outcome.parameters, outcome.ranking, state.isRetryingRanking, onRetryRanking)
+                RunActions(isBusy = state.phase == VoiceTestPhase.Running, onCarryOut = onCarryOut, onStop = onMicTap)
+                outcome.run?.let { run ->
+                    RunReportCard(run)
+                    if (run is RunReport.Ran) {
+                        NarrationCard(lines = run.said, isNarrating = state.phase == VoiceTestPhase.Speaking, onNarrate = onNarrate, onStop = onMicTap)
+                    }
+                }
             }
         }
         AppButton(text = stringResource(Res.string.voice_test_back), onClick = onBack)
@@ -353,7 +354,7 @@ private fun Preview() {
                 ),
             ),
             onChoose = {},
-            onUseHints = {}, onRunCommand = {},
+            onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -365,7 +366,7 @@ private fun Preview() {
 @Composable
 private fun PreviewListening() {
     AppTheme {
-        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onUseHints = {}, onRunCommand = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
+        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
     }
 }
 
@@ -380,7 +381,7 @@ private fun PreviewFailed() {
                 outcome = VoiceTestOutcome.Failed(SpeechChoice("openai", "OpenAI speech", isOnDevice = false), "gpt-4o-transcribe", "UnknownHostException: Unable to resolve host \"api.openai.com\""),
             ),
             onChoose = {},
-            onUseHints = {}, onRunCommand = {},
+            onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -412,7 +413,7 @@ private fun PreviewRankingFailed() {
                 ),
             ),
             onChoose = {},
-            onUseHints = {}, onRunCommand = {},
+            onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},
@@ -441,7 +442,7 @@ private fun PreviewNoMatch() {
                 ),
             ),
             onChoose = {},
-            onUseHints = {}, onRunCommand = {},
+            onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
             onBack = {},

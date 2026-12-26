@@ -26,8 +26,8 @@ import kotlinx.coroutines.launch
 /**
  * Listens once, with the engine that was picked by hand and no other, and shows how the text was understood. If the engine cannot do it
  * (no key, offline, an error answer) the error is shown: there is no fallback. By default nothing is carried out: no command runs and the
- * language model is not asked, and a song to play is searched and ranked, but not played. With the run switch on, the command is then carried
- * out for real and its answer spoken, as in Bike Mode.
+ * language model is not asked, and a song to play is searched and ranked, but not played. A button under the result carries the command out
+ * for real (without a sound), and shows what came of it and what it says; each line it says has a button that narrates it with the voice of the app.
  */
 class VoiceTestViewModel(
     private val speech: ExplicitSpeechToText,
@@ -68,39 +68,33 @@ class VoiceTestViewModel(
     private suspend fun modelOf(choice: SpeechChoice): String? =
         if (choice.isOnDevice) null else ModelResolver.speechTarget(models.load(), choice.modelId, null).endpoint?.model
 
-    /** Switches the carrying out of the command on or off, for the next listening. Not while it listens. */
-    fun onRunCommand(run: Boolean) {
-        if (_uiState.value.phase != VoiceTestPhase.Idle) return
-        _uiState.value = _uiState.value.copy(runCommand = run)
-    }
-
-    /** Switches the hints of the next listening on or off, to compare the transcripts. Not while it listens. */
-    fun onUseHints(use: Boolean) {
-        if (_uiState.value.phase != VoiceTestPhase.Idle) return
-        _uiState.value = _uiState.value.copy(useHints = use)
-    }
-
-    /** Sends the Spotify search of the last result again, and shows the new answer in its place. */
-    fun onRetryRanking() {
+    /** Carries out the command of the result on screen, for real but without a sound, and shows what it would say. */
+    fun onCarryOut() {
         val state = _uiState.value
         val heard = state.outcome as? VoiceTestOutcome.Heard ?: return
-        val command = heard.trace.command as? VoiceCommand.PlaySong ?: return
-        if (state.isRetryingRanking || state.phase != VoiceTestPhase.Idle) return
-        _uiState.value = state.copy(isRetryingRanking = true)
-        viewModelScope.launch {
-            val ranking = try {
-                rankingExplainer.explain(command.query)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Logger.e("The Spotify search failed again", e, tag = "Voice")
-                SongRankingReport.Failed("${e::class.simpleName}: ${e.message}")
-            }
+        if (state.phase != VoiceTestPhase.Idle) return
+        _uiState.value = state.copy(phase = VoiceTestPhase.Running)
+        job = viewModelScope.launch {
+            val report = runner.carryOut(heard.trace.command, heard.trace.transcript)
             _uiState.update { current ->
                 val outcome = current.outcome
-                // Only if the result on screen is still the one that was retried
-                val updated = if (outcome is VoiceTestOutcome.Heard && outcome.trace === heard.trace) outcome.copy(ranking = ranking) else outcome
-                current.copy(outcome = updated, isRetryingRanking = false)
+                // Only if the result on screen is still the one that ran
+                val updated = if (outcome is VoiceTestOutcome.Heard && outcome.trace === heard.trace) outcome.copy(run = report) else outcome
+                current.copy(phase = VoiceTestPhase.Idle, outcome = updated)
+            }
+        }
+    }
+
+    /** Says [text], one of the lines that the carried out command says, with the voice of the app, as often as it is tapped. */
+    fun onNarrate(text: String) {
+        val state = _uiState.value
+        if (state.outcome !is VoiceTestOutcome.Heard || state.phase != VoiceTestPhase.Idle) return
+        _uiState.value = state.copy(phase = VoiceTestPhase.Speaking)
+        job = viewModelScope.launch {
+            try {
+                runner.speak(listOf(text))
+            } finally {
+                _uiState.update { it.copy(phase = VoiceTestPhase.Idle) }
             }
         }
     }
@@ -115,11 +109,11 @@ class VoiceTestViewModel(
             }
 
             VoiceTestPhase.Working -> Unit
-            VoiceTestPhase.Running -> stopRunning()
+            VoiceTestPhase.Running, VoiceTestPhase.Speaking -> stopRunning()
         }
     }
 
-    /** Cuts off the command that runs, and what it says. */
+    /** Cuts off the command that runs, or what is being said. */
     private fun stopRunning() {
         job?.cancel()
         runner.stop()
@@ -143,19 +137,6 @@ class VoiceTestViewModel(
                 VoiceTestOutcome.Failed(choice, model, "${e::class.simpleName}: ${e.message}")
             }
             _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Idle, outcome = outcome)
-            if (outcome is VoiceTestOutcome.Heard && _uiState.value.runCommand) run(outcome)
-        }
-    }
-
-    /** Carries out the command that [heard] came to, and adds what came of it to the result on screen. */
-    private suspend fun run(heard: VoiceTestOutcome.Heard) {
-        _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Running)
-        val report = runner.run(heard.trace.command, heard.trace.transcript)
-        _uiState.update { current ->
-            val outcome = current.outcome
-            // Only if the result on screen is still the one that ran
-            val updated = if (outcome is VoiceTestOutcome.Heard && outcome.trace === heard.trace) outcome.copy(run = report) else outcome
-            current.copy(phase = VoiceTestPhase.Idle, outcome = updated)
         }
     }
 

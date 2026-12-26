@@ -8,6 +8,9 @@ enum class VoiceTestPhase {
     /** The recording ended and the transcript is being waited for. */
     Working,
 
-    /** The command is being carried out and its answer spoken. */
+    /** The command is being carried out. */
     Running,
+
+    /** What the command said is being spoken. */
+    Speaking,
 }
