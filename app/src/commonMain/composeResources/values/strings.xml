@@ -424,4 +424,22 @@
     <string name="model_add_account">Add account</string>
     <string name="model_save">Save</string>
     <string name="model_delete">Delete model</string>
+    <string name="spotify_probe_title">Spotify App Remote probe</string>
+    <string name="spotify_probe_help">Plays a well known track through Spotify\'s App Remote library, not the web. Close Spotify completely, then press Play now with Bar in front, or Play in 10 seconds and put Bar in the background. The first time, Spotify asks you to allow Bar.</string>
+    <string name="spotify_probe_play_now">Play now</string>
+    <string name="spotify_probe_play_later">Play in 10 seconds</string>
+    <string name="spotify_probe_waiting">Playing in %1$d s…</string>
+    <string name="spotify_probe_playing">Connecting to Spotify and playing…</string>
+    <string name="spotify_probe_result_title">Probe result</string>
+    <string name="spotify_probe_played">Played: Spotify accepted the request.</string>
+    <string name="spotify_probe_connected_in">Connected in</string>
+    <string name="spotify_probe_connected_ms">%1$d ms</string>
+    <string name="spotify_probe_on_demand">Can play on demand (Premium)</string>
+    <string name="spotify_probe_yes">yes</string>
+    <string name="spotify_probe_no">no</string>
+    <string name="spotify_probe_unknown">unknown</string>
+    <string name="spotify_probe_failed">Failed at %1$s</string>
+    <string name="spotify_probe_error_class">Error</string>
+    <string name="spotify_probe_error_message">Message</string>
+    <string name="spotify_probe_none">Nothing played yet.</string>
 </resources>

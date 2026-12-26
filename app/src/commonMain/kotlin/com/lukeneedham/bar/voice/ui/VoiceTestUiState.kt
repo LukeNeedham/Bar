@@ -18,4 +18,6 @@ data class VoiceTestUiState(
     val sentHints: List<String> = emptyList(),
     /** The Spotify search of the last result is being sent again. */
     val isRetryingRanking: Boolean = false,
+    /** The Spotify App Remote probe. */
+    val spotifyProbe: SpotifyProbeUiState = SpotifyProbeUiState(),
 )

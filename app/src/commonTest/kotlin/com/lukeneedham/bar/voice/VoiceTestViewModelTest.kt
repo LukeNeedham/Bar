@@ -12,7 +12,10 @@ import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.SongRankingReport
 import com.lukeneedham.bar.voice.songs.SongSearch
+import com.lukeneedham.bar.voice.spotify.RemoteResult
+import com.lukeneedham.bar.voice.spotify.SpotifyRemote
 import com.lukeneedham.bar.voice.ui.VoiceTestOutcome
+import com.lukeneedham.bar.voice.ui.SpotifyProbePhase
 import com.lukeneedham.bar.voice.ui.VoiceTestPhase
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.whisper.ExplicitSpeechToText
@@ -26,6 +29,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -84,6 +88,7 @@ class VoiceTestViewModelTest {
         val viewModel = VoiceTestViewModel(
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
+            FakeSpotifyRemote(),
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -123,6 +128,7 @@ class VoiceTestViewModelTest {
         val viewModel = VoiceTestViewModel(
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
+            FakeSpotifyRemote(),
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -142,13 +148,14 @@ class VoiceTestViewModelTest {
         assertEquals(emptyList(), viewModel.uiState.value.sentHints)
     }
 
-    private fun TestScope.heardViewModel(runner: FakeRunner): VoiceTestViewModel {
+    private fun TestScope.heardViewModel(runner: FakeRunner, remote: FakeSpotifyRemote = FakeSpotifyRemote()): VoiceTestViewModel {
         val rig = BikeModeTestRig(backgroundScope)
         val models = FakeModels()
         val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, OnDevice("what time is it"), backgroundScope)
         val viewModel = VoiceTestViewModel(
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
+            remote,
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -234,6 +241,57 @@ class VoiceTestViewModelTest {
 
         assertEquals(VoiceTestPhase.Idle, viewModel.uiState.value.phase)
         assertEquals(1, runner.stops)
+    }
+
+    @Test
+    fun theProbePlaysTheFixedTrackNowAndShowsTheExactResult() = runTest {
+        val remote = FakeSpotifyRemote()
+        val viewModel = heardViewModel(FakeRunner(), remote)
+
+        viewModel.onProbePlayNow()
+        settle()
+
+        assertEquals(listOf("spotify:track:4cOdK2wGLETKBW3PvgPWqT"), remote.played)
+        assertEquals(SpotifyProbePhase.Idle, viewModel.uiState.value.spotifyProbe.phase)
+        assertEquals(RemoteResult.Played(120, true), viewModel.uiState.value.spotifyProbe.result)
+    }
+
+    @Test
+    fun theProbeCanShowAFailureWithItsClassAndMessage() = runTest {
+        val remote = FakeSpotifyRemote().also { it.answer = RemoteResult.Failed("connect", "UserNotAuthorizedException", "Not authorized") }
+        val viewModel = heardViewModel(FakeRunner(), remote)
+
+        viewModel.onProbePlayNow()
+        settle()
+
+        assertEquals(RemoteResult.Failed("connect", "UserNotAuthorizedException", "Not authorized"), viewModel.uiState.value.spotifyProbe.result)
+    }
+
+    @Test
+    fun theProbeCountsDownTenSecondsBeforeItPlays() = runTest {
+        val remote = FakeSpotifyRemote()
+        val viewModel = heardViewModel(FakeRunner(), remote)
+
+        viewModel.onProbePlayLater()
+        runCurrent()
+        assertEquals(SpotifyProbePhase.Waiting, viewModel.uiState.value.spotifyProbe.phase)
+        assertEquals(10, viewModel.uiState.value.spotifyProbe.secondsLeft)
+        assertEquals(emptyList(), remote.played)
+
+        settle()
+
+        assertEquals(1, remote.played.size)
+        assertEquals(SpotifyProbePhase.Idle, viewModel.uiState.value.spotifyProbe.phase)
+    }
+
+    private class FakeSpotifyRemote : SpotifyRemote {
+        val played = mutableListOf<String>()
+        var answer: RemoteResult = RemoteResult.Played(120, true)
+
+        override suspend fun play(uri: String): RemoteResult {
+            played += uri
+            return answer
+        }
     }
 
     private class FakeRunner : CommandRunner {
