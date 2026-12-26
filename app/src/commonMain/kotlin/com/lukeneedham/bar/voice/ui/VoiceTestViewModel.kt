@@ -11,12 +11,15 @@ import com.lukeneedham.bar.voice.models.ModelRepository
 import com.lukeneedham.bar.voice.models.ModelResolver
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.SongRankingReport
+import com.lukeneedham.bar.voice.spotify.RemoteResult
+import com.lukeneedham.bar.voice.spotify.SpotifyRemote
 import com.lukeneedham.bar.voice.whisper.ExplicitSpeechResult
 import com.lukeneedham.bar.voice.whisper.ExplicitSpeechToText
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,12 +40,14 @@ class VoiceTestViewModel(
     private val models: ModelRepository,
     private val hints: SpeechHints,
     private val runner: CommandRunner,
+    private val spotifyRemote: SpotifyRemote,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VoiceTestUiState())
     val uiState: StateFlow<VoiceTestUiState> = _uiState.asStateFlow()
 
     private var job: Job? = null
+    private var probeJob: Job? = null
 
     init {
         // Starts on what Command uses now, which is the one thing that can be tested here without changing a setting
@@ -130,6 +135,36 @@ class VoiceTestViewModel(
         }
     }
 
+    /** Plays the fixed track through the Spotify App Remote now. */
+    fun onProbePlayNow() = startProbe(delaySeconds = 0)
+
+    /** Plays it after a countdown, so that Bar can be put in the background and Spotify closed first. */
+    fun onProbePlayLater() = startProbe(delaySeconds = probeDelaySeconds)
+
+    private fun startProbe(delaySeconds: Int) {
+        if (_uiState.value.spotifyProbe.phase != SpotifyProbePhase.Idle) return
+        probeJob = viewModelScope.launch {
+            for (left in delaySeconds downTo 1) {
+                setProbe(SpotifyProbeUiState(SpotifyProbePhase.Waiting, secondsLeft = left, result = _uiState.value.spotifyProbe.result))
+                delay(1000)
+            }
+            setProbe(SpotifyProbeUiState(SpotifyProbePhase.Playing, result = _uiState.value.spotifyProbe.result))
+            val result = try {
+                spotifyRemote.play(probeTrackUri)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("The Spotify App Remote probe failed", e, tag = "Voice")
+                RemoteResult.Failed("play", e::class.simpleName.orEmpty(), e.message.orEmpty())
+            }
+            setProbe(SpotifyProbeUiState(SpotifyProbePhase.Idle, result = result))
+        }
+    }
+
+    private fun setProbe(probe: SpotifyProbeUiState) {
+        _uiState.update { it.copy(spotifyProbe = probe) }
+    }
+
     /** The one button: starts listening, and ends it while it listens. */
     fun onMicTap() {
         when (_uiState.value.phase) {
@@ -185,7 +220,14 @@ class VoiceTestViewModel(
 
     override fun onCleared() {
         job?.cancel()
+        probeJob?.cancel()
         runner.stop()
         speech.cancel()
+    }
+
+    private companion object {
+        /** "Never Gonna Give You Up": a track everyone knows, so that what plays is not in doubt. */
+        const val probeTrackUri = "spotify:track:4cOdK2wGLETKBW3PvgPWqT"
+        const val probeDelaySeconds = 10
     }
 }

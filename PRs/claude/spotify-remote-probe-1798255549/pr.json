@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj256xQLmBpjn51FHdhz",
+  "description": "A probe to find out whether Spotify's Android App Remote SDK can start playback of a track when the Spotify app is **not running**, including when Bar is in the background. Not the final integration: nothing is wired into `SpotifyWebApi` or Bike Mode.\n\n- `SpotifyRemote` (commonMain) is a one-method port, `play(uri): RemoteResult`; a failure carries the stage (`setup`, `connect` or `play`), the exception's class and its message. `AndroidSpotifyRemote` implements it with the SDK: it connects with the client ID of the settings and the redirect URI `bikemode://spotify` (auth view on), reads `canPlayOnDemand`, plays, and disconnects.\n- The Test voice commands page has a new section with two buttons: **Play now** and **Play in 10 seconds** (so Bar can be put in the background first), and a card with the exact result or error.\n- The SDK is not on Maven Central, so the AAR `spotify-app-remote-release-0.8.0.aar` (unchanged, from `spotify/android-sdk`, tag `v0.8.0-appremote_v2.1.0-auth`) is committed in `app/libs/` and `app/build.gradle.kts` depends on the file. This is the one dependency outside the version catalog (accepted by the owner); its gson 2.6.1 is in the catalog. See `app/libs/README.md`.\n\nThis PR is stacked on the PR that splits the voice pages into small composables (it is in this branch), so that diff shows until that one is merged.\n\nNot verified: nothing was built or run by the author; CI is the first compile.",
+  "testing": [
+    "Settings > Voice: the Spotify client ID is filled in and the redirect URI `bikemode://spotify` and the package `com.lukeneedham.bar` with the debug key SHA-1 are registered on the app of that client ID in the Spotify dashboard.",
+    "Open Test voice commands and scroll down to Spotify App Remote probe.",
+    "Close the Spotify app completely (swipe it away from recents, force stop it in app info). Keep Bar in front and press Play now.",
+    "If Spotify asks to let Bar control it, allow it, then press Play now again. Write down whether the track played, and the result card: connected in, can play on demand, or the stage, error class and message.",
+    "Close Spotify completely again. Press Play in 10 seconds and at once put Bar in the background (go to the home screen). Wait 10 seconds. Write down whether the track played, and open Bar again to read the result card.",
+    "Repeat both with Spotify open in the background, and with Spotify in the foreground, and report the result lines of each."
+  ]
+}
