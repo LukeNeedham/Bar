@@ -3,47 +3,28 @@ package com.lukeneedham.bar.voice.models.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
-import com.lukeneedham.bar.generated.resources.models_accounts_help
-import com.lukeneedham.bar.generated.resources.models_accounts_title
-import com.lukeneedham.bar.generated.resources.models_add_account
-import com.lukeneedham.bar.generated.resources.models_dictation_help
-import com.lukeneedham.bar.generated.resources.models_dictation_label
-import com.lukeneedham.bar.generated.resources.models_dictation_same
 import com.lukeneedham.bar.generated.resources.models_in_use_title
 import com.lukeneedham.bar.generated.resources.models_intro
-import com.lukeneedham.bar.generated.resources.models_job_language
-import com.lukeneedham.bar.generated.resources.models_job_speech
-import com.lukeneedham.bar.generated.resources.models_job_voice
 import com.lukeneedham.bar.generated.resources.models_title
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.models.ModelJob
 import com.lukeneedham.bar.voice.models.ProviderKind
-import com.lukeneedham.bar.voice.models.ui.components.AccountCard
-import com.lukeneedham.bar.voice.models.ui.components.JobChoiceGroup
-import com.lukeneedham.bar.voice.ui.components.AppButton
-import com.lukeneedham.bar.voice.ui.components.AppDropdown
-import com.lukeneedham.bar.voice.ui.components.AppDropdownOption
-import com.lukeneedham.bar.voice.ui.components.BackIconButton
+import com.lukeneedham.bar.voice.models.ui.components.AccountsSection
+import com.lukeneedham.bar.voice.models.ui.components.JobsCard
+import com.lukeneedham.bar.voice.ui.components.HintText
+import com.lukeneedham.bar.voice.ui.components.PageTitleBar
+import com.lukeneedham.bar.voice.ui.components.SectionHeading
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 
 /** All of the page's UI. `internal`: the screenshots of the app use it too. */
 @Composable
@@ -66,78 +47,19 @@ internal fun ModelsPageContent(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            BackIconButton(onClick = onBack)
-            BasicText(
-                text = stringResource(Res.string.models_title),
-                style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold),
-            )
-        }
-        Hint(stringResource(Res.string.models_intro))
-
-        SectionTitle(stringResource(Res.string.models_accounts_title))
-        Hint(stringResource(Res.string.models_accounts_help))
-        state.accounts.forEach { account ->
-            AccountCard(item = account, onClick = { onEditAccount(account.id) })
-        }
-        AppButton(text = stringResource(Res.string.models_add_account), onClick = onAddAccount)
-
-        SectionTitle(stringResource(Res.string.models_in_use_title))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(theme.colors.card.background)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            state.jobs.forEach { choice ->
-                JobChoiceGroup(
-                    title = jobTitle(choice.job),
-                    options = choice.options,
-                    activeId = choice.activeId,
-                    onSelect = { id -> onSetActive(choice.job, id) },
-                    onSettings = onOpenSettings,
-                )
-            }
-            val same = AppDropdownOption("", stringResource(Res.string.models_dictation_same))
-            AppDropdown(
-                label = stringResource(Res.string.models_dictation_label),
-                options = listOf(same) + state.speechModels.map { AppDropdownOption(it.id, it.name) },
-                selectedId = state.dictationModelId ?: "",
-                onSelect = onSetDictation,
-            )
-            Hint(stringResource(Res.string.models_dictation_help))
-        }
+        PageTitleBar(title = stringResource(Res.string.models_title), onBack = onBack)
+        HintText(stringResource(Res.string.models_intro))
+        AccountsSection(accounts = state.accounts, onAddAccount = onAddAccount, onEditAccount = onEditAccount)
+        SectionHeading(stringResource(Res.string.models_in_use_title))
+        JobsCard(
+            jobs = state.jobs,
+            speechModels = state.speechModels,
+            dictationModelId = state.dictationModelId,
+            onSetActive = onSetActive,
+            onOpenSettings = onOpenSettings,
+            onSetDictation = onSetDictation,
+        )
     }
-}
-
-@Composable
-private fun jobTitle(job: ModelJob): String = stringResource(
-    when (job) {
-        ModelJob.SpeechToText -> Res.string.models_job_speech
-        ModelJob.LanguageModel -> Res.string.models_job_language
-        ModelJob.Voice -> Res.string.models_job_voice
-    },
-)
-
-@Composable
-private fun SectionTitle(text: String) {
-    val theme = AppTheme.current
-    BasicText(
-        text = text,
-        modifier = Modifier.padding(top = 8.dp),
-        style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
-    )
-}
-
-@Composable
-private fun Hint(text: String) {
-    val theme = AppTheme.current
-    BasicText(
-        text = text,
-        style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-    )
 }
 
 /** For Android Studio while building the page. */
