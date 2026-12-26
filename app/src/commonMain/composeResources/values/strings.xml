@@ -185,7 +185,7 @@
 
     <string name="voice_test_title">Test voice commands</string>
 
-    <string name="voice_test_intro">Press the button, say a command, press it again, and see how the words were understood. Two buttons under the result then carry the command out for real, and speak what it says, as in Bike Mode.</string>
+    <string name="voice_test_intro">Say a command (press the button, speak, press it again) or type it, and see how the words were understood. Two buttons under the result then carry the command out for real, and speak what it says, as in Bike Mode.</string>
 
     <string name="voice_test_engine_title">Speech engine</string>
     <string name="voice_test_engine_cloud">Sends the audio to this service with the model %1$s. Only this engine is used: if it fails you see the error, nothing else takes over.</string>
@@ -229,6 +229,13 @@
     <string name="voice_test_back">Back</string>
 
     <string name="voice_test_heard_title">1. What was heard</string>
+    <string name="voice_test_typed_title">1. What was typed</string>
+    <string name="voice_test_input_title">Input</string>
+    <string name="voice_test_input_voice">Voice input</string>
+    <string name="voice_test_input_written">Written input</string>
+    <string name="voice_test_typed_hint">Type the command as it would be said. It is handled exactly like the text of a listening, from the cleaning up on.</string>
+    <string name="voice_test_typed_label">Command</string>
+    <string name="voice_test_typed_send">Send command</string>
     <string name="voice_test_cleaned_title">2. Cleaned up</string>
     <string name="voice_test_cleaned_normalized">Lower case, no punctuation</string>
     <string name="voice_test_cleaned_polite">Polite words cut off</string>

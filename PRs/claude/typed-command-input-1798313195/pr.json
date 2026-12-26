@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj256xQLmBpjn51FHdhz",
+  "description": "The Test voice commands page can now take a typed command as well as a spoken one. A new **Input** section chooses between **Voice input** (the speech engine chooser, the hints switch and the listen button, as before) and **Written input** (a text box and a **Send command** button).\n\nFrom the text on, both are handled by the same code: the cleaning up, the phrases that fitted, the result, the Spotify ranking, Carry out command and Narrate. A typed command has no engine and no hints, so the first card says *What was typed* and shows no engine, and the hints card is not shown.\n\n- New small composables, each with previews: `CommandInputSection`, `InputModeSelector`, `VoiceInputSection`, `WrittenInputSection`.\n- `VoiceTestViewModel`: `onInputChange`, `onTypedTextChange`, `onSendTyped`; the heard text is turned into the steps by one function, `heard`, for both. The input cannot be changed while a command is being worked on.\n- `VoiceTestOutcome.Heard.choice` is null for a typed command.\n\nNot verified: nothing was built or run on a phone by the author; CI is the first compile.",
+  "testing": [
+    "Open Test voice commands: there is an Input section with Voice input and Written input; Voice input is chosen and works as before (engine, hints, Start listening).",
+    "Choose Written input: the engine, hints and listen button are replaced by a text box and a Send command button.",
+    "Type \"what time is it\" and press Send command: the steps appear (What was typed, Cleaned up, Phrases that fitted, Result) with no engine line and no hints card.",
+    "Press Carry out command under the result: it shows what happened and the words it says, each with a Narrate button.",
+    "Type \"play Dog Days Are Over by Florence and the Machine\" and send it: the Spotify ranking card shows like for a spoken command.",
+    "Switch back to Voice input and listen to a command: the steps show What was heard with the engine."
+  ]
+}
