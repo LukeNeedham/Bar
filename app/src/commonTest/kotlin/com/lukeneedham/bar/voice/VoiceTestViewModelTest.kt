@@ -16,6 +16,7 @@ import com.lukeneedham.bar.voice.spotify.RemoteResult
 import com.lukeneedham.bar.voice.spotify.SpotifyRemote
 import com.lukeneedham.bar.voice.ui.VoiceTestOutcome
 import com.lukeneedham.bar.voice.ui.SpotifyProbePhase
+import com.lukeneedham.bar.voice.ui.VoiceTestInput
 import com.lukeneedham.bar.voice.ui.VoiceTestPhase
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.whisper.ExplicitSpeechToText
@@ -165,6 +166,78 @@ class VoiceTestViewModelTest {
         viewModel.onMicTap()
         settle()
         return viewModel
+    }
+
+    private fun TestScope.typingViewModel(runner: FakeRunner): VoiceTestViewModel {
+        val rig = BikeModeTestRig(backgroundScope)
+        val models = FakeModels()
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, OnDevice("unused"), backgroundScope)
+        val viewModel = VoiceTestViewModel(
+            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
+            FakeSpotifyRemote(),
+        )
+        settle()
+        viewModel.onInputChange(VoiceTestInput.Written)
+        return viewModel
+    }
+
+    @Test
+    fun aTypedCommandIsHandledLikeTheTextOfAListeningWithNoEngineAndNoHints() = runTest {
+        val viewModel = typingViewModel(FakeRunner())
+
+        viewModel.onTypedTextChange("  what time is it  ")
+        viewModel.onSendTyped()
+        settle()
+
+        assertEquals(VoiceTestPhase.Idle, viewModel.uiState.value.phase)
+        val heard = viewModel.uiState.value.outcome
+        assertIs<VoiceTestOutcome.Heard>(heard)
+        assertNull(heard.choice)
+        assertNull(heard.model)
+        assertEquals("what time is it", heard.trace.transcript)
+        assertEquals(emptyList(), viewModel.uiState.value.sentHints)
+    }
+
+    @Test
+    fun aTypedCommandCanBeCarriedOutAndNarratedLikeASpokenOne() = runTest {
+        val runner = FakeRunner()
+        val viewModel = typingViewModel(runner)
+        viewModel.onTypedTextChange("what time is it")
+        viewModel.onSendTyped()
+        settle()
+
+        viewModel.onCarryOut()
+        settle()
+        viewModel.onNarrate("It is five o'clock.")
+        settle()
+
+        assertEquals(listOf("what time is it"), runner.transcripts)
+        assertEquals(listOf("It is five o'clock."), runner.spoken)
+    }
+
+    @Test
+    fun anEmptyTypedCommandIsNotSent() = runTest {
+        val viewModel = typingViewModel(FakeRunner())
+
+        viewModel.onTypedTextChange("   ")
+        viewModel.onSendTyped()
+        settle()
+
+        assertEquals(VoiceTestOutcome.None, viewModel.uiState.value.outcome)
+    }
+
+    @Test
+    fun theInputCanOnlyBeChangedWhileNothingIsRunning() = runTest {
+        val runner = FakeRunner().also { it.running = CompletableDeferred() }
+        val viewModel = heardViewModel(runner)
+        viewModel.onCarryOut()
+        settle()
+        assertEquals(VoiceTestPhase.Running, viewModel.uiState.value.phase)
+
+        viewModel.onInputChange(VoiceTestInput.Written)
+
+        assertEquals(VoiceTestInput.Voice, viewModel.uiState.value.input)
     }
 
     @Test

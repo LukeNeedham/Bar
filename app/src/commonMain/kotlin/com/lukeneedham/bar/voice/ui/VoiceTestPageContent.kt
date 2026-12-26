@@ -33,10 +33,9 @@ import com.lukeneedham.bar.voice.songs.SongMatch
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingReport
 import com.lukeneedham.bar.voice.ui.components.AppButton
+import com.lukeneedham.bar.voice.ui.components.CommandInputSection
 import com.lukeneedham.bar.voice.ui.components.EngineFailedCard
-import com.lukeneedham.bar.voice.ui.components.EngineSection
 import com.lukeneedham.bar.voice.ui.components.HintText
-import com.lukeneedham.bar.voice.ui.components.MicButton
 import com.lukeneedham.bar.voice.ui.components.NarrationCard
 import com.lukeneedham.bar.voice.ui.components.PhaseStatus
 import com.lukeneedham.bar.voice.ui.components.RunActions
@@ -45,7 +44,6 @@ import com.lukeneedham.bar.voice.ui.components.SentHintsCard
 import com.lukeneedham.bar.voice.ui.components.SpotifyProbeSection
 import com.lukeneedham.bar.voice.ui.components.StatusText
 import com.lukeneedham.bar.voice.ui.components.TraceSection
-import com.lukeneedham.bar.voice.ui.components.UseHintsSection
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import org.jetbrains.compose.resources.stringResource
 
@@ -53,6 +51,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun VoiceTestPageContent(
     state: VoiceTestUiState,
+    onInputChange: (VoiceTestInput) -> Unit,
+    onTypedTextChange: (String) -> Unit,
+    onSendTyped: () -> Unit,
     onChoose: (SpeechChoice) -> Unit,
     onUseHints: (Boolean) -> Unit,
     onCarryOut: () -> Unit,
@@ -78,10 +79,23 @@ internal fun VoiceTestPageContent(
             style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold),
         )
         HintText(stringResource(Res.string.voice_test_intro))
-        EngineSection(choices = state.choices, choice = state.choice, model = state.model, onChoose = onChoose)
-        UseHintsSection(useHints = state.useHints, onUseHints = onUseHints)
-        MicButton(phase = state.phase, onClick = onMicTap)
-        if (state.phase != VoiceTestPhase.Idle || state.outcome != VoiceTestOutcome.None) {
+        CommandInputSection(
+            input = state.input,
+            typedText = state.typedText,
+            choices = state.choices,
+            choice = state.choice,
+            model = state.model,
+            useHints = state.useHints,
+            phase = state.phase,
+            onInputChange = onInputChange,
+            onTypedTextChange = onTypedTextChange,
+            onSendTyped = onSendTyped,
+            onChoose = onChoose,
+            onUseHints = onUseHints,
+            onMicTap = onMicTap,
+        )
+        // The hints are only sent to a speech engine: a typed command has none
+        if (state.input == VoiceTestInput.Voice && (state.phase != VoiceTestPhase.Idle || state.outcome != VoiceTestOutcome.None)) {
             SentHintsCard(sentHints = state.sentHints)
         }
         PhaseStatus(phase = state.phase)
@@ -149,6 +163,9 @@ private fun Preview() {
                     ),
                 ),
             ),
+            onInputChange = {},
+            onTypedTextChange = {},
+            onSendTyped = {},
             onChoose = {},
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
@@ -162,9 +179,36 @@ private fun Preview() {
 
 @Preview
 @Composable
+private fun PreviewTyped() {
+    val query = "what time is it"
+    AppTheme {
+        VoiceTestPageContent(
+            state = VoiceTestUiState(
+                input = VoiceTestInput.Written,
+                typedText = query,
+                outcome = VoiceTestOutcome.Heard(
+                    choice = null,
+                    model = null,
+                    trace = IntentTrace(query, query, emptyList(), query, emptyList(), IntentResult.NoMatch(query)),
+                    parameters = emptyList(),
+                ),
+            ),
+            onInputChange = {}, onTypedTextChange = {}, onSendTyped = {},
+            onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {},
+            onMicTap = {},
+            onRetryRanking = {},
+            onProbePlayNow = {},
+            onProbePlayLater = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
 private fun PreviewListening() {
     AppTheme {
-        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {}, onMicTap = {}, onRetryRanking = {}, onProbePlayNow = {}, onProbePlayLater = {}, onBack = {})
+        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onInputChange = {}, onTypedTextChange = {}, onSendTyped = {}, onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {}, onMicTap = {}, onRetryRanking = {}, onProbePlayNow = {}, onProbePlayLater = {}, onBack = {})
     }
 }
 
@@ -178,6 +222,9 @@ private fun PreviewFailed() {
                 model = "gpt-4o-transcribe",
                 outcome = VoiceTestOutcome.Failed(SpeechChoice("openai", "OpenAI speech", isOnDevice = false), "gpt-4o-transcribe", "UnknownHostException: Unable to resolve host \"api.openai.com\""),
             ),
+            onInputChange = {},
+            onTypedTextChange = {},
+            onSendTyped = {},
             onChoose = {},
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
@@ -212,6 +259,9 @@ private fun PreviewRankingFailed() {
                     ranking = SongRankingReport.Failed("Timed out after 10 s while getting the access token"),
                 ),
             ),
+            onInputChange = {},
+            onTypedTextChange = {},
+            onSendTyped = {},
             onChoose = {},
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
@@ -243,6 +293,9 @@ private fun PreviewNoMatch() {
                     parameters = emptyList(),
                 ),
             ),
+            onInputChange = {},
+            onTypedTextChange = {},
+            onSendTyped = {},
             onChoose = {},
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},

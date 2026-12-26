@@ -16,9 +16,9 @@ sealed interface VoiceTestOutcome {
     /** The chosen engine could not do it, and no other was tried: [reason] says why (no key, offline, an error answer). */
     data class Failed(val choice: SpeechChoice, val model: String?, val reason: String) : VoiceTestOutcome
 
-    /** The text that [choice] (with [model]) heard, and how it was understood. [parameters] are the filled-in parameters of the command, and [ranking] is how a song to play was searched and ranked (null for any other command). */
+    /** The text that [choice] (with [model]) heard, or that was typed ([choice] null), and how it was understood. [parameters] are the filled-in parameters of the command, and [ranking] is how a song to play was searched and ranked (null for any other command). */
     data class Heard(
-        val choice: SpeechChoice,
+        val choice: SpeechChoice?,
         val model: String?,
         val trace: IntentTrace,
         val parameters: List<Pair<String, String>>,

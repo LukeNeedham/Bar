@@ -5,6 +5,10 @@ import com.lukeneedham.bar.voice.whisper.SpeechChoice
 
 data class VoiceTestUiState(
     val phase: VoiceTestPhase = VoiceTestPhase.Idle,
+    /** How the next command is given. Everything below the input (the steps, Carry out, Narrate) is the same for both. */
+    val input: VoiceTestInput = VoiceTestInput.Voice,
+    /** What was typed, while [input] is [VoiceTestInput.Written]. */
+    val typedText: String = "",
     val outcome: VoiceTestOutcome = VoiceTestOutcome.None,
     /** The engine that the next listening uses, and only that one. */
     val choice: SpeechChoice = SpeechChoice(BuiltInModels.recognizerModelId, "", isOnDevice = true),
