@@ -60,6 +60,7 @@ import com.lukeneedham.bar.voice.ui.components.PermissionRow
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.llm.LlmPrompts
 import com.lukeneedham.bar.voice.ui.components.LlmRulesSection
+import com.lukeneedham.bar.voice.ui.components.SpotifyAllowSection
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -75,6 +76,8 @@ internal fun VoiceSettingsPageContent(
     onGrant: (Permission) -> Unit,
     onOpenAppInfo: () -> Unit,
     onConnectSpotify: () -> Unit,
+    onAllowSpotifyNow: () -> Unit,
+    onAllowSpotifyLater: () -> Unit,
     onSettingsChange: (BikeSettings) -> Unit,
     onResetUsage: () -> Unit,
 ) {
@@ -138,6 +141,7 @@ internal fun VoiceSettingsPageContent(
             )
         }
         AppButton(text = stringResource(Res.string.settings_spotify_connect), onClick = onConnectSpotify)
+        SpotifyAllowSection(state = state.spotifyRemote, onAllowNow = onAllowSpotifyNow, onAllowLater = onAllowSpotifyLater)
 
         SectionTitle(stringResource(Res.string.settings_whisper_title))
         BasicText(
@@ -268,6 +272,8 @@ private fun Preview() {
             onGrant = {},
             onOpenAppInfo = {},
             onConnectSpotify = {},
+            onAllowSpotifyNow = {},
+            onAllowSpotifyLater = {},
             onSettingsChange = {},
             onResetUsage = {},
         )

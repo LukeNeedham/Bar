@@ -11,6 +11,8 @@ import com.lukeneedham.bar.voice.bike.MusicController
 import com.lukeneedham.bar.voice.bike.PlayResult
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongSearch
+import com.lukeneedham.bar.voice.spotify.RemoteResult
+import com.lukeneedham.bar.voice.spotify.SpotifyRemote
 import com.lukeneedham.bar.voice.spotify.SpotifyWebApi
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.delay
@@ -19,6 +21,7 @@ import kotlinx.coroutines.delay
 class AndroidMusicController(
     private val context: Context,
     private val spotify: SpotifyWebApi,
+    private val remote: SpotifyRemote,
 ) : MusicController {
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
@@ -78,10 +81,15 @@ class AndroidMusicController(
         }
     }
 
-    /** Spotify plays the search in the background (Web API): its screens never open and Bike Mode stays in front. */
+    /** The search is the one thing that still goes through the Web API: the App Remote has no text search. */
     override suspend fun searchSongs(query: String): SongSearch = spotify.searchSongs(query)
 
-    override suspend fun play(candidate: SongCandidate): PlayResult = spotify.playSong(candidate)
+    /** Plays through the Spotify App Remote only, which starts the Spotify app when it is not running; there is no other route. */
+    override suspend fun play(candidate: SongCandidate): PlayResult = when (val result = remote.play(candidate.uri)) {
+        is RemoteResult.Played -> PlayResult.Playing
+        is RemoteResult.Connected -> PlayResult.Failed("Spotify connected but did not play")
+        is RemoteResult.Failed -> PlayResult.Failed(result.reason)
+    }
 
     private fun activeController(): MediaController? {
         val sessions = context.getSystemService(MediaSessionManager::class.java)

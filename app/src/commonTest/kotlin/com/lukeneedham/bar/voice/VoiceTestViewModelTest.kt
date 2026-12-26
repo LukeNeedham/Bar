@@ -288,6 +288,8 @@ class VoiceTestViewModelTest {
         val played = mutableListOf<String>()
         var answer: RemoteResult = RemoteResult.Played(120, true)
 
+        override suspend fun connect(): RemoteResult = RemoteResult.Connected(120)
+
         override suspend fun play(uri: String): RemoteResult {
             played += uri
             return answer

@@ -21,7 +21,25 @@ class AndroidSpotifyRemote(
     private val settings: SettingsRepository,
 ) : SpotifyRemote {
 
-    override suspend fun play(uri: String): RemoteResult {
+    override suspend fun connect(): RemoteResult = withRemote { _, connectMillis ->
+        RemoteResult.Connected(connectMillis)
+    }
+
+    override suspend fun play(uri: String): RemoteResult = withRemote { remote, connectMillis ->
+        val canPlayOnDemand = try {
+            await(remote.userApi.capabilities).canPlayOnDemand
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Logger.w("Could not read the capabilities: ${e.message}", tag = "SpotifyRemote")
+            null
+        }
+        await(remote.playerApi.play(uri))
+        RemoteResult.Played(connectMillis, canPlayOnDemand)
+    }
+
+    /** Connects, runs [block] and disconnects. A failure of either is the result, with the stage it happened at. */
+    private suspend fun withRemote(block: suspend (SpotifyAppRemote, Long) -> RemoteResult): RemoteResult {
         val clientId = settings.load().spotifyClientId
         if (clientId.isBlank()) return RemoteResult.Failed("setup", "NoClientId", "No Spotify client ID in the settings")
         val started = SystemClock.elapsedRealtime()
@@ -36,16 +54,7 @@ class AndroidSpotifyRemote(
         val connectMillis = SystemClock.elapsedRealtime() - started
         Logger.i("Spotify App Remote connected in $connectMillis ms", tag = "SpotifyRemote")
         return try {
-            val canPlayOnDemand = try {
-                await(remote.userApi.capabilities).canPlayOnDemand
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                Logger.w("Could not read the capabilities: ${e.message}", tag = "SpotifyRemote")
-                null
-            }
-            await(remote.playerApi.play(uri))
-            RemoteResult.Played(connectMillis, canPlayOnDemand)
+            block(remote, connectMillis)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {

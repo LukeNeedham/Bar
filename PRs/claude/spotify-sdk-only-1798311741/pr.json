@@ -1,0 +1,14 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj256xQLmBpjn51FHdhz",
+  "description": "Bar now plays every song **only through Spotify's App Remote SDK**. The Spotify Web API is kept for searching (and its sign in) and nothing else, because the SDK has no text search and the Web API playback was not reliable. The probe of #134 showed the SDK starts Spotify when it is killed or force stopped, with Bar in the background and the screen off; only the first connect needs the user to allow Bar, with the Spotify app in front.\n\n- `AndroidMusicController.play` calls `SpotifyRemote.play(uri)`; a failure becomes `PlayResult.Failed` with a clear reason (`Spotify has not allowed Bar yet...` for `UserNotAuthorizedException`).\n- The Web API playback is removed: the device list and picking, starting the Spotify app, retries, the `:play` uri fallback, `SpotifyApp`/`AndroidSpotifyApp`, `SpotifyDevicePicker` and its test, and the device and play DTOs.\n- New **Allow Bar in Spotify** section in the Spotify settings (Allow now / Allow in 10 seconds, so Spotify can be opened first), using the new `SpotifyRemote.connect()`.\n- The probe stays on the Test voice commands page as a diagnostic.\n- Docs: `docs/spotify-app-remote.md` (findings, the one-time setup, how it is built, what is not verified) and `docs/handover-spotify-sdk.md` (decision, where things are, a manual check to do first, open items). `readme.yml` is updated.\n\nThis PR is stacked on #134 (the probe and the AAR), so that diff shows until #134 is merged.\n\nNot verified: nothing was built or run on a phone by the author; CI is the first compile, and the manual check in the handover is the first real test of the song flow. The release (minified) build with the SDK is untested.",
+  "testing": [
+    "Fresh start: in the Spotify dashboard the app has the Android package `com.lukeneedham.bar` with the debug SHA-1, the redirect URI `bikemode://spotify` and your account under User management.",
+    "Voice commands, Spotify section: the client ID is filled in and Connect Spotify says Spotify is connected.",
+    "In Allow Bar in Spotify, press Allow in 10 seconds, open the Spotify app and leave it in front, and tap Allow when Spotify asks. The card then says Connected.",
+    "Force stop Spotify. In Test voice commands say \"play Dog Days Are Over by Florence and the Machine\", then press Carry out command: the song plays and the Result line says it is playing.",
+    "Force stop Spotify again, start Bike Mode, say a song to play, and put Bar in the background and the screen off: the song still plays.",
+    "Say a song that does not exist: it is not played and the reason is shown on the Test voice commands page.",
+    "The Spotify App Remote probe on Test voice commands still plays its track with Play now."
+  ]
+}
