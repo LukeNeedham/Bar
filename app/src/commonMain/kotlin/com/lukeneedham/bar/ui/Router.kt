@@ -31,6 +31,7 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
             onOpenDebug = { navigateTo(Route.Debug) },
             onOpenVoiceSettings = { navigateTo(Route.VoiceSettings) },
             onOpenModels = { navigateTo(Route.Models) },
+            onOpenSpotify = { navigateTo(Route.SpotifySettings) },
             onOpenNicknames = { navigateTo(Route.Nicknames()) },
         )
 
@@ -43,6 +44,8 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
             onOpenConversations = { navigateTo(Route.Conversations) },
             onOpenBikeMode = { navigateTo(Route.BikeMode) },
         )
+
+        Route.SpotifySettings -> SpotifySettingsPage(onBack = ::onBack)
 
         Route.Models -> ModelsPage(
             onBack = ::onBack,

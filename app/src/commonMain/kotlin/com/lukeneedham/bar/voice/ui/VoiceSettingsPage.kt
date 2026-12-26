@@ -37,9 +37,6 @@ fun VoiceSettingsPage(onOpenBikeMode: () -> Unit, onOpenCommands: () -> Unit, on
         onStartBikeMode = viewModel::onStartBikeMode,
         onGrant = viewModel::onGrant,
         onOpenAppInfo = viewModel::onOpenAppInfo,
-        onConnectSpotify = viewModel::onConnectSpotify,
-        onAllowSpotifyNow = viewModel::onAllowSpotifyNow,
-        onAllowSpotifyLater = viewModel::onAllowSpotifyLater,
         onSettingsChange = viewModel::onSettingsChange,
         onResetUsage = viewModel::onResetUsage,
     )

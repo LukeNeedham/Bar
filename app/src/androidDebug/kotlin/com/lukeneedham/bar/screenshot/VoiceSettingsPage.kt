@@ -39,9 +39,6 @@ private fun VoiceSettingsPageScreenshot() {
             onStartBikeMode = {},
             onGrant = {},
             onOpenAppInfo = {},
-            onConnectSpotify = {},
-            onAllowSpotifyNow = {},
-            onAllowSpotifyLater = {},
             onSettingsChange = {},
             onResetUsage = {},
         )
