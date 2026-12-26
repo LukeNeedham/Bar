@@ -99,6 +99,37 @@ class VoiceTestViewModel(
         }
     }
 
+    /** Switches the hints of the next listening on or off, to compare the transcripts. Not while it listens. */
+    fun onUseHints(use: Boolean) {
+        if (_uiState.value.phase != VoiceTestPhase.Idle) return
+        _uiState.value = _uiState.value.copy(useHints = use)
+    }
+
+    /** Sends the Spotify search of the last result again, and shows the new answer in its place. */
+    fun onRetryRanking() {
+        val state = _uiState.value
+        val heard = state.outcome as? VoiceTestOutcome.Heard ?: return
+        val command = heard.trace.command as? VoiceCommand.PlaySong ?: return
+        if (state.isRetryingRanking || state.phase != VoiceTestPhase.Idle) return
+        _uiState.value = state.copy(isRetryingRanking = true)
+        viewModelScope.launch {
+            val ranking = try {
+                rankingExplainer.explain(command.query)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e("The Spotify search failed again", e, tag = "Voice")
+                SongRankingReport.Failed("${e::class.simpleName}: ${e.message}")
+            }
+            _uiState.update { current ->
+                val outcome = current.outcome
+                // Only if the result on screen is still the one that was retried
+                val updated = if (outcome is VoiceTestOutcome.Heard && outcome.trace === heard.trace) outcome.copy(ranking = ranking) else outcome
+                current.copy(outcome = updated, isRetryingRanking = false)
+            }
+        }
+    }
+
     /** The one button: starts listening, and ends it while it listens. */
     fun onMicTap() {
         when (_uiState.value.phase) {
