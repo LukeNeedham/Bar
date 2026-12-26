@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.spotify_probe_connected
 import com.lukeneedham.bar.generated.resources.spotify_probe_connected_in
 import com.lukeneedham.bar.generated.resources.spotify_probe_connected_ms
 import com.lukeneedham.bar.generated.resources.spotify_probe_error_class
@@ -39,6 +40,10 @@ internal fun SpotifyProbeResultCard(result: RemoteResult?, modifier: Modifier = 
                 ),
             ),
         )
+        is RemoteResult.Connected -> listOf(
+            TestRow(label = null, value = stringResource(Res.string.spotify_probe_connected)),
+            TestRow(stringResource(Res.string.spotify_probe_connected_in), stringResource(Res.string.spotify_probe_connected_ms, result.connectMillis)),
+        )
         is RemoteResult.Failed -> listOf(
             TestRow(label = null, value = stringResource(Res.string.spotify_probe_failed, result.stage)),
             TestRow(stringResource(Res.string.spotify_probe_error_class), result.errorClass),
@@ -58,6 +63,12 @@ private fun Preview() {
 @Composable
 private fun PreviewPlayed() {
     AppTheme { SpotifyProbeResultCard(result = RemoteResult.Played(850, canPlayOnDemand = true)) }
+}
+
+@Preview
+@Composable
+private fun PreviewConnected() {
+    AppTheme { SpotifyProbeResultCard(result = RemoteResult.Connected(640)) }
 }
 
 @Preview
