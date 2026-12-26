@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** The list of accounts and models, and the choice of the active model of each job. Follows the saved state, so an edit shows when its page closes. */
+/** The accounts, and the choice of what is used for each use case. Follows the saved state, so an edit shows when its page closes. */
 class ModelsViewModel(private val repository: ModelRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ModelsUiState())
@@ -22,21 +22,25 @@ class ModelsViewModel(private val repository: ModelRepository) : ViewModel() {
         }
     }
 
-    /** Makes [modelId] the active model of its job. */
-    fun onSetActive(modelId: String) {
+    /** Makes the option [optionId] what [job] uses; an account that has no model for the job yet gets one, with the provider's defaults. */
+    fun onSetActive(job: ModelJob, optionId: String) {
         viewModelScope.launch {
             val saved = repository.load()
-            val model = saved.model(modelId) ?: return@launch
-            repository.save(saved.withActive(model.job, model.id))
+            val withModel = JobOptions.withOption(saved, job, optionId) ?: return@launch
+            repository.save(withModel.withActive(job, optionId))
         }
     }
 
     /** Dictate uses its own speech model, or, with an empty id, the active one. */
-    fun onSetDictation(modelId: String) {
+    fun onSetDictation(optionId: String) {
         viewModelScope.launch {
             val saved: ModelsState = repository.load()
-            val chosen = saved.model(modelId)?.takeIf { it.job == ModelJob.SpeechToText && it.id != saved.activeSpeechId }
-            repository.save(saved.copy(dictationSpeechId = chosen?.id))
+            if (optionId.isEmpty() || optionId == saved.activeSpeechId) {
+                repository.save(saved.copy(dictationSpeechId = null))
+                return@launch
+            }
+            val withModel = JobOptions.withOption(saved, ModelJob.SpeechToText, optionId) ?: return@launch
+            repository.save(withModel.copy(dictationSpeechId = optionId))
         }
     }
 }

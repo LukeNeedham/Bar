@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lukeneedham.bar.voice.bike.CommandRunner
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.VoiceCommand
@@ -24,8 +25,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Listens once, with the engine that was picked by hand and no other, and shows how the text was understood. If the engine cannot do it
- * (no key, offline, an error answer) the error is shown: there is no fallback. Nothing is carried out: no command runs and the language
- * model is not asked. A song to play is searched and ranked, but not played.
+ * (no key, offline, an error answer) the error is shown: there is no fallback. By default nothing is carried out: no command runs and the
+ * language model is not asked, and a song to play is searched and ranked, but not played. A button under the result carries the command out
+ * for real (without a sound), and shows what came of it and what it says; each line it says has a button that narrates it with the voice of the app.
  */
 class VoiceTestViewModel(
     private val speech: ExplicitSpeechToText,
@@ -34,6 +36,7 @@ class VoiceTestViewModel(
     private val rankingExplainer: SongRankingExplainer,
     private val models: ModelRepository,
     private val hints: SpeechHints,
+    private val runner: CommandRunner,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VoiceTestUiState())
@@ -64,6 +67,37 @@ class VoiceTestViewModel(
 
     private suspend fun modelOf(choice: SpeechChoice): String? =
         if (choice.isOnDevice) null else ModelResolver.speechTarget(models.load(), choice.modelId, null).endpoint?.model
+
+    /** Carries out the command of the result on screen, for real but without a sound, and shows what it would say. */
+    fun onCarryOut() {
+        val state = _uiState.value
+        val heard = state.outcome as? VoiceTestOutcome.Heard ?: return
+        if (state.phase != VoiceTestPhase.Idle) return
+        _uiState.value = state.copy(phase = VoiceTestPhase.Running)
+        job = viewModelScope.launch {
+            val report = runner.carryOut(heard.trace.command, heard.trace.transcript)
+            _uiState.update { current ->
+                val outcome = current.outcome
+                // Only if the result on screen is still the one that ran
+                val updated = if (outcome is VoiceTestOutcome.Heard && outcome.trace === heard.trace) outcome.copy(run = report) else outcome
+                current.copy(phase = VoiceTestPhase.Idle, outcome = updated)
+            }
+        }
+    }
+
+    /** Says [text], one of the lines that the carried out command says, with the voice of the app, as often as it is tapped. */
+    fun onNarrate(text: String) {
+        val state = _uiState.value
+        if (state.outcome !is VoiceTestOutcome.Heard || state.phase != VoiceTestPhase.Idle) return
+        _uiState.value = state.copy(phase = VoiceTestPhase.Speaking)
+        job = viewModelScope.launch {
+            try {
+                runner.speak(listOf(text))
+            } finally {
+                _uiState.update { it.copy(phase = VoiceTestPhase.Idle) }
+            }
+        }
+    }
 
     /** Switches the hints of the next listening on or off, to compare the transcripts. Not while it listens. */
     fun onUseHints(use: Boolean) {
@@ -106,7 +140,15 @@ class VoiceTestViewModel(
             }
 
             VoiceTestPhase.Working -> Unit
+            VoiceTestPhase.Running, VoiceTestPhase.Speaking -> stopRunning()
         }
+    }
+
+    /** Cuts off the command that runs, or what is being said. */
+    private fun stopRunning() {
+        job?.cancel()
+        runner.stop()
+        _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Idle)
     }
 
     private fun startListening() {
@@ -143,6 +185,7 @@ class VoiceTestViewModel(
 
     override fun onCleared() {
         job?.cancel()
+        runner.stop()
         speech.cancel()
     }
 }

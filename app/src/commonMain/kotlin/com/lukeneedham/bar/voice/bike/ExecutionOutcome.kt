@@ -1,0 +1,25 @@
+package com.lukeneedham.bar.voice.bike
+
+/** What came of carrying out a command, beyond what was said: the voice test page shows it, so that a failure is not only heard. */
+sealed interface ExecutionOutcome {
+    /** It did what it was asked: the music, the time, a timer, an alarm, a note, an app, a navigation, words said. */
+    data object Done : ExecutionOutcome
+
+    data object PlayingSong : ExecutionOutcome
+
+    data object AskedWhichSong : ExecutionOutcome
+
+    data object SpotifyNotConnected : ExecutionOutcome
+
+    /** The song could not be played; [reason] is what Spotify (or the search) answered. */
+    data class PlayFailed(val reason: String) : ExecutionOutcome
+
+    /** The clock app did not set, cancel or show the timer or alarm. */
+    data object ClockFailed : ExecutionOutcome
+
+    data object NavigationFailed : ExecutionOutcome
+
+    data object AppNotFound : ExecutionOutcome
+
+    data object NoteFailed : ExecutionOutcome
+}

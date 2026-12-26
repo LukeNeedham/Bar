@@ -25,7 +25,7 @@ sealed interface Route : NavKey {
 
     /** One model to edit, or a new one when [id] is null. */
     @Serializable
-    data class Model(val id: String? = null) : Route
+    data class Model(val id: String) : Route
 
     @Serializable
     data object Commands : Route

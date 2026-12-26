@@ -7,7 +7,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
 @Composable
-fun ModelsPage(onBack: () -> Unit, onOpenAccount: (String?) -> Unit, onOpenModel: (String?) -> Unit) {
+fun ModelsPage(onBack: () -> Unit, onOpenAccount: (String?) -> Unit, onOpenModel: (String) -> Unit) {
     val viewModel = koinViewModel<ModelsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -16,8 +16,7 @@ fun ModelsPage(onBack: () -> Unit, onOpenAccount: (String?) -> Unit, onOpenModel
         onBack = onBack,
         onAddAccount = { onOpenAccount(null) },
         onEditAccount = onOpenAccount,
-        onAddModel = { onOpenModel(null) },
-        onEditModel = onOpenModel,
+        onOpenSettings = onOpenModel,
         onSetActive = viewModel::onSetActive,
         onSetDictation = viewModel::onSetDictation,
     )

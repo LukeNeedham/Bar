@@ -8,6 +8,6 @@ enum class ModelJob {
     /** Chat with tools: answers what the command book does not understand. */
     LanguageModel,
 
-    /** Speaks the answers. Only the phone's own voice works for now. */
+    /** Speaks the answers: the phone's own voice, or a cloud voice (OpenAI, ElevenLabs). */
     Voice,
 }

@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.models
 
+import com.lukeneedham.bar.voice.tts.VoiceSelection
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
 import com.lukeneedham.bar.voice.whisper.SpeechUse
 import com.lukeneedham.bar.voice.whisper.WhisperEndpoint
@@ -44,5 +45,28 @@ object ModelResolver {
         if (name.isBlank() || base.isBlank()) return null
         val url = if (base.endsWith(chatPath)) base else base + chatPath
         return LlmTarget(url, account.apiKey.trim(), name)
+    }
+
+    /**
+     * The cloud voice of the active voice model; null (the phone's own voice speaks) when it is the built-in voice, or the model or its account is
+     * gone, or the account has no key. The blanks of the voice name and model name are left to the provider's defaults.
+     */
+    fun voice(state: ModelsState): VoiceSelection? {
+        val model = state.model(state.activeVoiceId) ?: return null
+        val account = state.account(model.accountId) ?: return null
+        return voiceOf(account, model)
+    }
+
+    /** The cloud voice of [model] on [account] (the model page tries one that is not saved yet); null as for [voice]. */
+    fun voiceOf(account: ModelAccount, model: ModelEntry): VoiceSelection? {
+        val provider = account.provider.voiceProvider ?: return null
+        if (model.job != ModelJob.Voice || account.isIncomplete) return null
+        return VoiceSelection(
+            provider = provider,
+            baseUrl = account.effectiveBaseUrl,
+            apiKey = account.apiKey.trim(),
+            model = model.effectiveModelName(account),
+            voice = model.voiceName.trim().ifEmpty { account.provider.defaultVoice },
+        )
     }
 }
