@@ -12,6 +12,7 @@ import com.lukeneedham.bar.voice.ui.CommandsPage
 import com.lukeneedham.bar.voice.ui.ConversationPage
 import com.lukeneedham.bar.voice.ui.ConversationsPage
 import com.lukeneedham.bar.voice.ui.NotesPage
+import com.lukeneedham.bar.voice.ui.SpotifySettingsPage
 import com.lukeneedham.bar.voice.ui.VoiceSettingsPage
 import com.lukeneedham.bar.voice.ui.VoiceTestPage
 import com.lukeneedham.common.ui.CrashesPage
