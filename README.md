@@ -32,15 +32,16 @@ Bar only appears in portrait with 3-button navigation, and hides on the lock scr
 
 <img src="docs/screenshots/01-SettingsPage.png" width="240" alt="Settings Page">
 <img src="docs/screenshots/02-ModelsPage.png" width="240" alt="Models Page">
-<img src="docs/screenshots/03-AccountPage.png" width="240" alt="Account Page">
-<img src="docs/screenshots/04-ModelPage.png" width="240" alt="Model Page">
-<img src="docs/screenshots/05-VoiceSettingsPage.png" width="240" alt="Voice Settings Page">
-<img src="docs/screenshots/06-CommandsPage.png" width="240" alt="Commands Page">
-<img src="docs/screenshots/07-NotesPage.png" width="240" alt="Notes Page">
-<img src="docs/screenshots/08-ConversationsPage.png" width="240" alt="Conversations Page">
-<img src="docs/screenshots/09-ConversationPage.png" width="240" alt="Conversation Page">
-<img src="docs/screenshots/10-NicknamesPage.png" width="240" alt="Nicknames Page">
-<img src="docs/screenshots/11-VoiceTestPage.png" width="240" alt="Voice Test Page">
+<img src="docs/screenshots/03-SpotifySettingsPage.png" width="240" alt="Spotify Settings Page">
+<img src="docs/screenshots/04-AccountPage.png" width="240" alt="Account Page">
+<img src="docs/screenshots/05-ModelPage.png" width="240" alt="Model Page">
+<img src="docs/screenshots/06-VoiceSettingsPage.png" width="240" alt="Voice Settings Page">
+<img src="docs/screenshots/07-CommandsPage.png" width="240" alt="Commands Page">
+<img src="docs/screenshots/08-NotesPage.png" width="240" alt="Notes Page">
+<img src="docs/screenshots/09-ConversationsPage.png" width="240" alt="Conversations Page">
+<img src="docs/screenshots/10-ConversationPage.png" width="240" alt="Conversation Page">
+<img src="docs/screenshots/11-NicknamesPage.png" width="240" alt="Nicknames Page">
+<img src="docs/screenshots/12-VoiceTestPage.png" width="240" alt="Voice Test Page">
 
 ## Getting started as a user
 
