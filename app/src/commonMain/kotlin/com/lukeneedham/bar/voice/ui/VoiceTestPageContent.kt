@@ -42,6 +42,7 @@ import com.lukeneedham.bar.voice.ui.components.PhaseStatus
 import com.lukeneedham.bar.voice.ui.components.RunActions
 import com.lukeneedham.bar.voice.ui.components.RunReportCard
 import com.lukeneedham.bar.voice.ui.components.SentHintsCard
+import com.lukeneedham.bar.voice.ui.components.SpotifyProbeSection
 import com.lukeneedham.bar.voice.ui.components.StatusText
 import com.lukeneedham.bar.voice.ui.components.TraceSection
 import com.lukeneedham.bar.voice.ui.components.UseHintsSection
@@ -58,6 +59,8 @@ internal fun VoiceTestPageContent(
     onNarrate: (String) -> Unit,
     onMicTap: () -> Unit,
     onRetryRanking: () -> Unit,
+    onProbePlayNow: () -> Unit,
+    onProbePlayLater: () -> Unit,
     onBack: () -> Unit,
 ) {
     val theme = AppTheme.current
@@ -105,6 +108,7 @@ internal fun VoiceTestPageContent(
                 }
             }
         }
+        SpotifyProbeSection(state = state.spotifyProbe, onPlayNow = onProbePlayNow, onPlayLater = onProbePlayLater)
         AppButton(text = stringResource(Res.string.voice_test_back), onClick = onBack)
     }
 }
@@ -149,6 +153,8 @@ private fun Preview() {
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
+            onProbePlayNow = {},
+            onProbePlayLater = {},
             onBack = {},
         )
     }
@@ -158,7 +164,7 @@ private fun Preview() {
 @Composable
 private fun PreviewListening() {
     AppTheme {
-        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {}, onMicTap = {}, onRetryRanking = {}, onBack = {})
+        VoiceTestPageContent(state = VoiceTestUiState(phase = VoiceTestPhase.Listening), onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {}, onMicTap = {}, onRetryRanking = {}, onProbePlayNow = {}, onProbePlayLater = {}, onBack = {})
     }
 }
 
@@ -176,6 +182,8 @@ private fun PreviewFailed() {
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
+            onProbePlayNow = {},
+            onProbePlayLater = {},
             onBack = {},
         )
     }
@@ -208,6 +216,8 @@ private fun PreviewRankingFailed() {
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
+            onProbePlayNow = {},
+            onProbePlayLater = {},
             onBack = {},
         )
     }
@@ -237,6 +247,8 @@ private fun PreviewNoMatch() {
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
+            onProbePlayNow = {},
+            onProbePlayLater = {},
             onBack = {},
         )
     }
