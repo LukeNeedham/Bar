@@ -6,6 +6,7 @@ import com.lukeneedham.bar.contacts.PickResult
 import com.lukeneedham.bar.contacts.SavedContact
 import com.lukeneedham.bar.contacts.ui.ContactsViewModel
 import com.lukeneedham.bar.voice.bike.ChatApp
+import com.lukeneedham.bar.voice.bike.ChatLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,8 +28,10 @@ class ContactsViewModelTest {
 
     private val abdul = SavedContact("+447700900123", "Abdul Karim", ChatApp.Signal)
 
+    private val chats = BikeModeTestRig.FakeChatLauncher()
+
     private fun viewModel(device: FakeDevice, repository: BikeModeTestRig.FakeContactRepository = BikeModeTestRig.FakeContactRepository()) =
-        ContactsViewModel(repository, device) to repository
+        ContactsViewModel(repository, device, chats) to repository
 
     @Test
     fun aPickedContactIsSavedAndListed() = runTest {
@@ -71,6 +74,22 @@ class ContactsViewModelTest {
             viewModel.onRemove(abdul.number)
             advanceUntilIdle()
             assertFalse(viewModel.uiState.value.contacts.isNotEmpty())
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun theChatAndTheCallOpenInTheAppOfTheContact() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val (viewModel, _) = viewModel(FakeDevice(PickResult.Picked(abdul)))
+            viewModel.onAddContact()
+            advanceUntilIdle()
+            viewModel.onChat(abdul.number)
+            viewModel.onCall(abdul.number)
+            assertEquals(listOf(ChatLink(ChatApp.Signal, abdul.number)), chats.opened)
+            assertEquals(listOf(ChatLink(ChatApp.Signal, abdul.number)), chats.called)
         } finally {
             Dispatchers.resetMain()
         }

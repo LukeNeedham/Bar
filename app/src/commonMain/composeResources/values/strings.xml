@@ -398,6 +398,8 @@
     <string name="contacts_add">Add a contact</string>
     <string name="contacts_back">Back</string>
     <string name="contacts_remove">Remove</string>
+    <string name="contacts_chat">Open the chat</string>
+    <string name="contacts_call">Call</string>
     <string name="contacts_permission_denied">Bar needs the contacts permission to read the name, number and photo of a contact. Allow it in the app info of Bar, then add the contact again.</string>
     <string name="settings_models_open">Models</string>
     <string name="settings_spotify_open">Spotify</string>

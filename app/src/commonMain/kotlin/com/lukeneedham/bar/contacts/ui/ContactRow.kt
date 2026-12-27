@@ -18,17 +18,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.contacts_call
+import com.lukeneedham.bar.generated.resources.contacts_chat
 import com.lukeneedham.bar.generated.resources.contacts_remove
+import com.lukeneedham.bar.generated.resources.ic_call
+import com.lukeneedham.bar.generated.resources.ic_chat
+import com.lukeneedham.bar.generated.resources.ic_delete
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.bike.ChatApp
 import com.lukeneedham.bar.voice.ui.components.AppButton
 import org.jetbrains.compose.resources.stringResource
 
-/** One contact: their photo, name and number, a button that switches the app they are messaged in, and one that removes them. */
+/** One contact: their photo, name and number, a button that switches the app, icon buttons that open the chat and start a call in that app, and a bin that removes them. */
 @Composable
 internal fun ContactRow(
     contact: ContactItem,
     onAppChange: (ChatApp) -> Unit,
+    onChat: () -> Unit,
+    onCall: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -54,7 +61,9 @@ internal fun ContactRow(
             )
         }
         AppButton(text = contact.app.label(), onClick = { onAppChange(contact.app.other()) })
-        AppButton(text = stringResource(Res.string.contacts_remove), onClick = onRemove)
+        ContactIconButton(Res.drawable.ic_chat, stringResource(Res.string.contacts_chat), onChat)
+        ContactIconButton(Res.drawable.ic_call, stringResource(Res.string.contacts_call), onCall)
+        ContactIconButton(Res.drawable.ic_delete, stringResource(Res.string.contacts_remove), onRemove)
     }
 }
 
@@ -71,19 +80,19 @@ private fun ChatApp.other(): ChatApp = when (this) {
 @Preview
 @Composable
 private fun Preview() {
-    AppTheme { ContactRow(ContactItem("+447700900123", "Abdul Karim", ChatApp.Signal, null), onAppChange = {}, onRemove = {}) }
+    AppTheme { ContactRow(ContactItem("+447700900123", "Abdul Karim", ChatApp.Signal, null), onAppChange = {}, onChat = {}, onCall = {}, onRemove = {}) }
 }
 
 @Preview
 @Composable
 private fun PreviewWhatsApp() {
-    AppTheme { ContactRow(ContactItem("+15551234567", "Sam", ChatApp.WhatsApp, null), onAppChange = {}, onRemove = {}) }
+    AppTheme { ContactRow(ContactItem("+15551234567", "Sam", ChatApp.WhatsApp, null), onAppChange = {}, onChat = {}, onCall = {}, onRemove = {}) }
 }
 
 @Preview
 @Composable
 private fun PreviewLongName() {
     AppTheme {
-        ContactRow(ContactItem("+447700900123", "Abdulrahman Mohammed Al-Karim Bin Rashid", ChatApp.Signal, null), onAppChange = {}, onRemove = {})
+        ContactRow(ContactItem("+447700900123", "Abdulrahman Mohammed Al-Karim Bin Rashid", ChatApp.Signal, null), onAppChange = {}, onChat = {}, onCall = {}, onRemove = {})
     }
 }

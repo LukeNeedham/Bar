@@ -16,6 +16,8 @@ fun ContactsPage(onBack: () -> Unit) {
         onBack = onBack,
         onAddContact = viewModel::onAddContact,
         onAppChange = viewModel::onAppChange,
+        onChat = viewModel::onChat,
+        onCall = viewModel::onCall,
         onRemove = viewModel::onRemove,
     )
 }

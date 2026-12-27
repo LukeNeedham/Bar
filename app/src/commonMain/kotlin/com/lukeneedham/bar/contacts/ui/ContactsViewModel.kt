@@ -7,6 +7,8 @@ import com.lukeneedham.bar.contacts.ContactDevice
 import com.lukeneedham.bar.contacts.ContactRepository
 import com.lukeneedham.bar.contacts.PickResult
 import com.lukeneedham.bar.voice.bike.ChatApp
+import com.lukeneedham.bar.voice.bike.ChatLauncher
+import com.lukeneedham.bar.voice.bike.ChatLink
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +18,7 @@ import kotlinx.coroutines.launch
 class ContactsViewModel(
     private val repository: ContactRepository,
     private val device: ContactDevice,
+    private val chats: ChatLauncher,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ContactsUiState())
@@ -50,6 +53,14 @@ class ContactsViewModel(
 
     fun onAppChange(number: String, app: ChatApp) {
         viewModelScope.launch { repository.setApp(number, app) }
+    }
+
+    fun onChat(number: String) {
+        _uiState.value.contacts.firstOrNull { it.number == number }?.let { chats.open(ChatLink(it.app, it.number)) }
+    }
+
+    fun onCall(number: String) {
+        _uiState.value.contacts.firstOrNull { it.number == number }?.let { chats.call(ChatLink(it.app, it.number)) }
     }
 
     fun onRemove(number: String) {

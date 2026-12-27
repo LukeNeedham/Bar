@@ -36,6 +36,8 @@ internal fun ContactsPageContent(
     onBack: () -> Unit,
     onAddContact: () -> Unit,
     onAppChange: (number: String, app: ChatApp) -> Unit,
+    onChat: (number: String) -> Unit,
+    onCall: (number: String) -> Unit,
     onRemove: (number: String) -> Unit,
 ) {
     val theme = AppTheme.current
@@ -73,6 +75,8 @@ internal fun ContactsPageContent(
                     ContactRow(
                         contact = contact,
                         onAppChange = { onAppChange(contact.number, it) },
+                        onChat = { onChat(contact.number) },
+                        onCall = { onCall(contact.number) },
                         onRemove = { onRemove(contact.number) },
                     )
                 }
@@ -94,7 +98,7 @@ private fun Preview() {
                     ContactItem("+15551234567", "Sam", ChatApp.WhatsApp, null),
                 ),
             ),
-            onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onRemove = {},
+            onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onChat = {}, onCall = {}, onRemove = {},
         )
     }
 }
@@ -102,13 +106,13 @@ private fun Preview() {
 @Preview
 @Composable
 private fun PreviewEmpty() {
-    AppTheme { ContactsPageContent(state = ContactsUiState(), onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onRemove = {}) }
+    AppTheme { ContactsPageContent(state = ContactsUiState(), onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onChat = {}, onCall = {}, onRemove = {}) }
 }
 
 @Preview
 @Composable
 private fun PreviewPermissionDenied() {
     AppTheme {
-        ContactsPageContent(state = ContactsUiState(permissionDenied = true), onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onRemove = {})
+        ContactsPageContent(state = ContactsUiState(permissionDenied = true), onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onChat = {}, onCall = {}, onRemove = {})
     }
 }

@@ -19,5 +19,5 @@ private fun ContactsPageScreenshot() {
             ContactItem("+31612345678", "Judith Smith", ChatApp.Signal, null),
         ),
     )
-    AppTheme { ContactsPageContent(state = state, onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onRemove = {}) }
+    AppTheme { ContactsPageContent(state = state, onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onChat = {}, onCall = {}, onRemove = {}) }
 }
