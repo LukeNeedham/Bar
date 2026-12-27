@@ -1,12 +1,14 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj24ArXmunoTH9FPUGoC",
-  "description": "The long press menu of an app on the bar has **App settings** in place of **Nicknames**. It opens a new page in Bar's settings for that one app, where you edit its nicknames and tick or untick **Show in Bar**. An app that is unticked is left out of the recent apps on the bar and out of the search results.\n\nSettings, **Apps** (was *App nicknames*) now lists every app and opens the same page for the one you tap, which is the way to turn a hidden app back on (a hidden app is not on the bar to long press). The choice is kept in its own DataStore, `HiddenAppsRepository`.\n\nCompleted wishlist item: `wishlist/i-want-a-new-setting-in.md` (removed).",
+  "description": "The long press menu of an app on the bar has **App settings** in place of **Nicknames**. It opens a new page in Bar's settings for that one app, where you add and delete its nicknames (a plus button, a field with Save, a delete button on each) and tick or untick **Show in Bar**. An app that is unticked is left out of the recent apps on the bar and out of the search results.\n\nSettings, **Apps** (was *App nicknames*) now lists every app with its nicknames below its name and a checkbox for Show in Bar; tapping the checkbox toggles it, tapping anywhere else on the item opens the same page. This is the way to turn a hidden app back on (a hidden app is not on the bar to long press). The choice is kept in its own DataStore, `HiddenAppsRepository`.\n\nCompleted wishlist item: `wishlist/i-want-a-new-setting-in.md` (removed).",
   "testing": [
     "Long press an app icon on the bar: the menu shows Open, App info, App settings, Force stop and Uninstall, with no Nicknames.",
-    "Tap App settings: Bar opens on a page for that app, with its name and icon, a Nicknames field and a Show in Bar checkbox that is ticked.",
-    "Type a nickname, go back, tap the circle and search for the nickname: the app is found.",
+    "Tap App settings: Bar opens on a page for that app, with its name and icon, a Nicknames list with a plus button and a Show in Bar checkbox that is ticked.",
+    "Tap the plus button, type a nickname and tap Save: it appears as a list item. Tap the cross on the item: it is removed. Tap the plus button and then Cancel: nothing is added.",
+    "Add a nickname, go back, tap the circle and search for the nickname: the app is found.",
     "Untick Show in Bar, then go back to the home screen: the app is no longer among the recent apps on the bar and the search does not find it.",
-    "Open Settings, Apps: the hidden app shows Hidden from Bar below its name. Tap it and tick Show in Bar: the app is back on the bar and in the search."
+    "Open Settings, Apps: each app has a checkbox on the right, and the hidden app shows Hidden from Bar below its name. Tap the checkbox of the hidden app: it is ticked and the app is back on the bar and in the search.",
+    "On Settings, Apps tap an app anywhere except its checkbox: the page for that app opens."
   ]
 }

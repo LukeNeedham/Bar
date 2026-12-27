@@ -28,4 +28,8 @@ class AppsViewModel(
             }.collect { _uiState.value = AppsUiState(it) }
         }
     }
+
+    fun onShownChange(packageName: String, isShown: Boolean) {
+        viewModelScope.launch { hiddenApps.setHidden(packageName, isHidden = !isShown) }
+    }
 }

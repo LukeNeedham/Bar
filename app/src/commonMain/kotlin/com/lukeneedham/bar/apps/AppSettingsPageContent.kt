@@ -15,6 +15,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,23 +30,26 @@ import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.app_settings_back
 import com.lukeneedham.bar.generated.resources.app_settings_nicknames_help
-import com.lukeneedham.bar.generated.resources.app_settings_nicknames_label
 import com.lukeneedham.bar.generated.resources.app_settings_show
 import com.lukeneedham.bar.generated.resources.app_settings_show_help
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.ui.components.AppButton
-import com.lukeneedham.bar.voice.ui.components.AppTextField
 import org.jetbrains.compose.resources.stringResource
 
 /** All of the page's UI: the app's name, a field for its nicknames and the checkbox for whether Bar shows it. */
 @Composable
 internal fun AppSettingsPageContent(
     state: AppSettingsUiState,
-    onNicknamesChange: (String) -> Unit,
+    onNicknameAdd: (String) -> Unit,
+    onNicknameDelete: (String) -> Unit,
     onShownChange: (Boolean) -> Unit,
     onBack: () -> Unit,
+    startAdding: Boolean = false,
+    startDraft: String = "",
 ) {
     val theme = AppTheme.current
+    var isAdding by remember { mutableStateOf(startAdding) }
+    var draft by remember { mutableStateOf(startDraft) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -72,10 +79,22 @@ internal fun AppSettingsPageContent(
                     ),
                 )
             }
-            AppTextField(
-                label = stringResource(Res.string.app_settings_nicknames_label),
-                value = state.nicknames,
-                onValueChange = onNicknamesChange,
+            NicknamesSection(
+                nicknames = state.nicknames,
+                isAdding = isAdding,
+                draft = draft,
+                onAddStart = { isAdding = true },
+                onDraftChange = { draft = it },
+                onSave = {
+                    onNicknameAdd(draft)
+                    draft = ""
+                    isAdding = false
+                },
+                onCancel = {
+                    draft = ""
+                    isAdding = false
+                },
+                onDelete = onNicknameDelete,
             )
             BasicText(
                 text = stringResource(Res.string.app_settings_nicknames_help),
@@ -96,10 +115,27 @@ internal fun AppSettingsPageContent(
 private fun Preview() {
     AppTheme {
         AppSettingsPageContent(
-            state = AppSettingsUiState(label = "Maps", nicknames = "nav, directions"),
-            onNicknamesChange = {},
+            state = AppSettingsUiState(label = "Maps", nicknames = listOf("nav", "directions")),
+            onNicknameAdd = {},
+            onNicknameDelete = {},
             onShownChange = {},
             onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewAdding() {
+    AppTheme {
+        AppSettingsPageContent(
+            state = AppSettingsUiState(label = "Maps", nicknames = listOf("nav")),
+            onNicknameAdd = {},
+            onNicknameDelete = {},
+            onShownChange = {},
+            onBack = {},
+            startAdding = true,
+            startDraft = "directions",
         )
     }
 }
@@ -109,8 +145,9 @@ private fun Preview() {
 private fun PreviewHidden() {
     AppTheme {
         AppSettingsPageContent(
-            state = AppSettingsUiState(label = "Mail", nicknames = "", isShown = false),
-            onNicknamesChange = {},
+            state = AppSettingsUiState(label = "Mail", isShown = false),
+            onNicknameAdd = {},
+            onNicknameDelete = {},
             onShownChange = {},
             onBack = {},
         )

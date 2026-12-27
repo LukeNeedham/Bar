@@ -14,7 +14,8 @@ fun AppSettingsPage(packageName: String, onBack: () -> Unit) {
 
     AppSettingsPageContent(
         state = state,
-        onNicknamesChange = viewModel::onNicknamesChange,
+        onNicknameAdd = viewModel::onNicknameAdd,
+        onNicknameDelete = viewModel::onNicknameDelete,
         onShownChange = viewModel::onShownChange,
         onBack = onBack,
     )

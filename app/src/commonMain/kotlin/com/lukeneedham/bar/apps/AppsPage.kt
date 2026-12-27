@@ -11,5 +11,5 @@ fun AppsPage(onOpenApp: (packageName: String) -> Unit, onBack: () -> Unit) {
     val viewModel = koinViewModel<AppsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    AppsPageContent(state = state, onOpenApp = onOpenApp, onBack = onBack)
+    AppsPageContent(state = state, onOpenApp = onOpenApp, onShownChange = viewModel::onShownChange, onBack = onBack)
 }

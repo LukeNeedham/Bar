@@ -20,5 +20,5 @@ private fun AppsPageScreenshot() {
             AppItem("signal", "Signal", null, "chat"),
         ),
     )
-    AppTheme { AppsPageContent(state = state, onOpenApp = {}, onBack = {}) }
+    AppTheme { AppsPageContent(state = state, onOpenApp = {}, onShownChange = { _, _ -> }, onBack = {}) }
 }

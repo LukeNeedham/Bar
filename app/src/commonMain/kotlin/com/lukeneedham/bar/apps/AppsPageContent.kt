@@ -30,6 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun AppsPageContent(
     state: AppsUiState,
     onOpenApp: (packageName: String) -> Unit,
+    onShownChange: (packageName: String, isShown: Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     val theme = AppTheme.current
@@ -60,7 +61,7 @@ internal fun AppsPageContent(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(state.apps, key = { it.packageName }) { app ->
-                AppRow(app = app, onClick = { onOpenApp(app.packageName) })
+                AppRow(app = app, onClick = { onOpenApp(app.packageName) }, onShownChange = { onShownChange(app.packageName, it) })
             }
         }
         AppButton(text = stringResource(Res.string.apps_back), onClick = onBack)
@@ -80,6 +81,7 @@ private fun Preview() {
                 ),
             ),
             onOpenApp = {},
+            onShownChange = { _, _ -> },
             onBack = {},
         )
     }

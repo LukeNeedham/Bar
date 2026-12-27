@@ -382,7 +382,14 @@
     <string name="apps_hidden">Hidden from Bar</string>
     <string name="app_settings_back">Back</string>
     <string name="app_settings_nicknames_label">Nicknames</string>
-    <string name="app_settings_nicknames_help">Other names for the app, separated by commas. The search finds the app by any of them as well as by its name.</string>
+    <string name="app_settings_nicknames_help">The search finds the app by any of its nicknames as well as by its name.</string>
+    <string name="nicknames_none">No nicknames yet.</string>
+    <string name="nicknames_add">Add a nickname</string>
+    <string name="nicknames_delete">Delete the nickname %1$s</string>
+    <string name="nicknames_new_label">New nickname</string>
+    <string name="nicknames_save">Save</string>
+    <string name="nicknames_cancel">Cancel</string>
+    <string name="apps_show_toggle">Show %1$s in Bar</string>
     <string name="app_settings_show">Show in Bar</string>
     <string name="app_settings_show_help">When off, Bar leaves the app out of the bar and the search. Turn it back on here, from Settings, Apps.</string>
     <string name="settings_models_open">Models</string>

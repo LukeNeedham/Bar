@@ -10,6 +10,6 @@ import com.lukeneedham.bar.ui.theme.AppTheme
 @Preview
 @Composable
 private fun AppSettingsPageScreenshot() {
-    val state = AppSettingsUiState(label = "Maps", nicknames = "nav, directions", isShown = true)
-    AppTheme { AppSettingsPageContent(state = state, onNicknamesChange = {}, onShownChange = {}, onBack = {}) }
+    val state = AppSettingsUiState(label = "Maps", nicknames = listOf("nav", "directions"), isShown = true)
+    AppTheme { AppSettingsPageContent(state = state, onNicknameAdd = {}, onNicknameDelete = {}, onShownChange = {}, onBack = {}) }
 }

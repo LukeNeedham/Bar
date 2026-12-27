@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,12 +27,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.apps_hidden
+import com.lukeneedham.bar.generated.resources.apps_show_toggle
 import com.lukeneedham.bar.ui.theme.AppTheme
 import org.jetbrains.compose.resources.stringResource
 
-/** One app of the list: its icon and name, with its nicknames (or that Bar hides it) below. A tap opens its settings. */
+/** One app of the list: its icon and name, with its nicknames (or that Bar hides it) below. A tap on the checkbox toggles whether Bar shows the app; a tap anywhere else opens its settings. */
 @Composable
-internal fun AppRow(app: AppItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AppRow(app: AppItem, onClick: () -> Unit, onShownChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val theme = AppTheme.current
     Row(
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick),
@@ -58,23 +63,33 @@ internal fun AppRow(app: AppItem, onClick: () -> Unit, modifier: Modifier = Modi
                 )
             }
         }
+        val toggleLabel = stringResource(Res.string.apps_show_toggle, app.label)
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .semantics { contentDescription = toggleLabel }
+                .toggleable(value = !app.isHidden, role = Role.Checkbox, onValueChange = onShownChange),
+            contentAlignment = Alignment.Center,
+        ) {
+            CheckboxMark(isChecked = !app.isHidden)
+        }
     }
 }
 
 @Preview
 @Composable
 private fun Preview() {
-    AppTheme { AppRow(app = AppItem("maps", "Maps", null, "nav, directions"), onClick = {}) }
+    AppTheme { AppRow(app = AppItem("maps", "Maps", null, "nav, directions"), onClick = {}, onShownChange = {}) }
 }
 
 @Preview
 @Composable
 private fun PreviewPlain() {
-    AppTheme { AppRow(app = AppItem("mail", "Mail", null, ""), onClick = {}) }
+    AppTheme { AppRow(app = AppItem("mail", "Mail", null, ""), onClick = {}, onShownChange = {}) }
 }
 
 @Preview
 @Composable
 private fun PreviewHidden() {
-    AppTheme { AppRow(app = AppItem("music", "Music", null, "tunes", isHidden = true), onClick = {}) }
+    AppTheme { AppRow(app = AppItem("music", "Music", null, "tunes", isHidden = true), onClick = {}, onShownChange = {}) }
 }
