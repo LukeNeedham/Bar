@@ -16,6 +16,7 @@ enum class CommandAction {
     navigate,
     openApp,
     sendSignalVoice,
+    messageContact,
     currentTime,
     currentDate,
     currentWeekday,

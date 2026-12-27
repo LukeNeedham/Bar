@@ -22,6 +22,9 @@
     <string name="speak_navigating">Navigating to %1$s.</string>
     <string name="speak_navigation_failed">I could not open Google Maps.</string>
     <string name="speak_opening_app">Opening %1$s.</string>
+    <string name="speak_opening_chat">Opening the chat with %1$s.</string>
+    <string name="speak_no_chat">I have no chat set up for %1$s. Add it to Names and places in the settings.</string>
+    <string name="speak_chat_failed">I could not open %1$s.</string>
     <string name="speak_app_not_found">I could not find an app called %1$s.</string>
     <string name="speak_spotify_not_connected">Spotify is not connected. Connect it in the Spotify settings.</string>
     <string name="speak_play_failed">I could not play that. Check that Spotify is open and try again.</string>
@@ -82,7 +85,7 @@
 
     <string name="settings_aliases">Names and places</string>
 
-    <string name="settings_aliases_help">One per line: spoken names, Signal contact, address. For example: judith, judy = Judith Smith | 1 Example Road, Town</string>
+    <string name="settings_aliases_help">One per line: spoken names, Signal contact, address, and the app and phone number that message opens the chat in. For example: judith, judy = Judith Smith | 1 Example Road, Town | signal +447700900123</string>
 
 
 
@@ -219,6 +222,8 @@
     <string name="voice_test_outcome_play_failed">The song could not be played: %1$s</string>
     <string name="voice_test_outcome_clock_failed">The clock app did not do it.</string>
     <string name="voice_test_outcome_navigation_failed">Navigation could not be started.</string>
+    <string name="voice_test_outcome_no_chat">That name has no app and phone number in Names and places.</string>
+    <string name="voice_test_outcome_chat_failed">The messaging app did not open the chat.</string>
     <string name="voice_test_outcome_app_not_found">No app with that name was found.</string>
     <string name="voice_test_outcome_note_failed">The note could not be saved.</string>
     <string name="voice_test_outcome_wishlist_needs_item">Nothing was added yet: the words of the item come next. Use the button below to listen for them.</string>
@@ -339,6 +344,8 @@
 
     <string name="command_open_app_description">Opens an installed app by name, like open Spotify.</string>
 
+    <string name="command_message_contact_title">Message someone</string>
+    <string name="command_message_contact_description">Opens the chat with a person in the messaging app (Signal or WhatsApp) set for them, like message Abdul.</string>
     <string name="command_send_signal_voice_title">Signal voice message</string>
 
     <string name="command_send_signal_voice_description">Records a voice message, plays it back and sends it in Signal.</string>

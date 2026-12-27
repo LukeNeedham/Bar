@@ -1,6 +1,8 @@
 package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeModeState
+import com.lukeneedham.bar.voice.bike.ChatApp
+import com.lukeneedham.bar.voice.bike.ChatLink
 import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.llm.LlmRoute
 import com.lukeneedham.bar.voice.songs.SongCandidate
@@ -201,6 +203,41 @@ class BikeModeControllerTest {
         settle()
         assertEquals(listOf("1 Example Road"), rig.navigation.destinations)
         assertEquals(listOf(Phrase.Navigating), rig.speaker.said)
+    }
+
+    @Test
+    fun aMessageRequestOpensTheChatInTheAppSetForThePerson() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.settings.value = rig.settings.value.copy(aliasesText = "abdul = Abdul Karim | | signal +44 7700 900-123")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(listOf(ChatLink(ChatApp.Signal, "+447700900123")), rig.chats.opened)
+        assertEquals(listOf(Phrase.OpeningChat), rig.speaker.said)
+    }
+
+    @Test
+    fun aMessageRequestForSomeoneWithoutAChatSaysSo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(emptyList(), rig.chats.opened)
+        assertEquals(listOf(Phrase.NoChat), rig.speaker.said)
+    }
+
+    @Test
+    fun aMessageRequestSaysSoWhenTheAppWillNotOpen() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.settings.value = rig.settings.value.copy(aliasesText = "abdul = Abdul Karim | | whatsapp +447700900123")
+        rig.chats.works = false
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(listOf(Phrase.ChatFailed), rig.speaker.said)
     }
 
     @Test

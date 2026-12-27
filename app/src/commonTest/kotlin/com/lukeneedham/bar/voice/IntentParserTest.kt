@@ -162,6 +162,13 @@ class IntentParserTest {
     }
 
     @Test
+    fun aMessageToAPerson() {
+        assertEquals(VoiceCommand.MessageContact("abdul"), command("Message Abdul"))
+        assertEquals(VoiceCommand.MessageContact("abdul"), command("please open the chat with Abdul"))
+        assertEquals(VoiceCommand.SendSignalVoice("judith"), command("send a voice message to Judith"))
+    }
+
+    @Test
     fun aSignalVoiceMessage() {
         assertEquals(VoiceCommand.SendSignalVoice("judith"), command("Send a voice message to Judith"))
         assertEquals(VoiceCommand.SendSignalVoice("judith"), command("send voice note to judith"))

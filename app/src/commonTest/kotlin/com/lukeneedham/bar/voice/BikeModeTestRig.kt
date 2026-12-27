@@ -16,6 +16,8 @@ import com.lukeneedham.bar.voice.bike.MessageRecorder
 import com.lukeneedham.bar.voice.bike.MusicController
 import com.lukeneedham.bar.voice.bike.PlayResult
 import com.lukeneedham.bar.voice.bike.AppLauncher
+import com.lukeneedham.bar.voice.bike.ChatLauncher
+import com.lukeneedham.bar.voice.bike.ChatLink
 import com.lukeneedham.bar.voice.bike.NavigationLauncher
 import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.bike.RecordedMessage
@@ -65,6 +67,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val music = FakeMusic()
     val navigation = FakeNavigation()
     val apps = FakeAppLauncher()
+    val chats = FakeChatLauncher()
     val clock = FakeClock()
     val settings = FakeSettings()
     val notes = FakeNotes()
@@ -87,7 +90,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         speechHints = hints
         val contacts = ContactResolver(settings)
         val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser())
-        executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs)
+        executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs, chats)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
         wishlist = WishlistFlow(
             wishlistApps, WishlistAppMatcher(), WishlistItemWriter(llm), gateway, wishlistLauncher, WishlistAnswerParser(), speaker,
@@ -247,6 +250,15 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         override fun open(name: String): String? {
             opened += name
             return name.takeIf { it == "spotify" }
+        }
+    }
+
+    class FakeChatLauncher : ChatLauncher {
+        val opened = mutableListOf<ChatLink>()
+        var works = true
+        override fun open(link: ChatLink): Boolean {
+            opened += link
+            return works
         }
     }
 

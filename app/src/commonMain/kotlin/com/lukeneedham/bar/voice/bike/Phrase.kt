@@ -20,6 +20,9 @@ import com.lukeneedham.bar.generated.resources.speak_llm_not_configured
 import com.lukeneedham.bar.generated.resources.speak_message_recorded
 import com.lukeneedham.bar.generated.resources.speak_message_too_short
 import com.lukeneedham.bar.generated.resources.speak_app_not_found
+import com.lukeneedham.bar.generated.resources.speak_chat_failed
+import com.lukeneedham.bar.generated.resources.speak_no_chat
+import com.lukeneedham.bar.generated.resources.speak_opening_chat
 import com.lukeneedham.bar.generated.resources.speak_navigating
 import com.lukeneedham.bar.generated.resources.speak_opening_app
 import com.lukeneedham.bar.generated.resources.speak_navigation_failed
@@ -68,6 +71,9 @@ enum class Phrase(val resource: StringResource) {
     NavigationFailed(Res.string.speak_navigation_failed),
     OpeningApp(Res.string.speak_opening_app),
     AppNotFound(Res.string.speak_app_not_found),
+    OpeningChat(Res.string.speak_opening_chat),
+    NoChat(Res.string.speak_no_chat),
+    ChatFailed(Res.string.speak_chat_failed),
     SpotifyNotConnected(Res.string.speak_spotify_not_connected),
     PlayFailed(Res.string.speak_play_failed),
     SongChoice(Res.string.speak_song_choice),

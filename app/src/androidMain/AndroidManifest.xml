@@ -28,7 +28,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
-        <!-- The speech recognizer, the text to speech engine, Signal, Spotify and Google Maps -->
+        <!-- The speech recognizer, the text to speech engine, Signal, WhatsApp, Spotify and Google Maps -->
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
@@ -36,6 +36,7 @@
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
         <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="com.whatsapp" />
         <package android:name="com.spotify.music" />
         <package android:name="com.google.android.apps.maps" />
     </queries>

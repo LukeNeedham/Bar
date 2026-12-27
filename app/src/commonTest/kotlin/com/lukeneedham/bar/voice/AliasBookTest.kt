@@ -1,6 +1,8 @@
 package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.AliasBook
+import com.lukeneedham.bar.voice.bike.ChatApp
+import com.lukeneedham.bar.voice.bike.ChatLink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -29,6 +31,24 @@ class AliasBookTest {
     @Test
     fun anAliasWithoutAnAddressHasNone() {
         assertNull(book.find("work")?.address)
+    }
+
+    @Test
+    fun aChatIsTheAppAndNumberAfterTheAddress() {
+        val chats = AliasBook.parse(
+            """
+            abdul = Abdul Karim | | signal +44 7700-900123
+            sam = Sam | | WhatsApp +15551234567
+            bad = Bad | | telegram +447700900123
+            short = Short | | signal 12
+            """.trimIndent(),
+        )
+        assertEquals(ChatLink(ChatApp.Signal, "+447700900123"), chats.find("abdul")?.chat)
+        assertNull(chats.find("abdul")?.address)
+        assertEquals(ChatLink(ChatApp.WhatsApp, "+15551234567"), chats.find("sam")?.chat)
+        assertNull(chats.find("bad")?.chat)
+        assertNull(chats.find("short")?.chat)
+        assertNull(book.find("judith")?.chat)
     }
 
     @Test

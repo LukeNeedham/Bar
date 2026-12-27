@@ -68,6 +68,7 @@ internal fun CommandAction.titleResource(): StringResource = when (this) {
     CommandAction.navigate -> Res.string.command_navigate_title
     CommandAction.openApp -> Res.string.command_open_app_title
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_title
+    CommandAction.messageContact -> Res.string.command_message_contact_title
     CommandAction.makeNote -> Res.string.command_make_note_title
     CommandAction.addWishlistItem -> Res.string.command_add_wishlist_item_title
     CommandAction.setTimer -> Res.string.command_set_timer_title
@@ -96,6 +97,7 @@ internal fun CommandAction.descriptionResource(): StringResource = when (this) {
     CommandAction.navigate -> Res.string.command_navigate_description
     CommandAction.openApp -> Res.string.command_open_app_description
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_description
+    CommandAction.messageContact -> Res.string.command_message_contact_description
     CommandAction.makeNote -> Res.string.command_make_note_description
     CommandAction.addWishlistItem -> Res.string.command_add_wishlist_item_description
     CommandAction.setTimer -> Res.string.command_set_timer_description

@@ -10,5 +10,8 @@ class ContactResolver(private val settings: SettingsRepository) {
         return alias?.address ?: spoken
     }
 
+    /** The chat that "message [spoken]" opens, or null when the alias of that name has no app and number. */
+    suspend fun chat(spoken: String): ChatLink? = book().find(spoken)?.chat
+
     private suspend fun book() = AliasBook.parse(settings.load().aliasesText)
 }

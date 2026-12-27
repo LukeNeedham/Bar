@@ -1,0 +1,13 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23Xto9yf5dRn3d9So3",
+  "description": "Answers the wishlist item \"is it possible to deep link to a person in Signal or WhatsApp\": yes, by phone number. A new voice command, **\"message Abdul\"** (also \"text Abdul\", \"chat with Abdul\"), opens the chat with that person in the messaging app you always use for them.\n\n- **Why a number.** Neither app can open a chat by contact name; Signal takes `https://signal.me/#p/+<number>` and WhatsApp `https://wa.me/<number>`. So the app and number are written once in **Names and places** (Voice commands settings), as a new optional third field after the address: `abdul = Abdul Karim | | signal +447700900123` (`whatsapp` for WhatsApp; spaces and dashes in the number do not count). That line is also what says \"I always message Abdul via Signal\".\n- **Command.** `messageContact` in the command book, `VoiceCommand.MessageContact`, an `message_contact` tool for the language model, and a `ChatLauncher` (`AndroidChatLauncher`) that fires the deep link at the app's package, so no chooser shows. It only opens the chat and sends nothing, and needs no accessibility or new permission (WhatsApp is added to `<queries>`).\n- **Failures are said.** A name with no app and number says so (Command writes it in the bar, Bike Mode speaks it); an app that is not installed says it could not open it. The Test voice commands page shows both outcomes.\n- Tests for the alias line, the phrase, the tool and the three outcomes. `readme.yml` documents the line, and the wishlist item is removed.",
+  "testing": [
+    "Open Settings > Voice commands > Names and places and add the line `abdul = Abdul Karim | | signal ` followed by a real Signal contact's number in international form (for example +447700900123).",
+    "Long press the circle, choose Command, tap the mic and say \"message Abdul\". Signal opens on the chat with that person and the bar says \"Opening the chat with abdul.\"",
+    "Change the line to `whatsapp` with a WhatsApp number and say \"message Abdul\" again: WhatsApp opens on that chat.",
+    "Remove the app and number from the line and say \"message Abdul\": nothing opens and the bar says no chat is set up for abdul.",
+    "On the Test voice commands page, type \"message Abdul\" in Written input and tap Carry out command: the result shows the command MessageContact with the contact and the outcome."
+  ],
+  "demos": []
+}
