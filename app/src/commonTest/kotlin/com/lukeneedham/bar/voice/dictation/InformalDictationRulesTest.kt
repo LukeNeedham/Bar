@@ -36,7 +36,7 @@ class InformalDictationRulesTest {
 
     @Test
     fun theUsersPhrasesBecomeLowerCaseAbbreviations() {
-        assertEquals("Btw tbh it is fine atm", InformalDictationRules.apply("By the way, To be honest it is fine at the moment"))
+        assertEquals("Btw, tbh it is fine atm", InformalDictationRules.apply("By the way, To be honest it is fine at the moment"))
         assertEquals("Lmk what it is like irl", InformalDictationRules.apply("Let me know what it is like in real life."))
     }
 
