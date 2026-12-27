@@ -54,14 +54,13 @@ internal fun AppRow(app: AppItem, onClick: () -> Unit, onShownChange: (Boolean) 
             )
             val summary = listOfNotNull(app.nicknames.takeIf { it.isNotBlank() }, if (app.isHidden) stringResource(Res.string.apps_hidden) else null)
                 .joinToString(" · ")
-            if (summary.isNotEmpty()) {
-                BasicText(
-                    text = summary,
-                    style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            // Always drawn, even with no text, so the name stays where it is whether or not there is a subtitle
+            BasicText(
+                text = summary.ifEmpty { " " },
+                style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         val toggleLabel = stringResource(Res.string.apps_show_toggle, app.label)
         Box(

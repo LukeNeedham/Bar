@@ -11,6 +11,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -20,9 +26,14 @@ import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.apps_back
 import com.lukeneedham.bar.generated.resources.apps_help
+import com.lukeneedham.bar.generated.resources.apps_no_match
+import com.lukeneedham.bar.generated.resources.apps_search
+import com.lukeneedham.bar.generated.resources.apps_search_close
+import com.lukeneedham.bar.generated.resources.apps_search_label
 import com.lukeneedham.bar.generated.resources.apps_title
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.ui.components.AppButton
+import com.lukeneedham.bar.voice.ui.components.AppTextField
 import org.jetbrains.compose.resources.stringResource
 
 /** All of the page's UI: every app, to open its settings. */
@@ -32,8 +43,13 @@ internal fun AppsPageContent(
     onOpenApp: (packageName: String) -> Unit,
     onShownChange: (packageName: String, isShown: Boolean) -> Unit,
     onBack: () -> Unit,
+    startSearching: Boolean = false,
+    startQuery: String = "",
 ) {
     val theme = AppTheme.current
+    var isSearching by remember { mutableStateOf(startSearching) }
+    var query by remember { mutableStateOf(startQuery) }
+    val shown = state.apps.filter { AppSearchMatch.matches(it, query) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -42,16 +58,37 @@ internal fun AppsPageContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BasicText(
-            text = stringResource(Res.string.apps_title),
-            style = TextStyle(
-                color = theme.colors.text,
-                fontFamily = theme.typefaces.body,
-                fontSize = 24.sp,
-                lineHeight = 32.sp,
-                fontWeight = FontWeight.SemiBold,
-            ),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = stringResource(Res.string.apps_title),
+                modifier = Modifier.weight(1f),
+                style = TextStyle(
+                    color = theme.colors.text,
+                    fontFamily = theme.typefaces.body,
+                    fontSize = 24.sp,
+                    lineHeight = 32.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+            )
+            if (!isSearching) IconButtonSearch(description = stringResource(Res.string.apps_search), onClick = { isSearching = true })
+        }
+        if (isSearching) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                AppTextField(
+                    label = stringResource(Res.string.apps_search_label),
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.weight(1f),
+                )
+                IconButtonDelete(
+                    description = stringResource(Res.string.apps_search_close),
+                    onClick = {
+                        query = ""
+                        isSearching = false
+                    },
+                )
+            }
+        }
         BasicText(
             text = stringResource(Res.string.apps_help),
             style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
@@ -60,7 +97,15 @@ internal fun AppsPageContent(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(state.apps, key = { it.packageName }) { app ->
+            if (shown.isEmpty() && state.apps.isNotEmpty()) {
+                item {
+                    BasicText(
+                        text = stringResource(Res.string.apps_no_match),
+                        style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+                    )
+                }
+            }
+            items(shown, key = { it.packageName }) { app ->
                 AppRow(app = app, onClick = { onOpenApp(app.packageName) }, onShownChange = { onShownChange(app.packageName, it) })
             }
         }
@@ -83,6 +128,42 @@ private fun Preview() {
             onOpenApp = {},
             onShownChange = { _, _ -> },
             onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSearching() {
+    AppTheme {
+        AppsPageContent(
+            state = AppsUiState(
+                apps = listOf(
+                    AppItem("maps", "Maps", null, "nav, directions"),
+                    AppItem("mail", "Mail", null, ""),
+                    AppItem("music", "Music", null, "tunes", isHidden = true),
+                ),
+            ),
+            onOpenApp = {},
+            onShownChange = { _, _ -> },
+            onBack = {},
+            startSearching = true,
+            startQuery = "nav",
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewNoMatch() {
+    AppTheme {
+        AppsPageContent(
+            state = AppsUiState(apps = listOf(AppItem("mail", "Mail", null, ""))),
+            onOpenApp = {},
+            onShownChange = { _, _ -> },
+            onBack = {},
+            startSearching = true,
+            startQuery = "zzz",
         )
     }
 }

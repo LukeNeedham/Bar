@@ -379,6 +379,10 @@
     <string name="apps_title">Apps</string>
     <string name="apps_help">Pick an app to give it nicknames, or to choose whether Bar shows it.</string>
     <string name="apps_back">Back</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_search_label">Search by name or nickname</string>
+    <string name="apps_search_close">Close the search</string>
+    <string name="apps_no_match">No app matches.</string>
     <string name="apps_hidden">Hidden from Bar</string>
     <string name="app_settings_back">Back</string>
     <string name="app_settings_nicknames_label">Nicknames</string>
