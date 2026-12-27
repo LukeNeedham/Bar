@@ -27,6 +27,8 @@ import com.lukeneedham.bar.generated.resources.command_current_time_title
 import com.lukeneedham.bar.generated.resources.command_current_weekday_description
 import com.lukeneedham.bar.generated.resources.command_current_weekday_title
 import com.lukeneedham.bar.generated.resources.command_make_note_description
+import com.lukeneedham.bar.generated.resources.command_message_contact_description
+import com.lukeneedham.bar.generated.resources.command_message_contact_title
 import com.lukeneedham.bar.generated.resources.command_make_note_title
 import com.lukeneedham.bar.generated.resources.command_navigate_description
 import com.lukeneedham.bar.generated.resources.command_navigate_title

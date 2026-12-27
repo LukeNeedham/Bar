@@ -96,6 +96,7 @@ object VoiceKoinModules {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get<CapturingSpeaker>(), get(), get(), get(), get(), get(),
                 SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false),
+                get(),
             )
         }
         single(named(KoinQualifier.capturingWishlist)) {
@@ -108,6 +109,7 @@ object VoiceKoinModules {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),
                 SongChoiceFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), asks = false),
+                get(),
             )
         }
         single(named(KoinQualifier.commandMessages)) { VoiceMessageFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get()) }
