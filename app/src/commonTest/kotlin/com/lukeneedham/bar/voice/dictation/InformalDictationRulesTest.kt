@@ -117,4 +117,11 @@ class InformalDictationRulesTest {
         assertEquals("Thanks. Sounds fun", InformalDictationRules.apply("Thanks. It sounds fun"))
         assertEquals("I think it looks fine", InformalDictationRules.apply("I think it looks fine"))
     }
+
+    @Test
+    fun aGreetingGetsACommaAfterTheName() {
+        assertEquals("Hi Margaret, Merry Christmas", InformalDictationRules.apply("Hi Margaret Merry Christmas"))
+        assertEquals("Hi Margaret, how are you", InformalDictationRules.apply("Hi Margaret, how are you"))
+        assertEquals("Hi there", InformalDictationRules.apply("Hi there"))
+    }
 }
