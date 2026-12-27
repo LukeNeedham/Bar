@@ -17,7 +17,7 @@ import com.lukeneedham.common.logger.Logger
  * Opens a chat with a deep link to the messaging app itself (the package is set, so no chooser shows): Signal's `signal.me` link and
  * WhatsApp's `wa.me` link both take the phone number of the person.
  */
-class AndroidChatLauncher(private val context: Context) : ChatLauncher {
+class AndroidChatLauncher(private val context: Context, private val whatsAppCall: WhatsAppCallHandoff) : ChatLauncher {
 
     override fun open(link: ChatLink): Boolean {
         val digits = link.number.filter { it.isDigit() }
@@ -58,14 +58,18 @@ class AndroidChatLauncher(private val context: Context) : ChatLauncher {
             .setDataAndType(row, mimeType)
             .setPackage(packageName)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // WhatsApp asks "Call?" first: the accessibility service confirms it, when it is on
+        if (link.app == ChatApp.WhatsApp) whatsAppCall.begin()
         return try {
             context.startActivity(intent)
             true
         } catch (e: ActivityNotFoundException) {
+            whatsAppCall.finish()
             Logger.e("${link.app} could not start the call", e, tag = "BikeMode")
             false
         } catch (e: SecurityException) {
             // The app refuses a caller without its permission: said as a failed call, never a crash
+            whatsAppCall.finish()
             Logger.e("${link.app} refused the call", e, tag = "BikeMode")
             false
         }

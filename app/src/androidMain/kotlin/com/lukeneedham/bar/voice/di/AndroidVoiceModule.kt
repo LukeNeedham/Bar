@@ -58,6 +58,7 @@ import com.lukeneedham.bar.voice.platform.DataStoreSpotifyAuthStore
 import com.lukeneedham.bar.voice.platform.ListeningCue
 import com.lukeneedham.bar.voice.platform.ListeningRecordingCue
 import com.lukeneedham.bar.voice.platform.SignalHandoff
+import com.lukeneedham.bar.voice.platform.WhatsAppCallHandoff
 import com.lukeneedham.bar.voice.platform.SpotifyWebApiFactory
 import com.lukeneedham.bar.voice.platform.TouchShieldOverlay
 import com.lukeneedham.bar.voice.spotify.SpotifyAccount
@@ -140,7 +141,8 @@ object AndroidVoiceModule {
         single<AppLauncher> { AndroidAppLauncher(androidContext()) }
         single<WishlistLauncher> { AndroidWishlistLauncher(androidContext()) }
         single<ClockLauncher> { AndroidClockLauncher(androidContext()) }
-        single<ChatLauncher> { AndroidChatLauncher(androidContext()) }
+        singleOf(::WhatsAppCallHandoff)
+        single<ChatLauncher> { AndroidChatLauncher(androidContext(), get()) }
         single<NavigationLauncher> { AndroidNavigationLauncher(androidContext()) }
         single<PermissionsGateway> { AndroidPermissionsGateway(androidContext()) }
         singleOf(::SignalHandoff)

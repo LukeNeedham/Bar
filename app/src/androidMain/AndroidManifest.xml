@@ -117,7 +117,7 @@
             </intent-filter>
         </service>
 
-        <!-- Only on Signal, only while a voice message is being sent. The user switches it on in the accessibility settings. -->
+        <!-- Only on Signal while a voice message is being sent, and on WhatsApp for a few seconds after a call was asked for. The user switches it on in the accessibility settings. -->
         <service
             android:name=".voice.platform.SignalAccessibilityService"
             android:exported="true"
