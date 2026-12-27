@@ -98,7 +98,12 @@ object VoiceKoinModules {
                 SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false),
             )
         }
-        single<CommandRunner> { ManualCommandRunner(get(named(KoinQualifier.capturingExecutor)), get(), get(), get(), get()) }
+        single(named(KoinQualifier.capturingWishlist)) {
+            WishlistFlow(get(), get(), get(), get(), get(), get(), get<CapturingSpeaker>())
+        }
+        single<CommandRunner> {
+            ManualCommandRunner(get(named(KoinQualifier.capturingExecutor)), get(), get(), get(), get(), get(named(KoinQualifier.capturingWishlist)))
+        }
         single(named(KoinQualifier.commandExecutor)) {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),

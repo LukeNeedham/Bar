@@ -22,4 +22,7 @@ sealed interface ExecutionOutcome {
     data object AppNotFound : ExecutionOutcome
 
     data object NoteFailed : ExecutionOutcome
+
+    /** The wishlist item was started but not given: its words come in the next listening, which a test does not do. Nothing was added. */
+    data object WishlistNeedsItem : ExecutionOutcome
 }

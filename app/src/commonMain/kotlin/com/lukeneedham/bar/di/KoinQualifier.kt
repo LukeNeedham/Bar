@@ -26,6 +26,9 @@ object KoinQualifier {
     /** The wishlist flow of Command, which uses the caption speaker. */
     const val commandWishlist = "commandWishlist"
 
+    /** The wishlist flow of the voice test page: it makes no sound and keeps what it would say. */
+    const val capturingWishlist = "capturingWishlist"
+
     /** The phone's own voice, which the cloud voice falls back to. */
     const val phoneSpeaker = "phoneSpeaker"
 
