@@ -20,6 +20,12 @@ object InformalDictationRules : DictationRules {
     /** The same for the short forms ("on my way atm, btw"): no comma before one. The comma after one ("btw, I am late") stays, and "ok" is not one of them. */
     private val commaBeforeShortForm = Regex("\\s*,\\s*(?=(?:btw|tbh|lmk|atm|irl|omw)\\b)", RegexOption.IGNORE_CASE)
 
+    /** British spelling: the recognizer writes "Mom", the user types "Mum" (and "mums", "mummy"). */
+    private val mom = Regex("\\bmom(?=s?\\b|my\\b)", RegexOption.IGNORE_CASE)
+
+    /** A sentence that starts "It looks", "It sounds" or "It seems": the user leaves the "It" out ("Looks like an interesting book"). */
+    private val openingIt = Regex("(^|[.!?]\\s+|\\n)it\\s+(looks|sounds|seems)\\b", RegexOption.IGNORE_CASE)
+
     /** The phrases the user types as abbreviations, and "ok" and "okay", always in lower case, even at the start of a sentence. A hyphen may stand for a space. */
     private val abbreviations: List<Pair<Regex, String>> = listOf(
         "by the way" to "btw",
@@ -35,6 +41,8 @@ object InformalDictationRules : DictationRules {
     override fun apply(text: String): String {
         val tidy = abbreviations
             .fold(text) { current, (phrase, short) -> current.replace(phrase, short) }
+            .replace(mom) { match -> if (match.value.all { it.isUpperCase() }) "MUM" else if (match.value[0].isUpperCase()) "Mum" else "mum" }
+            .replace(openingIt) { match -> match.groupValues[1] + match.groupValues[2].replaceFirstChar { it.uppercase() } }
             .replace(commaBeforeConjunction, " ")
             .replace(commaBeforeShortForm, " ")
             .replace(repeatedSpaces, " ")

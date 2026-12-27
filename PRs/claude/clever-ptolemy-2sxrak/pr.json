@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj22vBi2wsBN22kR242A",
+  "description": "More of the way you type messages, in the Informal dictation mode.\n\n- **Fixed rules:** \"Mom\" is typed \"Mum\" (also \"mums\", \"mummy\"), and a sentence that starts \"It looks / It sounds / It seems\" loses the \"It\" (\"Looks like an interesting book\").\n- **Language model instructions:** a comma after the name in a greeting, an exclamation mark after warm thanks, \"and\" joining a second greeting or thanks that follows straight on (\"Merry Christmas and thank you\"), and a comma before a short wish or sign-off (\"hope you have a great time\", \"speak soon\"). The Margaret message is added as an example.\n\nNot done: a long rewording (\"so I'm going to take you back to the Netherlands with me and let you know\" into \"I'll let you know\") is not a style rule, so the model still will not add or remove words beyond these.",
+  "testing": [
+    "Set Dictate to the Informal mode with a language model active, then dictate: \"Hi Margaret Merry Christmas Thank you very much for your gift It looks like an interesting book Have you already read it? Mom tells me you're in Spain Hope you have a great time Where in Spain are you? Safe travels home Speak soon\".",
+    "The text typed is close to: \"Hi Margaret, Merry Christmas and thank you very much for your gift! Looks like an interesting book, have you already read it? Mum tells me you're in Spain, hope you have a great time. Where in Spain are you? Safe travels home, speak soon\".",
+    "With no language model (airplane mode), dictate \"Mom says it looks fine\": it types \"Mum says it looks fine\"."
+  ]
+}

@@ -11,6 +11,9 @@ object InformalStylePrompt {
         "a conjunction (but, and, or, so, because, although), a short form such as btw or tbh, a participle, a pronoun, anything. " +
         "Drop that comma and run the words on, or use a dash when a real break is wanted. " +
         "A comma is fine between two separate thoughts that would otherwise be sentences, and in a list, including the comma before the last item (an Oxford comma: milk, eggs, and bread).\n" +
+        "A greeting is followed by a comma after the name (Hi Margaret, ...). Thanks and good wishes end with an exclamation mark when they are warm (thank you very much for your gift!), " +
+        "and a second greeting or thanks that follows straight on is joined with \"and\" (Merry Christmas and thank you). " +
+        "A short wish or sign-off that follows the thought before it (hope you have a great time, speak soon) is joined to it with a comma, but a question starts its own sentence.\n" +
         "Keep every line break exactly where it is. Reply with the tidied text alone, with no quotes and no comment.\n\n" +
         "Examples:\n" +
         "Transcript: I got the tickets. They were cheaper than I thought. Do you want to come?\n" +
@@ -23,6 +26,8 @@ object InformalStylePrompt {
         "Tidied: I'll be there at seven assuming the train is on time\n" +
         "Transcript: Sounds good. See you at seven.\n" +
         "Tidied: Sounds good, see you at seven\n" +
+        "Transcript: Hi Margaret Merry Christmas Thank you very much for your gift Looks like an interesting book Have you already read it? Mum tells me you're in Spain Hope you have a great time Where in Spain are you? Safe travels home Speak soon\n" +
+        "Tidied: Hi Margaret, Merry Christmas and thank you very much for your gift! Looks like an interesting book, have you already read it? Mum tells me you're in Spain, hope you have a great time. Where in Spain are you? Safe travels home, speak soon\n" +
         "Transcript: I need milk, eggs, and bread\n" +
         "Tidied: I need milk, eggs, and bread\n" +
         "Transcript: I'm busy, and I'm omw\n" +

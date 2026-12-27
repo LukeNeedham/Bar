@@ -102,4 +102,19 @@ class InformalDictationRulesTest {
         assertEquals("yes, please, thanks", InformalDictationRules.apply("yes, please, thanks"))
         assertEquals("a, band", InformalDictationRules.apply("a, band"))
     }
+
+    @Test
+    fun momIsTypedMum() {
+        assertEquals("Mum tells me", InformalDictationRules.apply("Mom tells me"))
+        assertEquals("ask mum and my mums", InformalDictationRules.apply("ask mom and my moms"))
+        assertEquals("mummy", InformalDictationRules.apply("mommy"))
+        assertEquals("moment", InformalDictationRules.apply("moment"))
+    }
+
+    @Test
+    fun itLooksAtTheStartOfASentenceLosesTheIt() {
+        assertEquals("Looks like an interesting book", InformalDictationRules.apply("It looks like an interesting book"))
+        assertEquals("Thanks. Sounds fun", InformalDictationRules.apply("Thanks. It sounds fun"))
+        assertEquals("I think it looks fine", InformalDictationRules.apply("I think it looks fine"))
+    }
 }
