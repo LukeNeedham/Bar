@@ -5,8 +5,9 @@ import com.lukeneedham.bar.voice.taste.TasteReason
 import com.lukeneedham.bar.voice.taste.TasteStatus
 
 /**
- * The small bonus of a result that is in the user's own music: a song in the library or played recently counts most, then a top song,
- * then a song of a top artist. Only the largest one counts, and it never exceeds [maxBonus]: it breaks a tie, a clear text match still wins.
+ * The bonus of a result that is in the user's own music, which is large: a song in the library or played recently counts most, then a top
+ * song, then a song of a top artist. Only the largest one counts, and it never exceeds [maxBonus]. A text score ahead by more than that
+ * still wins, and a result the text hardly explains (under the ranker's minimum) gets none.
  */
 class SongTasteBonus(private val normalizer: TitleNormalizer) {
 
@@ -46,10 +47,10 @@ class SongTasteBonus(private val normalizer: TitleNormalizer) {
     }
 
     companion object {
-        const val libraryBonus = 0.10
-        const val recentBonus = 0.10
-        const val topTrackBonus = 0.07
-        const val topArtistBonus = 0.05
+        const val libraryBonus = 0.30
+        const val recentBonus = 0.30
+        const val topTrackBonus = 0.25
+        const val topArtistBonus = 0.20
 
         /** The largest bonus there is: a text score ahead by more than this cannot be overtaken. */
         const val maxBonus = libraryBonus

@@ -50,7 +50,7 @@ class SongTasteBonusTest {
     }
 
     @Test
-    fun aFavouriteNeverBeatsAClearlyBetterTextMatch() {
+    fun aFavouriteNeverBeatsATextMatchAheadByMoreThanTheLargestBonus() {
         val exact = track("Stand by Me", "Ben E. King")
         val favourite = track("Stand Up", "Ben Howard", id = "fav")
         val ranked = ranker.rank(

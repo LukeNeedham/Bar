@@ -10,8 +10,8 @@ import kotlin.math.min
  * every candidate is scored on how much of the spoken words its title and artist cover, and how much of its title and artist was said.
  * Words match fuzzily, because a foreign title is often transcribed as an approximation.
  *
- * The user's own music ([MusicTaste]) adds a small bonus (see [SongTasteBonus]) that only breaks ties and helps a mis-heard title: it never
- * makes a result confident (that needs the text alone to explain what was said), and a clear text match beats a favourite.
+ * The user's own music ([MusicTaste]) adds a large bonus (see [SongTasteBonus]) that favours the user's songs and artists, above all for a mis-heard title: it never
+ * makes a result confident (that needs the text alone to explain what was said), and a text match ahead by more than the largest bonus still wins.
  */
 class SongRanker(
     private val normalizer: TitleNormalizer = TitleNormalizer(),
