@@ -28,6 +28,7 @@ private val backStackConfig = SavedStateConfiguration {
             subclass(Route.BikeMode::class, Route.BikeMode.serializer())
             subclass(Route.SpotifySettings::class, Route.SpotifySettings.serializer())
             subclass(Route.Nicknames::class, Route.Nicknames.serializer())
+            subclass(Route.Contacts::class, Route.Contacts.serializer())
             subclass(Route.Models::class, Route.Models.serializer())
             subclass(Route.Account::class, Route.Account.serializer())
             subclass(Route.Model::class, Route.Model.serializer())
