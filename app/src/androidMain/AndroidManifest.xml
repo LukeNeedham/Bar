@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- The name, phone number and photo of a contact that is added on the Contacts page -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Signal's call screen only starts for an app that may make phone calls: asked for at the first call -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Sets and cancels timers and alarms in the clock app -->
@@ -74,6 +76,13 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Asks for the contacts and phone permissions at the first call, then closes -->
+        <activity
+            android:name=".voice.platform.CallPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Asks for the microphone at the first tap on the mic button of the bar, then closes -->

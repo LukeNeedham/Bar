@@ -39,8 +39,11 @@ class AndroidChatLauncher(private val context: Context) : ChatLauncher {
      * public link for a call). The row is found by the number, so it needs the contacts permission and a person that the app has in the phone.
      */
     override fun call(link: ChatLink): Boolean {
-        if (context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-            Logger.w("Calling needs the contacts permission", tag = "BikeMode")
+        // Signal's call screen can only be started by an app that may make phone calls, and the call row is found in the contacts
+        val missing = callPermissions.filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) {
+            Logger.w("Calling needs the permissions $missing: asking for them, the next call can start", tag = "BikeMode")
+            CallPermissionActivity.launch(context, missing)
             return false
         }
         val (mimeType, packageName) = when (link.app) {
@@ -61,6 +64,10 @@ class AndroidChatLauncher(private val context: Context) : ChatLauncher {
         } catch (e: ActivityNotFoundException) {
             Logger.e("${link.app} could not start the call", e, tag = "BikeMode")
             false
+        } catch (e: SecurityException) {
+            // The app refuses a caller without its permission: said as a failed call, never a crash
+            Logger.e("${link.app} refused the call", e, tag = "BikeMode")
+            false
         }
     }
 
@@ -76,6 +83,7 @@ class AndroidChatLauncher(private val context: Context) : ChatLauncher {
     }
 
     private companion object {
+        val callPermissions = listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
         const val signalCallMime = "vnd.android.cursor.item/vnd.org.thoughtcrime.securesms.call"
         const val whatsAppCallMime = "vnd.android.cursor.item/vnd.com.whatsapp.voip.call"
         const val signalPackage = "org.thoughtcrime.securesms"
