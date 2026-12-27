@@ -122,7 +122,10 @@ object CommandDefinitions {
     { "action": "sendSignalVoice",
       "say": ["(send|record) [a|an] [signal] voice (message|note) (to|for) {contact}"] },
     { "action": "messageContact",
-      "say": ["(message|text|chat with|open [the] chat with) {contact}"] },
+      "say": [
+        "(message|text|chat with) {contact}",
+        "open [the] chat with {contact}"
+      ] },
     { "action": "addWishlistItem",
       "hints": ["wishlist"],
       "say": [
