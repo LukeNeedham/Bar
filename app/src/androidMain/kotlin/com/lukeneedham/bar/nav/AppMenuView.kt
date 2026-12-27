@@ -15,7 +15,7 @@ class AppMenuView(context: Context, title: String, iconLeft: Int) : ComposeWindo
 
     var onOpen: (() -> Unit)? = null
     var onAppInfo: (() -> Unit)? = null
-    var onNicknames: (() -> Unit)? = null
+    var onAppSettings: (() -> Unit)? = null
     var onForceStop: (() -> Unit)? = null
     var onUninstall: (() -> Unit)? = null
     var onClose: (() -> Unit)? = null
@@ -26,7 +26,7 @@ class AppMenuView(context: Context, title: String, iconLeft: Int) : ComposeWindo
     private val callbacks = AppMenuCallbacks(
         onOpen = { Haptics.tap(this); onOpen?.invoke() },
         onAppInfo = { Haptics.tap(this); onAppInfo?.invoke() },
-        onNicknames = { Haptics.tap(this); onNicknames?.invoke() },
+        onAppSettings = { Haptics.tap(this); onAppSettings?.invoke() },
         onForceStop = { Haptics.tap(this); onForceStop?.invoke() },
         onUninstall = { Haptics.tap(this); onUninstall?.invoke() },
     )

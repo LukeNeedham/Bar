@@ -6,14 +6,14 @@ import com.lukeneedham.bar.ui.theme.toDebugTheme
 import com.lukeneedham.common.ui.DebugRoot
 
 /**
- * The one composable `MainActivity` calls: everything the UI sits in, then the navigation. [nicknamesRequest] is the package of an app
- * whose nicknames page is to be opened, with its field in focus.
+ * The one composable `MainActivity` calls: everything the UI sits in, then the navigation. [appSettingsRequest] is the package of an app
+ * whose settings page is to be opened.
  */
 @Composable
-fun Root(nicknamesRequest: String? = null, onNicknamesRequestHandled: () -> Unit = {}) {
+fun Root(appSettingsRequest: String? = null, onAppSettingsRequestHandled: () -> Unit = {}) {
     AppTheme {
         DebugRoot(theme = AppTheme.current.toDebugTheme()) {
-            AppNavigation(nicknamesRequest, onNicknamesRequestHandled)
+            AppNavigation(appSettingsRequest, onAppSettingsRequestHandled)
         }
     }
 }

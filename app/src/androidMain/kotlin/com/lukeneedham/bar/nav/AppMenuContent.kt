@@ -14,7 +14,7 @@ import com.lukeneedham.bar.R
 import com.lukeneedham.bar.ui.theme.AppTheme
 
 /**
- * The menu of the long press on an app icon: the app's name above Open, App info, Nicknames, Force stop and Uninstall, on a [MenuCard]. Stateless,
+ * The menu of the long press on an app icon: the app's name above Open, App info, App settings, Force stop and Uninstall, on a [MenuCard]. Stateless,
  * and it does not know where it is: the host lines it up with the icon and closes it on a tap outside.
  */
 @Composable
@@ -29,7 +29,7 @@ internal fun AppMenuContent(state: AppMenuState, callbacks: AppMenuCallbacks, mo
         )
         MenuItem(stringResource(R.string.nav_app_open), callbacks.onOpen)
         MenuItem(stringResource(R.string.nav_app_info), callbacks.onAppInfo)
-        MenuItem(stringResource(R.string.nav_app_nicknames), callbacks.onNicknames)
+        MenuItem(stringResource(R.string.nav_app_settings), callbacks.onAppSettings)
         MenuItem(stringResource(R.string.nav_app_force_stop), callbacks.onForceStop)
         MenuItem(stringResource(R.string.nav_app_uninstall), callbacks.onUninstall)
     }

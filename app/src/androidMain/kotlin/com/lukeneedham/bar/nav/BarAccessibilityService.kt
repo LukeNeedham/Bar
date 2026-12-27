@@ -25,6 +25,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import com.lukeneedham.bar.MainActivity
 import com.lukeneedham.bar.R
+import com.lukeneedham.bar.apps.HiddenAppsRepository
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.voice.VoiceSession
 import com.lukeneedham.bar.voice.VoiceSessionState
@@ -62,6 +63,7 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val dictation: DictationSession by inject()
     private val fieldInserter: AccessibilityFieldInserter by inject()
     private val nicknameRepository: NicknameRepository by inject()
+    private val hiddenAppsRepository: HiddenAppsRepository by inject()
     private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var voiceStateJob: Job? = null
     private var captionJob: Job? = null
@@ -80,6 +82,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private val searchLoaded = mutableListOf<() -> Unit>()
     private var recentApps: List<RecentApps.App> = emptyList()
     private var nicknames: Map<String, String> = emptyMap()
+    /** The apps the user turned off in their settings: left out of the bar and the search. */
+    private var hiddenApps: Set<String> = emptySet()
     private val edgeViews = mutableListOf<EdgeSwipeView>()
     private var edgeBarHeight = 0
     private var refreshQueued = false
@@ -108,6 +112,15 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         nicknameRepository.nicknames
             .onEach {
                 nicknames = it
+                searchPanel?.let { panel -> showMatches(panel.query()) }
+            }
+            .launchIn(uiScope)
+        hiddenAppsRepository.hidden
+            .onEach {
+                hiddenApps = it
+                recentApps = recentApps.filter { app -> app.packageName !in it }
+                navBar?.setApps(recentApps.take(recentsMax))
+                refreshApps()
                 searchPanel?.let { panel -> showMatches(panel.query()) }
             }
             .launchIn(uiScope)
@@ -333,9 +346,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                     )
                 }.onFailure { Logger.w("could not open app info of ${app.packageName}", it) }
             }
-            onNicknames = {
+            onAppSettings = {
                 closeMenu()
-                openNicknames(app)
+                openAppSettings(app)
             }
             onForceStop = {
                 closeMenu()
@@ -358,15 +371,15 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         menuView = menu
     }
 
-    /** Opens Bar's own settings on the nicknames of [app], with the keyboard up, which is where they are edited. */
-    private fun openNicknames(app: RecentApps.App) {
+    /** Opens Bar's own settings for [app]: its nicknames, and whether the bar shows it. */
+    private fun openAppSettings(app: RecentApps.App) {
         runCatching {
             startActivity(
                 Intent(this, MainActivity::class.java)
-                    .putExtra(MainActivity.EXTRA_NICKNAMES_PACKAGE, app.packageName)
+                    .putExtra(MainActivity.EXTRA_APP_SETTINGS_PACKAGE, app.packageName)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             )
-        }.onFailure { Logger.w("could not open the nicknames of ${app.packageName}", it) }
+        }.onFailure { Logger.w("could not open the settings of ${app.packageName}", it) }
     }
 
     private fun closeMenu() {
@@ -559,7 +572,8 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
         val search = appSearch
         val typed = nicknames
         matchExecutor.execute {
-            val apps = search?.find(query, typed).orEmpty()
+            val hidden = hiddenApps
+            val apps = search?.find(query, typed).orEmpty().filter { it.packageName !in hidden }
             val ready = bar.prepare(apps)
             handler.post {
                 if (generation != matchGeneration || searchPanel == null) return@post
@@ -660,9 +674,9 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
                         return@post
                     }
                 }
-                recentApps = recents.others
+                recentApps = recents.others.filter { it.packageName !in hiddenApps }
                 currentApp = recents.current
-                navBar?.setApps(recents.others.take(recentsMax))
+                navBar?.setApps(recentApps.take(recentsMax))
                 if (searchPanel != null) showMatches(searchPanel?.query().orEmpty())
             }
         }.start()
