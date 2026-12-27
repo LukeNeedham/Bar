@@ -17,6 +17,7 @@ import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
+import com.lukeneedham.bar.voice.songs.QueryRespacer
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.TitleNormalizer
@@ -78,6 +79,7 @@ object VoiceKoinModules {
         single { TasteAge() }
         singleOf(::TasteHintChooser)
         single<TasteSource> { TasteRepository(get(), get(), get()) }
+        singleOf(::QueryRespacer)
         singleOf(::TastedSongSearch)
         singleOf(::ConfirmationParser)
         singleOf(::ContactResolver)

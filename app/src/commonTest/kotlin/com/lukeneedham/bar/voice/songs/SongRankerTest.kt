@@ -113,4 +113,24 @@ class SongRankerTest {
         assertEquals(SongMatch.None, ranker.match("anything", emptyList()))
         assertTrue(ranker.rank("", listOf(artist("A"))).isEmpty())
     }
+
+    @Test
+    fun anArtistWrittenAsOneWordIsTheArtistListedAsSeveral() {
+        val right = artist("Bring Me the Horizon")
+        val others = listOf(artist("Bring Me the Horizon Tribute"), track("The Horizon", "Someone"), right)
+        assertEquals(right, confident("BringMeTheHorizon", others))
+    }
+
+    @Test
+    fun aSongOfAnArtistWrittenAsOneWordIsFound() {
+        val right = track("Can You Feel My Heart", "Bring Me the Horizon")
+        val others = listOf(track("Can You Feel My Heart", "Cover Band"), right)
+        assertEquals(right, confident("can you feel my heart by bringmethehorizon", others))
+    }
+
+    @Test
+    fun wordsSaidApartAreTheOneWordOfAName() {
+        val right = artist("Blackpink")
+        assertEquals(right, confident("black pink", listOf(artist("Black Sabbath"), right)))
+    }
 }

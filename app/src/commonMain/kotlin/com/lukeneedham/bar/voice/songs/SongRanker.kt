@@ -18,6 +18,7 @@ class SongRanker(
 ) {
 
     private val tasteBonus = SongTasteBonus(normalizer)
+    private val spaces = SpaceTolerantWords(::similarity)
 
     /** A candidate with its text score from 0 to 1, and the [bonus] for being in the user's own music, which is [reason]. */
     data class Scored(
@@ -57,13 +58,15 @@ class SongRanker(
             .sortedWith(compareByDescending<Scored> { it.total }.thenByDescending { it.candidate.isArtist })
     }
 
-    private fun score(spokenWords: List<String>, candidate: SongCandidate): Double {
+    private fun score(heardWords: List<String>, candidate: SongCandidate): Double {
         val ownWords = if (candidate.isArtist) {
             normalizer.words(candidate.title)
         } else {
             normalizer.words(candidate.title) + normalizer.words(candidate.artist)
         }
         if (ownWords.isEmpty()) return 0.0
+        // The spaces are optional: "BringMeTheHorizon" is the same as "Bring Me the Horizon"
+        val spokenWords = spaces.align(heardWords, ownWords)
         val available = ownWords.toMutableList()
         var matched = 0.0
         var unmatchedBy = 0

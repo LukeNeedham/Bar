@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.taste
 
+import com.lukeneedham.bar.voice.songs.QueryRespacer
 import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.bar.voice.spotify.SpotifyWebApi
 import com.lukeneedham.common.logger.Logger
@@ -15,10 +16,20 @@ class TastedSongSearch(
     private val web: SpotifyWebApi,
     private val api: TasteApi,
     private val taste: TasteSource,
+    private val respacer: QueryRespacer,
 ) {
 
+    /** A known name that the transcript wrote as one word gets its spaces back, which Spotify's search needs. Never fails the search. */
+    private suspend fun respaced(query: String): String = try {
+        respacer.respace(query, taste.current())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        query
+    }
+
     suspend fun search(query: String): SongSearch {
-        val result = web.searchSongs(query)
+        val result = web.searchSongs(respaced(query))
         if (result !is SongSearch.Found) return result
         return try {
             val known = taste.current()
