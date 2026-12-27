@@ -17,18 +17,6 @@ object InformalDictationRules : DictationRules {
     /** A comma before a conjunction ("busy atm, but omw"): the user never types one, however long the sentence. "and" and "or" are left to the language model, because a list ("milk, eggs, and bread", with its Oxford comma) keeps its commas. */
     private val commaBeforeConjunction = Regex("\\s*,\\s*(?=(?:but|so|because)\\b)", RegexOption.IGNORE_CASE)
 
-    /** The same for the short forms ("on my way atm, btw"): no comma before one. The comma after one ("btw, I am late") stays, and "ok" is not one of them. */
-    private val commaBeforeShortForm = Regex("\\s*,\\s*(?=(?:btw|tbh|lmk|atm|irl|omw)\\b)", RegexOption.IGNORE_CASE)
-
-    /** British spelling: the recognizer writes "Mom", the user types "Mum" (and "mums", "mummy"). */
-    private val mom = Regex("\\bmom(?=s?\\b|my\\b)", RegexOption.IGNORE_CASE)
-
-    /** A sentence that starts "It looks", "It sounds" or "It seems": the user leaves the "It" out ("Looks like an interesting book"). */
-    private val openingIt = Regex("(^|[.!?]\\s+|\\n)it\\s+(looks|sounds|seems)\\b", RegexOption.IGNORE_CASE)
-
-    /** A greeting at the start of the text is followed by a comma after the name ("Hi Margaret, ..."). */
-    private val greetingComma = Regex("^((?i:hi|hello|hey)\\s+[A-Z][\\p{L}'-]*)(?=\\s+\\S)")
-
     /** The phrases the user types as abbreviations, and "ok" and "okay", in lower case, with a capital first letter only at the start of a sentence. A hyphen may stand for a space. */
     private val abbreviations: List<Pair<Regex, String>> = listOf(
         "by the way" to "btw",
@@ -47,11 +35,7 @@ object InformalDictationRules : DictationRules {
     override fun apply(text: String): String {
         val tidy = abbreviations
             .fold(text) { current, (phrase, short) -> current.replace(phrase, short) }
-            .replace(mom) { match -> if (match.value.all { it.isUpperCase() }) "MUM" else if (match.value[0].isUpperCase()) "Mum" else "mum" }
-            .replace(openingIt) { match -> match.groupValues[1] + match.groupValues[2].replaceFirstChar { it.uppercase() } }
-            .replace(greetingComma) { match -> match.value + "," }
             .replace(commaBeforeConjunction, " ")
-            .replace(commaBeforeShortForm, " ")
             .replace(repeatedSpaces, " ")
             .replace(spaceAtLineEnd, "")
             .replace(spaceAfterLineBreak, "")

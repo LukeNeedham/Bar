@@ -85,13 +85,6 @@ class InformalDictationRulesTest {
     }
 
     @Test
-    fun noCommaBeforeAShortForm() {
-        assertEquals("I'm omw atm btw", InformalDictationRules.apply("I'm on my way at the moment, by the way"))
-        assertEquals("busy atm btw", InformalDictationRules.apply("busy atm, btw."))
-        assertEquals("sorry omw", InformalDictationRules.apply("sorry, on my way"))
-    }
-
-    @Test
     fun theCommaAfterAShortFormAndBeforeOkStays() {
         assertEquals("Btw, I am late", InformalDictationRules.apply("by the way, I am late"))
         assertEquals("yes, ok", InformalDictationRules.apply("yes, okay"))
@@ -101,28 +94,6 @@ class InformalDictationRulesTest {
     fun aCommaBeforeAnOrdinaryWordStays() {
         assertEquals("yes, please, thanks", InformalDictationRules.apply("yes, please, thanks"))
         assertEquals("a, band", InformalDictationRules.apply("a, band"))
-    }
-
-    @Test
-    fun momIsTypedMum() {
-        assertEquals("Mum tells me", InformalDictationRules.apply("Mom tells me"))
-        assertEquals("ask mum and my mums", InformalDictationRules.apply("ask mom and my moms"))
-        assertEquals("mummy", InformalDictationRules.apply("mommy"))
-        assertEquals("moment", InformalDictationRules.apply("moment"))
-    }
-
-    @Test
-    fun itLooksAtTheStartOfASentenceLosesTheIt() {
-        assertEquals("Looks like an interesting book", InformalDictationRules.apply("It looks like an interesting book"))
-        assertEquals("Thanks. Sounds fun", InformalDictationRules.apply("Thanks. It sounds fun"))
-        assertEquals("I think it looks fine", InformalDictationRules.apply("I think it looks fine"))
-    }
-
-    @Test
-    fun aGreetingGetsACommaAfterTheName() {
-        assertEquals("Hi Margaret, Merry Christmas", InformalDictationRules.apply("Hi Margaret Merry Christmas"))
-        assertEquals("Hi Margaret, how are you", InformalDictationRules.apply("Hi Margaret, how are you"))
-        assertEquals("Hi there", InformalDictationRules.apply("Hi there"))
     }
 
     @Test
