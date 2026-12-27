@@ -29,7 +29,7 @@ object InformalDictationRules : DictationRules {
     /** A greeting at the start of the text is followed by a comma after the name ("Hi Margaret, ..."). */
     private val greetingComma = Regex("^((?i:hi|hello|hey)\\s+[A-Z][\\p{L}'-]*)(?=\\s+\\S)")
 
-    /** The phrases the user types as abbreviations, and "ok" and "okay", always in lower case, even at the start of a sentence. A hyphen may stand for a space. */
+    /** The phrases the user types as abbreviations, and "ok" and "okay", in lower case, with a capital first letter only at the start of a sentence. A hyphen may stand for a space. */
     private val abbreviations: List<Pair<Regex, String>> = listOf(
         "by the way" to "btw",
         "to be honest" to "tbh",
@@ -40,6 +40,9 @@ object InformalDictationRules : DictationRules {
         "okay" to "ok",
         "ok" to "ok",
     ).map { (phrase, short) -> Regex("\\b${phrase.replace(" ", "[\\s-]+")}\\b", RegexOption.IGNORE_CASE) to short }
+
+    /** An abbreviation at the start of a sentence (the start of the text, after a full stop, question or exclamation mark, or a line break) has a capital first letter ("Omw now"). */
+    private val abbreviationAtSentenceStart = Regex("(^|[.!?]\\s+|\\n)(btw|tbh|lmk|atm|irl|omw|ok)\\b")
 
     override fun apply(text: String): String {
         val tidy = abbreviations
@@ -53,6 +56,7 @@ object InformalDictationRules : DictationRules {
             .replace(spaceAtLineEnd, "")
             .replace(spaceAfterLineBreak, "")
             .trim()
+            .replace(abbreviationAtSentenceStart) { match -> match.groupValues[1] + match.groupValues[2].replaceFirstChar { it.uppercase() } }
         return tidy.replace(trailingFullStop, "").trimEnd()
     }
 }

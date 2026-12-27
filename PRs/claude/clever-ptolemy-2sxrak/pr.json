@@ -1,10 +1,11 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj22vBi2wsBN22kR242A",
-  "description": "More of the way you type messages, in the Informal dictation mode.\n\n- **Short language model prompt:** it only says that you write informally, always use British spellings and avoid full stops, and to reply with the text alone. The long rules and examples are gone.\n- **Fixed rules** (they run with or without a language model): \"Mom\" is typed \"Mum\" (also \"mums\", \"mummy\"), a sentence that starts \"It looks / It sounds / It seems\" loses the \"It\", and a greeting at the start gets a comma after the name (\"Hi Margaret, ...\").\n\nThe other rules from the Margaret example (\"!\" after thanks, \"and\" between two greetings, a comma before a sign-off) are no longer in the prompt and are not fixed rules yet.",
+  "description": "More of the way you type messages, in the Informal dictation mode.\n\n- **Short language model prompt:** it only says that you write informally, always use British spellings and avoid full stops, and to reply with the text alone. The long rules and examples are gone.\n- **Abbreviations** (btw, tbh, lmk, atm, irl, omw, ok) get a capital first letter at the start of a sentence (\"Omw now\"), and stay lowercase elsewhere.\n- **Fixed rules** (they run with or without a language model): \"Mom\" is typed \"Mum\" (also \"mums\", \"mummy\"), a sentence that starts \"It looks / It sounds / It seems\" loses the \"It\", and a greeting at the start gets a comma after the name (\"Hi Margaret, ...\").\n\nThe other rules from the Margaret example (\"!\" after thanks, \"and\" between two greetings, a comma before a sign-off) are no longer in the prompt and are not fixed rules yet.",
   "testing": [
     "Set Dictate to the Informal mode, then dictate: \"Hi Margaret Merry Christmas Thank you very much for your gift It looks like an interesting book Have you already read it? Mom tells me you're in Spain Hope you have a great time Where in Spain are you? Safe travels home Speak soon\".",
     "The text typed starts \"Hi Margaret, Merry Christmas\", has \"Looks like an interesting book\" and \"Mum tells me\", and has no full stop at the end.",
-    "With no language model (airplane mode), dictate \"Mom says it looks fine\": it types \"Mum says it looks fine\"."
+    "With no language model (airplane mode), dictate \"Mom says it looks fine\": it types \"Mum says it looks fine\".",
+    "Dictate \"On my way. By the way it is late\": it types \"Omw. Btw it is late\", and \"I am on my way\" keeps \"omw\" in lowercase."
   ]
 }
