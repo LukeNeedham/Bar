@@ -21,6 +21,8 @@ class ManualCommandRunner(
 
     override suspend fun carryOut(command: VoiceCommand?, transcript: String): RunReport {
         capture.clear()
+        // A stage that waited for the last command is not the stage of this one
+        wishlist.discard()
         focus.requestTransient()
         try {
             val resolved = executor.resolve(command ?: VoiceCommand.Unmatched(transcript))
@@ -41,15 +43,42 @@ class ManualCommandRunner(
     }
 
     /**
-     * A wishlist item is added for real (that is the test) when its words were said with the app's name; its follow-up question, and the words of
-     * an item that was not given, need listening on, so the flow is dropped as soon as it has said what it had to say.
+     * A wishlist item is added for real (that is the test) when its words were said with the app's name. Otherwise, and for its question
+     * "Start work on it now?", the report names the stage that waits, which [carryOutStage] then carries out with a listening of its own.
      */
     private suspend fun wishlistReport(command: VoiceCommand.AddWishlistItem, name: String): RunReport {
         wishlist.begin(command.app, command.text)
         val outcome = if (wishlist.isDictating) ExecutionOutcome.WishlistNeedsItem else ExecutionOutcome.Done
-        wishlist.discard()
-        return RunReport.Ran(name, parameters.of(command), capture.lines, outcome)
+        return RunReport.Ran(name, parameters.of(command), capture.lines, outcome, nextStage())
     }
+
+    private fun nextStage(): CommandStage? = when {
+        wishlist.isDictating -> CommandStage.WishlistItem
+        wishlist.isAsking -> CommandStage.WishlistAnswer
+        else -> null
+    }
+
+    override suspend fun carryOutStage(transcript: String?): RunReport {
+        val stage = nextStage() ?: return RunReport.Failed("No stage waits")
+        capture.clear()
+        focus.requestTransient()
+        try {
+            wishlist.handle(transcript)
+            val parameters = listOfNotNull(transcript?.let { "heard" to it })
+            return RunReport.Ran(stage.name, parameters, capture.lines, ExecutionOutcome.Done, nextStage())
+        } catch (e: CancellationException) {
+            wishlist.discard()
+            throw e
+        } catch (e: Exception) {
+            Logger.e("The stage could not be carried out", e, tag = "Voice")
+            wishlist.discard()
+            return RunReport.Failed("${e::class.simpleName}: ${e.message}")
+        } finally {
+            focus.abandon()
+        }
+    }
+
+    override fun dropStage() = wishlist.discard()
 
     override suspend fun speak(lines: List<String>) {
         focus.requestTransient()

@@ -41,6 +41,9 @@ class WishlistFlow(
     /** Whether the next listening is for this flow: the words of the item, or the answer to the question. */
     val hasPending: Boolean get() = phase != null
 
+    /** Whether the next listening is the answer to "Start work on it now?". */
+    val isAsking: Boolean get() = phase is Phase.Asking
+
     /** Whether the next listening is the dictation of the item. */
     val isDictating: Boolean get() = phase is Phase.Dictating
 

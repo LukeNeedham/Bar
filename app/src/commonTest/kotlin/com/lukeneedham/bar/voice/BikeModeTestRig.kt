@@ -79,6 +79,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val controller: BikeModeController
     val session: VoiceSession
     val wishlist: WishlistFlow
+    val executor: CommandExecutor
 
     init {
         val player = FakePlayer()
@@ -86,7 +87,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         speechHints = hints
         val contacts = ContactResolver(settings)
         val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser())
-        val executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs)
+        executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
         wishlist = WishlistFlow(
             wishlistApps, WishlistAppMatcher(), WishlistItemWriter(llm), gateway, wishlistLauncher, WishlistAnswerParser(), speaker,

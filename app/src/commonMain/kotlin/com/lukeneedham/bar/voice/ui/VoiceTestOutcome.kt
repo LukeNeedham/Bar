@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.ui
 
+import com.lukeneedham.bar.voice.bike.CommandStage
 import com.lukeneedham.bar.voice.bike.IntentTrace
 import com.lukeneedham.bar.voice.bike.RunReport
 import com.lukeneedham.bar.voice.songs.SongRankingReport
@@ -25,5 +26,11 @@ sealed interface VoiceTestOutcome {
         val ranking: SongRankingReport? = null,
         /** What came of carrying the command out; null while it has not been, or when the switch was off. */
         val run: RunReport? = null,
-    ) : VoiceTestOutcome
+        /** The later stages of a command with more than one part (the item of a wishlist item, then the answer), each with what was heard for it. */
+        val stages: List<StageRun> = emptyList(),
+    ) : VoiceTestOutcome {
+        /** The stage that waits for a listening of its own, if the last report left one. */
+        val nextStage: CommandStage?
+            get() = ((stages.lastOrNull()?.report ?: run) as? RunReport.Ran)?.nextStage
+    }
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lukeneedham.bar.voice.bike.CommandRunner
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.RunReport
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
@@ -73,11 +74,19 @@ class VoiceTestViewModel(
     private suspend fun modelOf(choice: SpeechChoice): String? =
         if (choice.isOnDevice) null else ModelResolver.speechTarget(models.load(), choice.modelId, null).endpoint?.model
 
-    /** Carries out the command of the result on screen, for real but without a sound, and shows what it would say. */
+    /**
+     * The button under the result: carries out the command of the result on screen, for real but without a sound, and shows what it would say. When
+     * the command has a part that comes after (the words of a wishlist item, then the answer to its question), the button is for that part instead:
+     * it listens for it, and the result of each part is shown in turn.
+     */
     fun onCarryOut() {
         val state = _uiState.value
         val heard = state.outcome as? VoiceTestOutcome.Heard ?: return
         if (state.phase != VoiceTestPhase.Idle) return
+        if (heard.nextStage != null) {
+            startListening(forStage = true)
+            return
+        }
         _uiState.value = state.copy(phase = VoiceTestPhase.Running)
         job = viewModelScope.launch {
             val report = runner.carryOut(heard.trace.command, heard.trace.transcript)
@@ -119,6 +128,7 @@ class VoiceTestViewModel(
         val state = _uiState.value
         val text = state.typedText.trim()
         if (text.isEmpty() || state.phase != VoiceTestPhase.Idle) return
+        runner.dropStage()
         _uiState.value = state.copy(phase = VoiceTestPhase.Working, outcome = VoiceTestOutcome.None, sentHints = emptyList())
         job = viewModelScope.launch {
             val outcome = try {
@@ -194,7 +204,7 @@ class VoiceTestViewModel(
     /** The one button: starts listening, and ends it while it listens. */
     fun onMicTap() {
         when (_uiState.value.phase) {
-            VoiceTestPhase.Idle -> startListening()
+            VoiceTestPhase.Idle -> startListening(forStage = false)
             VoiceTestPhase.Listening -> {
                 _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Working)
                 speech.stopListening()
@@ -212,9 +222,16 @@ class VoiceTestViewModel(
         _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Idle)
     }
 
-    private fun startListening() {
+    /** Listens for a command, or ([forStage]) for the part of the command on screen that waits for words: its result is added to the one on screen. */
+    private fun startListening(forStage: Boolean) {
         val choice = _uiState.value.choice
         val model = _uiState.value.model
+        if (forStage) {
+            _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Listening)
+            job = viewModelScope.launch { listenForStage(choice) }
+            return
+        }
+        runner.dropStage()
         _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Listening, outcome = VoiceTestOutcome.None, sentHints = emptyList())
         job = viewModelScope.launch {
             val sent = if (_uiState.value.useHints) hints.refresh() else emptyList()
@@ -229,6 +246,38 @@ class VoiceTestViewModel(
                 VoiceTestOutcome.Failed(choice, model, "${e::class.simpleName}: ${e.message}")
             }
             _uiState.value = _uiState.value.copy(phase = VoiceTestPhase.Idle, outcome = outcome)
+        }
+    }
+
+    /** The words of a stage are not a command, so no hints are sent, as in the real listening that follows a first part. */
+    private suspend fun listenForStage(choice: SpeechChoice) {
+        val before = _uiState.value.outcome as? VoiceTestOutcome.Heard ?: return
+        speech.start(choice, emptyList())
+        val stage = try {
+            when (val result = speech.awaitResult()) {
+                is ExplicitSpeechResult.Text -> {
+                    _uiState.update { it.copy(phase = VoiceTestPhase.Running) }
+                    StageRun(result.text, runner.carryOutStage(result.text))
+                }
+                ExplicitSpeechResult.NothingHeard -> StageRun(null, runner.carryOutStage(null))
+                is ExplicitSpeechResult.Error -> {
+                    runner.dropStage()
+                    StageRun(null, RunReport.Failed(result.reason))
+                }
+            }
+        } catch (e: CancellationException) {
+            runner.dropStage()
+            throw e
+        } catch (e: Exception) {
+            Logger.e("The stage of the voice test failed", e, tag = "Voice")
+            runner.dropStage()
+            StageRun(null, RunReport.Failed("${e::class.simpleName}: ${e.message}"))
+        }
+        _uiState.update { current ->
+            val outcome = current.outcome
+            // Only if the result on screen is still the one that the stage belongs to
+            val updated = if (outcome is VoiceTestOutcome.Heard && outcome.trace === before.trace) outcome.copy(stages = outcome.stages + stage) else outcome
+            current.copy(phase = VoiceTestPhase.Idle, outcome = updated)
         }
     }
 
@@ -258,6 +307,7 @@ class VoiceTestViewModel(
 
     override fun onCleared() {
         job?.cancel()
+        runner.dropStage()
         probeJob?.cancel()
         runner.stop()
         speech.cancel()

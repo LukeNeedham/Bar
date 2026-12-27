@@ -199,8 +199,12 @@
     <string name="voice_test_hints_explain">Hints are the trigger words, your names and a few command words. They are sent to the engine to make it more likely to write them as the command book expects. Say the same thing with and without them to compare.</string>
     <string name="voice_test_hints_title">Hints sent</string>
     <string name="voice_test_hints_none">No hints were sent.</string>
-    <string name="voice_test_run_explain">Carry out command runs it for real (music, timers, notes, the language model...) without a sound, and shows what came of it and what it says. Each line it says has a Narrate button that says it with the voice of the app, as in Bike Mode. A voice message is not sent from here. A wishlist item is really added to the repo of the app, but only when its words are said with the name of the app.</string>
+    <string name="voice_test_run_explain">Carry out command runs it for real (music, timers, notes, the language model...) without a sound, and shows what came of it and what it says. Each line it says has a Narrate button that says it with the voice of the app, as in Bike Mode. A voice message is not sent from here. A wishlist item is really added to the repo of the app: said with the name of the app it is added at once, and otherwise the button changes to one that listens for its words, and then to one that listens for the answer to "Start work on it now?" (yes opens Claude Code for real).</string>
     <string name="voice_test_run_stop">Stop</string>
+    <string name="voice_test_stage_item">Listen for the wishlist item</string>
+    <string name="voice_test_stage_answer">Listen for the answer (yes or no)</string>
+    <string name="voice_test_stage_heard">Heard</string>
+    <string name="voice_test_stage_nothing_heard">Nothing was heard.</string>
     <string name="voice_test_status_running">Carrying out the command…</string>
     <string name="voice_test_status_speaking">Speaking the result…</string>
     <string name="voice_test_carry_out">Carry out command</string>
@@ -217,7 +221,7 @@
     <string name="voice_test_outcome_navigation_failed">Navigation could not be started.</string>
     <string name="voice_test_outcome_app_not_found">No app with that name was found.</string>
     <string name="voice_test_outcome_note_failed">The note could not be saved.</string>
-    <string name="voice_test_outcome_wishlist_needs_item">Nothing was added: the words of the item come in the next listening, which a test does not do. Say them with the name of the app, as in "new wishlist item for poetry book, show the back button in pink".</string>
+    <string name="voice_test_outcome_wishlist_needs_item">Nothing was added yet: the words of the item come next. Use the button below to listen for them.</string>
     <string name="voice_test_run_title">Carried out</string>
     <string name="voice_test_run_command">Command</string>
     <string name="voice_test_run_not_run">Not carried out: a voice message needs the recordings of Bike Mode.</string>
