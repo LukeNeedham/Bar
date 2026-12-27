@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.CommandRunner
+import com.lukeneedham.bar.voice.bike.CommandStage
 import com.lukeneedham.bar.voice.bike.ExecutionOutcome
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.RunReport
@@ -267,6 +268,89 @@ class VoiceTestViewModelTest {
     }
 
     @Test
+    fun aCommandWithLaterPartsOffersAListeningForEachAndShowsEachInTurn() = runTest {
+        val runner = FakeRunner()
+        runner.first = RunReport.Ran("AddWishlistItem", emptyList(), listOf("Wishlist item for PoetryBook."), ExecutionOutcome.WishlistNeedsItem, CommandStage.WishlistItem)
+        runner.stageReports += RunReport.Ran("WishlistItem", emptyList(), listOf("Added. Start work on it now?"), ExecutionOutcome.Done, CommandStage.WishlistAnswer)
+        runner.stageReports += RunReport.Ran("WishlistAnswer", emptyList(), listOf("Opening Claude Code."), ExecutionOutcome.Done)
+        val viewModel = heardViewModel(runner)
+
+        viewModel.onCarryOut()
+        settle()
+        assertEquals(CommandStage.WishlistItem, (viewModel.uiState.value.outcome as VoiceTestOutcome.Heard).nextStage)
+
+        // The button now listens for the words of the item, and the tap that ends it hands them to the stage
+        viewModel.onCarryOut()
+        settle()
+        assertEquals(VoiceTestPhase.Listening, viewModel.uiState.value.phase)
+        viewModel.onMicTap()
+        settle()
+        var heard = viewModel.uiState.value.outcome as VoiceTestOutcome.Heard
+        assertEquals(listOf<String?>("what time is it"), runner.stageTranscripts)
+        assertEquals(1, heard.stages.size)
+        assertEquals("what time is it", heard.stages[0].heard)
+        assertEquals(CommandStage.WishlistAnswer, heard.nextStage)
+        assertEquals(VoiceTestPhase.Idle, viewModel.uiState.value.phase)
+
+        viewModel.onCarryOut()
+        settle()
+        viewModel.onMicTap()
+        settle()
+        heard = viewModel.uiState.value.outcome as VoiceTestOutcome.Heard
+        assertEquals(2, heard.stages.size)
+        assertNull(heard.nextStage)
+        // The command was carried out once: the later buttons only run the stages
+        assertEquals(1, runner.transcripts.size)
+    }
+
+    @Test
+    fun theListeningForALaterPartSendsNoHints() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        val runner = FakeRunner()
+        runner.first = RunReport.Ran("AddWishlistItem", emptyList(), emptyList(), ExecutionOutcome.WishlistNeedsItem, CommandStage.WishlistItem)
+        runner.stageReports += RunReport.Ran("WishlistItem", emptyList(), emptyList(), ExecutionOutcome.Done)
+        val models = FakeModels()
+        val onDevice = OnDevice("what time is it")
+        val speech = ExplicitSpeechToText(FakeRecorderForTest(), NoTranscriber, rig.settings, models, onDevice, backgroundScope)
+        val viewModel = VoiceTestViewModel(
+            speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
+            SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
+            FakeSpotifyRemote(),
+        )
+        settle()
+        viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
+        settle()
+        viewModel.onMicTap()
+        settle()
+        viewModel.onMicTap()
+        settle()
+        viewModel.onCarryOut()
+        settle()
+
+        viewModel.onCarryOut()
+        settle()
+
+        assertEquals("Genie", onDevice.startedWith.first().first())
+        assertEquals(emptyList(), onDevice.startedWith.last())
+    }
+
+    @Test
+    fun aNewListeningDropsTheStageThatWaits() = runTest {
+        val runner = FakeRunner()
+        runner.first = RunReport.Ran("AddWishlistItem", emptyList(), emptyList(), ExecutionOutcome.WishlistNeedsItem, CommandStage.WishlistItem)
+        val viewModel = heardViewModel(runner)
+        viewModel.onCarryOut()
+        settle()
+        val before = runner.drops
+
+        viewModel.onMicTap()
+        settle()
+
+        assertEquals(before + 1, runner.drops)
+        assertEquals(VoiceTestOutcome.None, viewModel.uiState.value.outcome)
+    }
+
+    @Test
     fun narrateSaysALineOfTheCarriedOutCommandAsOftenAsItIsTapped() = runTest {
         val runner = FakeRunner()
         val viewModel = heardViewModel(runner)
@@ -380,10 +464,27 @@ class VoiceTestViewModelTest {
         /** While set, what is being said does not end until it is completed. */
         var speaking: CompletableDeferred<Unit>? = null
 
+        /** What carrying out answers with. */
+        var first: RunReport = RunReport.Ran("Fake", emptyList(), listOf("It is five o'clock."), ExecutionOutcome.Done)
+
+        /** What each stage that follows answers with, in order, and the words that were heard for the stages so far. */
+        val stageReports = ArrayDeque<RunReport>()
+        val stageTranscripts = mutableListOf<String?>()
+        var drops = 0
+
         override suspend fun carryOut(command: VoiceCommand?, transcript: String): RunReport {
             transcripts += transcript
             running?.await()
-            return RunReport.Ran("Fake", emptyList(), listOf("It is five o'clock."), ExecutionOutcome.Done)
+            return first
+        }
+
+        override suspend fun carryOutStage(transcript: String?): RunReport {
+            stageTranscripts += transcript
+            return stageReports.removeFirst()
+        }
+
+        override fun dropStage() {
+            drops++
         }
 
         override suspend fun speak(lines: List<String>) {

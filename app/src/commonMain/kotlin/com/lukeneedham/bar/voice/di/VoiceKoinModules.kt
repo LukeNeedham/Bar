@@ -43,6 +43,14 @@ import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.ui.SpotifySettingsViewModel
 import com.lukeneedham.bar.voice.ui.VoiceSettingsViewModel
+import com.lukeneedham.bar.voice.wishlist.AppHubWishlistGateway
+import com.lukeneedham.bar.voice.wishlist.KtorWishlistApps
+import com.lukeneedham.bar.voice.wishlist.WishlistAnswerParser
+import com.lukeneedham.bar.voice.wishlist.WishlistAppMatcher
+import com.lukeneedham.bar.voice.wishlist.WishlistApps
+import com.lukeneedham.bar.voice.wishlist.WishlistFlow
+import com.lukeneedham.bar.voice.wishlist.WishlistGateway
+import com.lukeneedham.bar.voice.wishlist.WishlistItemWriter
 import com.lukeneedham.bar.voice.tts.ActiveVoice
 import com.lukeneedham.bar.voice.tts.CachingSpeechSynthesizer
 import com.lukeneedham.bar.voice.tts.ModelsActiveVoice
@@ -60,7 +68,7 @@ object VoiceKoinModules {
 
     private val voice = module {
         single { IntentParser() }
-        single { SpeechHints(get(), get(), get()) }
+        single { SpeechHints(get(), get(), get(), wishlistApps = get()) }
         singleOf(::ConfirmationParser)
         singleOf(::ContactResolver)
         single<CurrentTime> { SystemCurrentTime() }
@@ -71,6 +79,15 @@ object VoiceKoinModules {
         singleOf(::SongRankingExplainer)
         singleOf(::SongChoiceParser)
         single { SongChoiceFlow(get(), get(), get(), get(), get()) }
+        single<WishlistApps> { KtorWishlistApps(get()) }
+        single<WishlistGateway> { AppHubWishlistGateway() }
+        singleOf(::WishlistAppMatcher)
+        singleOf(::WishlistItemWriter)
+        singleOf(::WishlistAnswerParser)
+        single { WishlistFlow(get(), get(), get(), get(), get(), get(), get()) }
+        single(named(KoinQualifier.commandWishlist)) {
+            WishlistFlow(get(), get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)))
+        }
         singleOf(::BikeModeController)
         single { CaptionBoard(get()) }
         single<Speaker>(named(KoinQualifier.captionSpeaker)) { CaptionSpeaker(get()) }
@@ -81,7 +98,12 @@ object VoiceKoinModules {
                 SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false),
             )
         }
-        single<CommandRunner> { ManualCommandRunner(get(named(KoinQualifier.capturingExecutor)), get(), get(), get(), get()) }
+        single(named(KoinQualifier.capturingWishlist)) {
+            WishlistFlow(get(), get(), get(), get(), get(), get(), get<CapturingSpeaker>())
+        }
+        single<CommandRunner> {
+            ManualCommandRunner(get(named(KoinQualifier.capturingExecutor)), get(), get(), get(), get(), get(named(KoinQualifier.capturingWishlist)))
+        }
         single(named(KoinQualifier.commandExecutor)) {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),
@@ -101,6 +123,7 @@ object VoiceKoinModules {
                 get(),
                 get(),
                 get(named(KoinQualifier.commandExecutor)),
+                get(named(KoinQualifier.commandWishlist)),
                 get(),
             )
         }

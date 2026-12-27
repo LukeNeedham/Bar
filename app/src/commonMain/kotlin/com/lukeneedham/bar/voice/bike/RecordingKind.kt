@@ -8,4 +8,7 @@ enum class RecordingKind {
 
     /** The answer to "Did you mean A, or B?" when asking which song to play. */
     SongChoice,
+
+    /** The words of a wishlist item, or the answer to "Start work on it now?". */
+    Wishlist,
 }

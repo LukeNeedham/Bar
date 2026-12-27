@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.wishlist.WishlistFlow
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +33,7 @@ class BikeModeController(
     private val contacts: ContactResolver,
     private val messages: VoiceMessageFlow,
     private val songs: SongChoiceFlow,
+    private val wishlist: WishlistFlow,
     private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow(BikeModeState.Inactive)
@@ -113,6 +115,7 @@ class BikeModeController(
         signal.cancel()
         messages.discard()
         songs.discard()
+        wishlist.discard()
         executor.endConversation()
         focus.abandon()
         headset.stop()
@@ -138,6 +141,7 @@ class BikeModeController(
     /** What the next recording is for: the answer to a question that waits, else a command. */
     private fun answerKind(): RecordingKind = when {
         songs.hasPending -> RecordingKind.SongChoice
+        wishlist.hasPending -> RecordingKind.Wishlist
         messages.hasPending -> RecordingKind.Confirmation
         else -> RecordingKind.Command
     }
@@ -172,6 +176,11 @@ class BikeModeController(
         Logger.d("Heard: $text", tag = "BikeMode")
         if (kind == RecordingKind.SongChoice) {
             runAction { songs.handle(text) }
+        } else if (kind == RecordingKind.Wishlist) {
+            runAction {
+                wishlist.handle(text)
+                if (wishlist.isDictating) startRecording(RecordingKind.Wishlist)
+            }
         } else if (kind == RecordingKind.Confirmation) {
             runAction { if (messages.handle(confirmationParser.parse(text))) recordMessage() }
         } else {
@@ -189,6 +198,9 @@ class BikeModeController(
                 if (command is VoiceCommand.SendSignalVoice) {
                     messages.begin(contacts.contactName(command.contact))
                     recordMessage()
+                } else if (command is VoiceCommand.AddWishlistItem) {
+                    wishlist.begin(command.app, command.text)
+                    if (wishlist.isDictating) startRecording(RecordingKind.Wishlist)
                 } else {
                     executor.execute(command)
                 }

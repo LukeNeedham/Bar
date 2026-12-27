@@ -21,6 +21,7 @@ import com.lukeneedham.bar.generated.resources.voice_test_outcome_note_failed
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_play_failed
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_playing
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_spotify
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_wishlist_needs_item
 import com.lukeneedham.bar.voice.bike.ExecutionOutcome
 import com.lukeneedham.bar.voice.bike.RunReport
 import org.jetbrains.compose.resources.stringResource
@@ -52,6 +53,7 @@ private fun outcomeText(outcome: ExecutionOutcome): String = when (outcome) {
     ExecutionOutcome.NavigationFailed -> stringResource(Res.string.voice_test_outcome_navigation_failed)
     ExecutionOutcome.AppNotFound -> stringResource(Res.string.voice_test_outcome_app_not_found)
     ExecutionOutcome.NoteFailed -> stringResource(Res.string.voice_test_outcome_note_failed)
+    ExecutionOutcome.WishlistNeedsItem -> stringResource(Res.string.voice_test_outcome_wishlist_needs_item)
 }
 
 @Preview
@@ -88,6 +90,33 @@ private fun PreviewFailedOutcome() {
 private fun PreviewPlaying() {
     AppTheme {
         RunReportCard(RunReport.Ran("PlaySong", listOf("query" to "dog days are over"), emptyList(), ExecutionOutcome.PlayingSong), modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewWishlistAdded() {
+    AppTheme {
+        RunReportCard(
+            RunReport.Ran(
+                "AddWishlistItem",
+                listOf("app" to "poetry book", "text" to "show the back button in pink"),
+                listOf("Added to the PoetryBook wishlist, it is on the repo. Start work on it now?"),
+                ExecutionOutcome.Done,
+            ),
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewWishlistNeedsItem() {
+    AppTheme {
+        RunReportCard(
+            RunReport.Ran("AddWishlistItem", listOf("app" to "poetry book"), listOf("Wishlist item for PoetryBook. Say what you want, then stop the recording."), ExecutionOutcome.WishlistNeedsItem),
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }
 

@@ -14,13 +14,20 @@ import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.voice_test_carry_out
 import com.lukeneedham.bar.generated.resources.voice_test_run_explain
 import com.lukeneedham.bar.generated.resources.voice_test_run_stop
+import com.lukeneedham.bar.generated.resources.voice_test_stage_answer
+import com.lukeneedham.bar.generated.resources.voice_test_stage_item
 import com.lukeneedham.bar.ui.theme.AppTheme
+import com.lukeneedham.bar.voice.bike.CommandStage
 import org.jetbrains.compose.resources.stringResource
 
-/** Carries the command of the result out, on demand: for real, without a sound. While it runs ([isBusy]) the button only stops it. */
+/**
+ * Carries the command of the result out, on demand: for real, without a sound. While it runs or listens ([isBusy]) the button only stops it. When the
+ * command has a part that waits for a listening of its own ([nextStage]), the button is for that part: it says what it listens for.
+ */
 @Composable
 internal fun RunActions(
     isBusy: Boolean,
+    nextStage: CommandStage?,
     onCarryOut: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
@@ -34,7 +41,12 @@ internal fun RunActions(
         if (isBusy) {
             AppButton(text = stringResource(Res.string.voice_test_run_stop), onClick = onStop)
         } else {
-            AppButton(text = stringResource(Res.string.voice_test_carry_out), onClick = onCarryOut)
+            val label = when (nextStage) {
+                CommandStage.WishlistItem -> Res.string.voice_test_stage_item
+                CommandStage.WishlistAnswer -> Res.string.voice_test_stage_answer
+                null -> Res.string.voice_test_carry_out
+            }
+            AppButton(text = stringResource(label), onClick = onCarryOut)
         }
     }
 }
@@ -43,7 +55,7 @@ internal fun RunActions(
 @Composable
 private fun Preview() {
     AppTheme {
-        RunActions(isBusy = false, onCarryOut = {}, onStop = {}, modifier = Modifier.padding(16.dp))
+        RunActions(isBusy = false, nextStage = null, onCarryOut = {}, onStop = {}, modifier = Modifier.padding(16.dp))
     }
 }
 
@@ -51,6 +63,22 @@ private fun Preview() {
 @Composable
 private fun PreviewBusy() {
     AppTheme {
-        RunActions(isBusy = true, onCarryOut = {}, onStop = {}, modifier = Modifier.padding(16.dp))
+        RunActions(isBusy = true, nextStage = null, onCarryOut = {}, onStop = {}, modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewWishlistItem() {
+    AppTheme {
+        RunActions(isBusy = false, nextStage = CommandStage.WishlistItem, onCarryOut = {}, onStop = {}, modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewWishlistAnswer() {
+    AppTheme {
+        RunActions(isBusy = false, nextStage = CommandStage.WishlistAnswer, onCarryOut = {}, onStop = {}, modifier = Modifier.padding(16.dp))
     }
 }

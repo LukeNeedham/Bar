@@ -17,6 +17,9 @@ sealed interface VoiceCommand {
     data class OpenApp(val appName: String) : VoiceCommand
     data class SendSignalVoice(val contact: String) : VoiceCommand
     data class MakeNote(val text: String) : VoiceCommand
+
+    /** A new wishlist item for the app that [app] names (as said); [text] is the item, when it was said apart from the name. */
+    data class AddWishlistItem(val app: String, val text: String? = null) : VoiceCommand
     data class SetTimer(val seconds: Int) : VoiceCommand
     data class SetAlarm(val time: SpokenTime) : VoiceCommand
     data object CancelTimer : VoiceCommand

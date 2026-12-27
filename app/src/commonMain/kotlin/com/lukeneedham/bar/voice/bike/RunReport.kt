@@ -11,6 +11,8 @@ sealed interface RunReport {
         val parameters: List<Pair<String, String>>,
         val said: List<String>,
         val outcome: ExecutionOutcome,
+        /** The part of the command that waits for a listening of its own, if it has one: the page offers a button for it. */
+        val nextStage: CommandStage? = null,
     ) : RunReport
 
     /** The command was not carried out: a voice message needs the recording turns of Bike Mode. */

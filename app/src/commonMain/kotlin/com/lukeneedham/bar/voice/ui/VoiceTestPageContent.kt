@@ -23,6 +23,8 @@ import com.lukeneedham.bar.generated.resources.voice_test_nothing_heard
 import com.lukeneedham.bar.generated.resources.voice_test_title
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.bike.CommandAction
+import com.lukeneedham.bar.voice.bike.CommandStage
+import com.lukeneedham.bar.voice.bike.ExecutionOutcome
 import com.lukeneedham.bar.voice.bike.IntentAttempt
 import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.IntentTrace
@@ -42,6 +44,7 @@ import com.lukeneedham.bar.voice.ui.components.RunActions
 import com.lukeneedham.bar.voice.ui.components.RunReportCard
 import com.lukeneedham.bar.voice.ui.components.SentHintsCard
 import com.lukeneedham.bar.voice.ui.components.SpotifyProbeSection
+import com.lukeneedham.bar.voice.ui.components.StageRunSection
 import com.lukeneedham.bar.voice.ui.components.StatusText
 import com.lukeneedham.bar.voice.ui.components.TraceSection
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
@@ -113,12 +116,20 @@ internal fun VoiceTestPageContent(
                     isRetryingRanking = state.isRetryingRanking,
                     onRetryRanking = onRetryRanking,
                 )
-                RunActions(isBusy = state.phase == VoiceTestPhase.Running, onCarryOut = onCarryOut, onStop = onMicTap)
+                RunActions(
+                    isBusy = state.phase == VoiceTestPhase.Running || state.phase == VoiceTestPhase.Listening,
+                    nextStage = outcome.nextStage,
+                    onCarryOut = onCarryOut,
+                    onStop = onMicTap,
+                )
                 outcome.run?.let { run ->
                     RunReportCard(run)
                     if (run is RunReport.Ran) {
                         NarrationCard(lines = run.said, isNarrating = state.phase == VoiceTestPhase.Speaking, onNarrate = onNarrate, onStop = onMicTap)
                     }
+                }
+                outcome.stages.forEach { stage ->
+                    StageRunSection(stage = stage, isNarrating = state.phase == VoiceTestPhase.Speaking, onNarrate = onNarrate, onStop = onMicTap)
                 }
             }
         }
@@ -298,6 +309,60 @@ private fun PreviewNoMatch() {
             onSendTyped = {},
             onChoose = {},
             onUseHints = {}, onCarryOut = {}, onNarrate = {},
+            onMicTap = {},
+            onRetryRanking = {},
+            onProbePlayNow = {},
+            onProbePlayLater = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewWishlistStages() {
+    val spoken = "new wishlist item for poetry book"
+    val command = VoiceCommand.AddWishlistItem("poetry book")
+    AppTheme {
+        VoiceTestPageContent(
+            state = VoiceTestUiState(
+                input = VoiceTestInput.Written,
+                typedText = spoken,
+                outcome = VoiceTestOutcome.Heard(
+                    choice = null,
+                    model = null,
+                    trace = IntentTrace(
+                        transcript = spoken,
+                        normalized = spoken,
+                        politeRemoved = emptyList(),
+                        text = spoken,
+                        attempts = listOf(IntentAttempt(CommandAction.addWishlistItem, "(new|add|create|make) [a|another] [new] wishlist item (for|to|in|on) [the] {app}", "poetry book", "poetry book", command)),
+                        result = IntentResult.Matched(command),
+                    ),
+                    parameters = listOf("app" to "poetry book"),
+                    run = RunReport.Ran(
+                        "AddWishlistItem",
+                        listOf("app" to "poetry book"),
+                        listOf("Wishlist item for PoetryBook. Say what you want, then stop the recording."),
+                        ExecutionOutcome.WishlistNeedsItem,
+                        CommandStage.WishlistItem,
+                    ),
+                    stages = listOf(
+                        StageRun(
+                            heard = "Show the back button in pink",
+                            report = RunReport.Ran(
+                                "WishlistItem",
+                                listOf("heard" to "Show the back button in pink"),
+                                listOf("Added to the PoetryBook wishlist, it is on the repo. Start work on it now?"),
+                                ExecutionOutcome.Done,
+                                CommandStage.WishlistAnswer,
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            onInputChange = {}, onTypedTextChange = {}, onSendTyped = {},
+            onChoose = {}, onUseHints = {}, onCarryOut = {}, onNarrate = {},
             onMicTap = {},
             onRetryRanking = {},
             onProbePlayNow = {},
