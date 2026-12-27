@@ -9,7 +9,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
 @Composable
-fun SettingsPage(onOpenDebug: () -> Unit, onOpenVoiceSettings: () -> Unit, onOpenModels: () -> Unit, onOpenSpotify: () -> Unit, onOpenNicknames: () -> Unit) {
+fun SettingsPage(onOpenDebug: () -> Unit, onOpenVoiceSettings: () -> Unit, onOpenModels: () -> Unit, onOpenSpotify: () -> Unit, onOpenNicknames: () -> Unit, onOpenContacts: () -> Unit) {
     val viewModel = koinViewModel<SettingsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // The permissions are granted on the system's pages, so they are read again on every return here
@@ -23,6 +23,7 @@ fun SettingsPage(onOpenDebug: () -> Unit, onOpenVoiceSettings: () -> Unit, onOpe
         onOpenModels = onOpenModels,
         onOpenSpotify = onOpenSpotify,
         onOpenNicknames = onOpenNicknames,
+        onOpenContacts = onOpenContacts,
         onOpenDebug = onOpenDebug,
     )
 }

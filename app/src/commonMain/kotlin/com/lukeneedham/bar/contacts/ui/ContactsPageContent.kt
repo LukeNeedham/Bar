@@ -1,0 +1,114 @@
+package com.lukeneedham.bar.contacts.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.contacts_add
+import com.lukeneedham.bar.generated.resources.contacts_back
+import com.lukeneedham.bar.generated.resources.contacts_empty
+import com.lukeneedham.bar.generated.resources.contacts_help
+import com.lukeneedham.bar.generated.resources.contacts_permission_denied
+import com.lukeneedham.bar.generated.resources.contacts_title
+import com.lukeneedham.bar.ui.theme.AppTheme
+import com.lukeneedham.bar.voice.bike.ChatApp
+import com.lukeneedham.bar.voice.ui.components.AppButton
+import org.jetbrains.compose.resources.stringResource
+
+/** All of the page's UI: the contacts that "message ..." opens a chat with, each with the photo from the phone, and a button that adds one. */
+@Composable
+internal fun ContactsPageContent(
+    state: ContactsUiState,
+    onBack: () -> Unit,
+    onAddContact: () -> Unit,
+    onAppChange: (number: String, app: ChatApp) -> Unit,
+    onRemove: (number: String) -> Unit,
+) {
+    val theme = AppTheme.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(theme.colors.background)
+            .safeDrawingPadding()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        BasicText(
+            text = stringResource(Res.string.contacts_title),
+            style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold),
+        )
+        BasicText(
+            text = stringResource(Res.string.contacts_help),
+            style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+        )
+        if (state.permissionDenied) {
+            BasicText(
+                text = stringResource(Res.string.contacts_permission_denied),
+                style = TextStyle(color = theme.colors.status.failed, fontFamily = theme.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp),
+            )
+        }
+        if (state.contacts.isEmpty()) {
+            BasicText(
+                text = stringResource(Res.string.contacts_empty),
+                style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 14.sp, lineHeight = 20.sp),
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(state.contacts, key = { it.number }) { contact ->
+                    ContactRow(
+                        contact = contact,
+                        onAppChange = { onAppChange(contact.number, it) },
+                        onRemove = { onRemove(contact.number) },
+                    )
+                }
+            }
+        }
+        AppButton(text = stringResource(Res.string.contacts_add), onClick = onAddContact, modifier = Modifier.fillMaxWidth())
+        AppButton(text = stringResource(Res.string.contacts_back), onClick = onBack, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Preview
+@Composable
+private fun Preview() {
+    AppTheme {
+        ContactsPageContent(
+            state = ContactsUiState(
+                contacts = listOf(
+                    ContactItem("+447700900123", "Abdul Karim", ChatApp.Signal, null),
+                    ContactItem("+15551234567", "Sam", ChatApp.WhatsApp, null),
+                ),
+            ),
+            onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onRemove = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewEmpty() {
+    AppTheme { ContactsPageContent(state = ContactsUiState(), onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onRemove = {}) }
+}
+
+@Preview
+@Composable
+private fun PreviewPermissionDenied() {
+    AppTheme {
+        ContactsPageContent(state = ContactsUiState(permissionDenied = true), onBack = {}, onAddContact = {}, onAppChange = { _, _ -> }, onRemove = {})
+    }
+}

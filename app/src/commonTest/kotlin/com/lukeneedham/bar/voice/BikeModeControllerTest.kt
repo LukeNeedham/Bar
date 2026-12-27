@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice
 
+import com.lukeneedham.bar.contacts.SavedContact
 import com.lukeneedham.bar.voice.bike.BikeModeState
 import com.lukeneedham.bar.voice.bike.ChatApp
 import com.lukeneedham.bar.voice.bike.ChatLink
@@ -215,6 +216,29 @@ class BikeModeControllerTest {
         settle()
         assertEquals(listOf(ChatLink(ChatApp.Signal, "+447700900123")), rig.chats.opened)
         assertEquals(listOf(Phrase.OpeningChat), rig.speaker.said)
+    }
+
+    @Test
+    fun aMessageRequestOpensTheChatOfASavedContactByFirstName() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.savedContacts.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.WhatsApp))
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(listOf(ChatLink(ChatApp.WhatsApp, "+447700900123")), rig.chats.opened)
+    }
+
+    @Test
+    fun anAliasWithAChatWinsOverASavedContact() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.savedContacts.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.WhatsApp))
+        rig.settings.value = rig.settings.value.copy(aliasesText = "abdul = Abdul Karim | | signal +15551234567")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(listOf(ChatLink(ChatApp.Signal, "+15551234567")), rig.chats.opened)
     }
 
     @Test

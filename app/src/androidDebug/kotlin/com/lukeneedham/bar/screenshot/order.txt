@@ -9,4 +9,5 @@ NotesPage
 ConversationsPage
 ConversationPage
 NicknamesPage
+ContactsPage
 VoiceTestPage
