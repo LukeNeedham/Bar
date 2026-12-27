@@ -1,5 +1,7 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.songs.MusicKind
+
 import kotlinx.serialization.json.Json
 
 /**
@@ -55,6 +57,9 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         CommandAction.volumeUp -> VoiceCommand.VolumeUp(steps(command, text))
         CommandAction.volumeDown -> VoiceCommand.VolumeDown(steps(command, text))
         CommandAction.playSong -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.PlaySong(it) }
+        CommandAction.playOnlySong -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.PlaySong(it, MusicKind.Song) }
+        CommandAction.playArtist -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.PlaySong(it, MusicKind.Artist) }
+        CommandAction.playAlbum -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.PlaySong(it, MusicKind.Album) }
         CommandAction.navigate -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.Navigate(it) }
         CommandAction.openApp -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.OpenApp(it) }
         CommandAction.sendSignalVoice -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.SendSignalVoice(it) }

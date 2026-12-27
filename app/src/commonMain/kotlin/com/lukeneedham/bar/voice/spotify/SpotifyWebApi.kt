@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.voice.spotify
 
 import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.common.logger.Logger
 import io.ktor.client.HttpClient
@@ -54,10 +55,10 @@ class SpotifyWebApi(
     }
 
     /** Searches [query] once and returns the tracks and artists found, for Bar to rank. Nothing plays. */
-    suspend fun searchSongs(query: String): SongSearch {
+    suspend fun searchSongs(query: String, kind: MusicKind = MusicKind.Any): SongSearch {
         var stage = "getting the access token"
         return try {
-            withTimeoutOrNull(timeoutMs) { search(query) { stage = it } } ?: run {
+            withTimeoutOrNull(timeoutMs) { search(query, kind) { stage = it } } ?: run {
                 Logger.w("Spotify timed out while $stage", tag = "BikeMode")
                 SongSearch.Failed("Timed out after ${timeoutMs / 1000} s while $stage")
             }
@@ -70,13 +71,13 @@ class SpotifyWebApi(
     }
 
     /** [onStage] is told what is waited for, so that a timeout can say where it hung. */
-    private suspend fun search(query: String, onStage: (String) -> Unit): SongSearch {
+    private suspend fun search(query: String, kind: MusicKind, onStage: (String) -> Unit): SongSearch {
         val token = accessToken() ?: return SongSearch.NotConnected
         onStage("waiting for the search answer")
         val response = client.get("$apiUrl/search") {
             header(HttpHeaders.Authorization, "Bearer $token")
             parameter("q", query)
-            parameter("type", "track,artist")
+            parameter("type", searchTypes(kind))
             parameter("limit", searchLimit)
             // No market: "from_token" needs the user-read-private scope, which Bar does not ask for, and the search answered 403 "Insufficient client scope".
             // With the user's own token Spotify uses the country of the account anyway, so what is not available there is still dropped.
@@ -87,6 +88,14 @@ class SpotifyWebApi(
             return SongSearch.Failed("HTTP ${response.status.value} ${response.status.description}")
         }
         return SongSearch.Found(response.body<SpotifySearchDto>().toCandidates())
+    }
+
+    /** The types the search asks for: songs and artists when anything is asked for, and only the one that was named otherwise. */
+    private fun searchTypes(kind: MusicKind) = when (kind) {
+        MusicKind.Any -> "track,artist"
+        MusicKind.Song -> "track"
+        MusicKind.Artist -> "artist"
+        MusicKind.Album -> "album"
     }
 
     /** A token that is still valid, refreshed when it ran out. Null when not connected. */

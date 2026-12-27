@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice
 
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.bike.ConfirmationAnswer
 import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.IntentParser
@@ -248,5 +249,16 @@ class IntentParserTest {
         assertEquals(VoiceCommand.NextTrack, command("please skip please"))
         assertEquals(VoiceCommand.Navigate("home"), command("take me to home please"))
         assertEquals(IntentResult.NoMatch("please"), parser.parse("please"))
+    }
+
+    @Test
+    fun anArtistAnAlbumOrASongOnlyCanBeAskedFor() {
+        assertEquals(VoiceCommand.PlaySong("daft punk", MusicKind.Artist), command("play artist daft punk"))
+        assertEquals(VoiceCommand.PlaySong("daft punk", MusicKind.Artist), command("Play the artist Daft Punk"))
+        assertEquals(VoiceCommand.PlaySong("daft punk", MusicKind.Artist), command("play songs by daft punk"))
+        assertEquals(VoiceCommand.PlaySong("discovery", MusicKind.Album), command("play album Discovery"))
+        assertEquals(VoiceCommand.PlaySong("discovery", MusicKind.Album), command("play the album discovery"))
+        assertEquals(VoiceCommand.PlaySong("one more time", MusicKind.Song), command("play song one more time"))
+        assertEquals(VoiceCommand.PlaySong("one more time", MusicKind.Song), command("play the track one more time"))
     }
 }

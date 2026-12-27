@@ -1,5 +1,7 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.songs.MusicKind
+
 /** What a transcript asks for. */
 sealed interface VoiceCommand {
     data object PauseMusic : VoiceCommand
@@ -12,7 +14,8 @@ sealed interface VoiceCommand {
     data object CurrentTime : VoiceCommand
     data object CurrentDate : VoiceCommand
     data object CurrentWeekday : VoiceCommand
-    data class PlaySong(val query: String) : VoiceCommand
+    /** Plays what [query] names: only a [kind] of music when one was said ("play artist X"), a song or an artist otherwise. */
+    data class PlaySong(val query: String, val kind: MusicKind = MusicKind.Any) : VoiceCommand
     data class Navigate(val destination: String) : VoiceCommand
     data class OpenApp(val appName: String) : VoiceCommand
     data class SendSignalVoice(val contact: String) : VoiceCommand

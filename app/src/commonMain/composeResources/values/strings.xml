@@ -287,6 +287,7 @@
     <string name="voice_test_ranking_not_connected">Spotify is not connected, so the song could not be searched.</string>
     <string name="voice_test_ranking_failed">Spotify could not be reached, so the song could not be searched.</string>
     <string name="voice_test_ranking_reason">Why</string>
+    <string name="voice_test_ranking_album">Album: %1$s</string>
     <string name="voice_test_ranking_score">Explains %1$d%% of the words</string>
     <string name="voice_test_ranking_bonus">Bonus +%1$d%%</string>
     <string name="voice_test_ranking_bonus_in_library">In your library</string>
@@ -359,6 +360,18 @@
     <string name="command_play_song_title">Play a song</string>
 
     <string name="command_play_song_description">Plays what you say in Spotify.</string>
+
+    <string name="command_play_only_song_title">Play a song only</string>
+
+    <string name="command_play_only_song_description">Searches only songs, so an artist or an album of the same name is not played.</string>
+
+    <string name="command_play_artist_title">Play an artist</string>
+
+    <string name="command_play_artist_description">Searches only artists and plays the artist.</string>
+
+    <string name="command_play_album_title">Play an album</string>
+
+    <string name="command_play_album_description">Searches only albums and plays the album.</string>
 
     <string name="command_navigate_title">Navigate</string>
 

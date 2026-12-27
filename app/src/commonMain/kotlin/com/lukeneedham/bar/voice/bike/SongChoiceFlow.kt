@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongMatch
 import com.lukeneedham.bar.voice.songs.SongRanker
@@ -27,9 +28,9 @@ class SongChoiceFlow(
     val hasPending: Boolean get() = options.isNotEmpty()
 
     /** Searches [query] and plays the best match, or asks. The caller has given up the audio focus. */
-    suspend fun play(query: String): PlayResult {
+    suspend fun play(query: String, kind: MusicKind = MusicKind.Any): PlayResult {
         discard()
-        val found = when (val search = music.searchSongs(query)) {
+        val found = when (val search = music.searchSongs(query, kind)) {
             SongSearch.NotConnected -> return PlayResult.NotConnected
             is SongSearch.Failed -> return PlayResult.Failed("The search failed: ${search.reason}")
             is SongSearch.Found -> search

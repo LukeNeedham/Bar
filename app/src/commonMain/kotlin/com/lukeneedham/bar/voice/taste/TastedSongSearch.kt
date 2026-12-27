@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.taste
 
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.QueryRespacer
 import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.bar.voice.spotify.SpotifyWebApi
@@ -28,13 +29,13 @@ class TastedSongSearch(
         query
     }
 
-    suspend fun search(query: String): SongSearch {
-        val result = web.searchSongs(respaced(query))
+    suspend fun search(query: String, kind: MusicKind = MusicKind.Any): SongSearch {
+        val result = web.searchSongs(respaced(query), kind)
         if (result !is SongSearch.Found) return result
         return try {
             val known = taste.current()
             if (known.status != TasteStatus.Ready) return result
-            val library = when (val saved = api.savedAmong(result.candidates.filter { !it.isArtist }.map { it.uri })) {
+            val library = when (val saved = api.savedAmong(result.candidates.filter { !it.isArtist && !it.isAlbum }.map { it.uri })) {
                 is TasteCall.Ok -> saved.value
                 TasteCall.NeedsLogin -> {
                     taste.markNeedsLogin()

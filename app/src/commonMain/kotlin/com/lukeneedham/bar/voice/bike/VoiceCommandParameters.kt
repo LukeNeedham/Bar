@@ -1,12 +1,14 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.songs.MusicKind
+
 /** The filled-in parameters of a [VoiceCommand], as name and value, to show what a transcript became. */
 class VoiceCommandParameters {
 
     fun of(command: VoiceCommand): List<Pair<String, String>> = when (command) {
         is VoiceCommand.VolumeUp -> listOf("steps" to command.steps.toString())
         is VoiceCommand.VolumeDown -> listOf("steps" to command.steps.toString())
-        is VoiceCommand.PlaySong -> listOf("query" to command.query)
+        is VoiceCommand.PlaySong -> listOfNotNull("query" to command.query, command.kind.takeIf { it != MusicKind.Any }?.let { "kind" to it.name.lowercase() })
         is VoiceCommand.Navigate -> listOf("destination" to command.destination)
         is VoiceCommand.OpenApp -> listOf("appName" to command.appName)
         is VoiceCommand.SendSignalVoice -> listOf("contact" to command.contact)

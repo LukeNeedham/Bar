@@ -47,7 +47,7 @@ class SongRanker(
         val known = tasteBonus.known(taste)
         val seen = mutableSetOf<String>()
         return candidates
-            .filter { seen.add(normalizer.words(it.title).joinToString(" ") + "|" + normalizer.words(it.artist).joinToString(" ") + "|" + it.isArtist) }
+            .filter { seen.add(normalizer.words(it.title).joinToString(" ") + "|" + normalizer.words(it.artist).joinToString(" ") + "|" + it.isArtist + "|" + it.isAlbum) }
             .map { candidate ->
                 val score = score(spokenWords, candidate)
                 // Nothing that the text does not explain at all is helped by being a favourite

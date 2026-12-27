@@ -76,7 +76,7 @@ class CommandExecutor(
         is VoiceCommand.PlaySong -> {
             focus.abandon()
             delay(focusSettleMs)
-            when (val result = songs.play(command.query)) {
+            when (val result = songs.play(command.query, command.kind)) {
                 PlayResult.Playing -> ExecutionOutcome.PlayingSong
                 PlayResult.Asked -> ExecutionOutcome.AskedWhichSong
                 PlayResult.NotConnected -> {

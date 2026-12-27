@@ -9,6 +9,7 @@ import android.media.session.PlaybackState
 import android.view.KeyEvent
 import com.lukeneedham.bar.voice.bike.MusicController
 import com.lukeneedham.bar.voice.bike.PlayResult
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.bar.voice.spotify.RemoteResult
@@ -82,7 +83,7 @@ class AndroidMusicController(
     }
 
     /** The search is the one thing that still goes through the Web API: the App Remote has no text search. It also carries the user's own music, for the ranking. */
-    override suspend fun searchSongs(query: String): SongSearch = search.search(query)
+    override suspend fun searchSongs(query: String, kind: MusicKind): SongSearch = search.search(query, kind)
 
     /** Plays through the Spotify App Remote only, which starts the Spotify app when it is not running; there is no other route. */
     override suspend fun play(candidate: SongCandidate): PlayResult = when (val result = remote.play(candidate.uri)) {

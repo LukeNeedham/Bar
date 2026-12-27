@@ -153,6 +153,16 @@ class BikeModeControllerTest {
     }
 
     @Test
+    fun aPlayArtistRequestSearchesOnlyArtists() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("play artist Daft Punk")
+        settle()
+        assertEquals(listOf("search artist daft punk", "play Daft Punk"), rig.music.calls)
+    }
+
+    @Test
     fun whenTwoSongsAreAsCloseItAsksAndPlaysTheOneAnsweredWith() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.music.candidates = listOf(

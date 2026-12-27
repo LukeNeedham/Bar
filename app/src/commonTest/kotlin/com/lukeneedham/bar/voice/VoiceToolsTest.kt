@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice
 
 import com.lukeneedham.bar.voice.bike.SpokenTime
 import com.lukeneedham.bar.voice.bike.VoiceCommand
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.llm.VoiceTools
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +23,9 @@ class VoiceToolsTest {
     @Test
     fun theArgumentsAreReadFromTheJson() {
         assertEquals(VoiceCommand.PlaySong("daft punk"), VoiceTools.toCommand("play_song", """{"query":" daft punk "}"""))
+        assertEquals(VoiceCommand.PlaySong("daft punk", MusicKind.Artist), VoiceTools.toCommand("play_song", """{"query":"daft punk","kind":"artist"}"""))
+        assertEquals(VoiceCommand.PlaySong("discovery", MusicKind.Album), VoiceTools.toCommand("play_song", """{"query":"discovery","kind":"Album"}"""))
+        assertEquals(VoiceCommand.PlaySong("daft punk"), VoiceTools.toCommand("play_song", """{"query":"daft punk","kind":"any"}"""))
         assertEquals(VoiceCommand.Navigate("home"), VoiceTools.toCommand("navigate", """{"destination":"home"}"""))
         assertEquals(VoiceCommand.SetTimer(600), VoiceTools.toCommand("set_timer", """{"seconds":600}"""))
         assertEquals(VoiceCommand.SetTimer(600), VoiceTools.toCommand("set_timer", """{"seconds":"600"}"""))

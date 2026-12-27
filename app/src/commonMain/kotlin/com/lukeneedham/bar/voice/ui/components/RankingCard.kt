@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_album
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_artist
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_asks
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_bonus
@@ -60,6 +61,8 @@ private fun rankingRows(ranking: SongRankingReport): List<TestRow> = when (ranki
         val rows = ranking.ranked.take(5).flatMap { scored ->
             val name = if (scored.candidate.isArtist) {
                 stringResource(Res.string.voice_test_ranking_artist, scored.candidate.title)
+            } else if (scored.candidate.isAlbum) {
+                stringResource(Res.string.voice_test_ranking_album, scored.candidate.spoken)
             } else {
                 scored.candidate.spoken
             }
@@ -129,6 +132,22 @@ private fun PreviewBonus() {
                     SongRanker.Scored(SongCandidate("spotify:track:2", "Odio", "Other Artist"), 0.80),
                 ),
                 match = SongMatch.Unsure(listOf(mine, SongCandidate("spotify:track:2", "Odio", "Other Artist"))),
+            ),
+            isRetrying = false,
+            onRetry = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewAlbums() {
+    val album = SongCandidate("spotify:album:1", "Post Human: Nex Gen", "Bring Me the Horizon", isAlbum = true)
+    AppTheme {
+        RankingCard(
+            ranking = SongRankingReport.Found(
+                ranked = listOf(SongRanker.Scored(album, 0.9), SongRanker.Scored(SongCandidate("spotify:album:2", "Post Human: Survival Horror", "Bring Me the Horizon", isAlbum = true), 0.6)),
+                match = SongMatch.Confident(album),
             ),
             isRetrying = false,
             onRetry = {},

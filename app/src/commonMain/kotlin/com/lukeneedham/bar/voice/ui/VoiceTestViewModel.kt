@@ -11,6 +11,7 @@ import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
 import com.lukeneedham.bar.voice.models.ModelRepository
 import com.lukeneedham.bar.voice.models.ModelResolver
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.SongRankingReport
 import com.lukeneedham.bar.voice.spotify.RemoteResult
 import com.lukeneedham.bar.voice.spotify.SpotifyRemote
@@ -155,7 +156,7 @@ class VoiceTestViewModel(
         _uiState.value = state.copy(isRetryingRanking = true)
         viewModelScope.launch {
             val ranking = try {
-                rankingExplainer.explain(command.query)
+                rankingExplainer.explain(command.query, command.kind)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -287,8 +288,8 @@ class VoiceTestViewModel(
         is ExplicitSpeechResult.Text -> heard(choice, model, result.text)
     }
 
-    private suspend fun rankingOf(query: String): SongRankingReport = try {
-        rankingExplainer.explain(query)
+    private suspend fun rankingOf(query: String, kind: MusicKind): SongRankingReport = try {
+        rankingExplainer.explain(query, kind)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -301,7 +302,7 @@ class VoiceTestViewModel(
         val trace = intentParser.explain(text)
         val command = trace.command
         if (command == null) Logger.w("No command matched: $text", tag = "Voice")
-        val ranking = if (command is VoiceCommand.PlaySong) rankingOf(command.query) else null
+        val ranking = if (command is VoiceCommand.PlaySong) rankingOf(command.query, command.kind) else null
         return VoiceTestOutcome.Heard(choice, model, trace, command?.let { parameters.of(it) }.orEmpty(), ranking)
     }
 

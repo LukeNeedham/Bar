@@ -37,6 +37,12 @@ import com.lukeneedham.bar.generated.resources.command_open_app_title
 import com.lukeneedham.bar.generated.resources.command_pause_description
 import com.lukeneedham.bar.generated.resources.command_pause_title
 import com.lukeneedham.bar.generated.resources.command_play_song_description
+import com.lukeneedham.bar.generated.resources.command_play_album_description
+import com.lukeneedham.bar.generated.resources.command_play_album_title
+import com.lukeneedham.bar.generated.resources.command_play_artist_description
+import com.lukeneedham.bar.generated.resources.command_play_artist_title
+import com.lukeneedham.bar.generated.resources.command_play_only_song_description
+import com.lukeneedham.bar.generated.resources.command_play_only_song_title
 import com.lukeneedham.bar.generated.resources.command_play_song_title
 import com.lukeneedham.bar.generated.resources.command_previous_description
 import com.lukeneedham.bar.generated.resources.command_previous_title
@@ -65,6 +71,9 @@ internal fun CommandAction.titleResource(): StringResource = when (this) {
     CommandAction.volumeUp -> Res.string.command_volume_up_title
     CommandAction.volumeDown -> Res.string.command_volume_down_title
     CommandAction.playSong -> Res.string.command_play_song_title
+    CommandAction.playOnlySong -> Res.string.command_play_only_song_title
+    CommandAction.playArtist -> Res.string.command_play_artist_title
+    CommandAction.playAlbum -> Res.string.command_play_album_title
     CommandAction.navigate -> Res.string.command_navigate_title
     CommandAction.openApp -> Res.string.command_open_app_title
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_title
@@ -93,6 +102,9 @@ internal fun CommandAction.descriptionResource(): StringResource = when (this) {
     CommandAction.volumeUp -> Res.string.command_volume_up_description
     CommandAction.volumeDown -> Res.string.command_volume_down_description
     CommandAction.playSong -> Res.string.command_play_song_description
+    CommandAction.playOnlySong -> Res.string.command_play_only_song_description
+    CommandAction.playArtist -> Res.string.command_play_artist_description
+    CommandAction.playAlbum -> Res.string.command_play_album_description
     CommandAction.navigate -> Res.string.command_navigate_description
     CommandAction.openApp -> Res.string.command_open_app_description
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_description

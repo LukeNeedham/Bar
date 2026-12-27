@@ -23,6 +23,7 @@ import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.bike.SignalSender
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongSearch
@@ -231,8 +232,8 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         /** When set, the search answers with this instead of [candidates]. */
         var searchAnswer: SongSearch? = null
 
-        override suspend fun searchSongs(query: String): SongSearch {
-            calls += "search $query"
+        override suspend fun searchSongs(query: String, kind: MusicKind): SongSearch {
+            calls += if (kind == MusicKind.Any) "search $query" else "search ${kind.name.lowercase()} $query"
             return searchAnswer ?: SongSearch.Found(candidates)
         }
 
