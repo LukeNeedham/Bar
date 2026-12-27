@@ -45,11 +45,14 @@ internal fun AppsPageContent(
     onBack: () -> Unit,
     startSearching: Boolean = false,
     startQuery: String = "",
+    startFilter: AppVisibilityFilter = AppVisibilityFilter.All,
 ) {
     val theme = AppTheme.current
     var isSearching by remember { mutableStateOf(startSearching) }
     var query by remember { mutableStateOf(startQuery) }
-    val shown = state.apps.filter { AppSearchMatch.matches(it, query) }
+    var filter by remember { mutableStateOf(startFilter) }
+    // The filter only counts while searching
+    val shown = state.apps.filter { if (isSearching) AppSearchMatch.matches(it, query, filter) else true }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -84,10 +87,12 @@ internal fun AppsPageContent(
                     description = stringResource(Res.string.apps_search_close),
                     onClick = {
                         query = ""
+                        filter = AppVisibilityFilter.All
                         isSearching = false
                     },
                 )
             }
+            VisibilityFilterRow(selected = filter, onSelect = { filter = it })
         }
         BasicText(
             text = stringResource(Res.string.apps_help),
@@ -164,6 +169,26 @@ private fun PreviewNoMatch() {
             onBack = {},
             startSearching = true,
             startQuery = "zzz",
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewFilterHidden() {
+    AppTheme {
+        AppsPageContent(
+            state = AppsUiState(
+                apps = listOf(
+                    AppItem("maps", "Maps", null, "nav, directions"),
+                    AppItem("music", "Music", null, "tunes", isHidden = true),
+                ),
+            ),
+            onOpenApp = {},
+            onShownChange = { _, _ -> },
+            onBack = {},
+            startSearching = true,
+            startFilter = AppVisibilityFilter.Hidden,
         )
     }
 }

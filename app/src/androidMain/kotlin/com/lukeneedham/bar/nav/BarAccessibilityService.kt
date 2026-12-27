@@ -95,7 +95,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
     private var pendingPackage: String? = null
     private var pendingUntil = 0L
 
-    private val forceStopper = ForceStopper(this)
     private var menuView: ComposeWindowView? = null
     private val lockScreen = LockScreenWatcher(this) { isLocked -> applyVisibility(isLocked) }
     private val packageChanges = PackageChangeWatcher(this) { reloadSearch() }
@@ -349,19 +348,6 @@ class BarAccessibilityService : AccessibilityService(), KoinComponent {
             onAppSettings = {
                 closeMenu()
                 openAppSettings(app)
-            }
-            onForceStop = {
-                closeMenu()
-                forceStopper.forceStop(app.packageName)
-            }
-            onUninstall = {
-                closeMenu()
-                runCatching {
-                    startActivity(
-                        Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                }.onFailure { Logger.w("could not uninstall ${app.packageName}", it) }
             }
         }
         val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, screenHeight(wm) - barHeight).apply {

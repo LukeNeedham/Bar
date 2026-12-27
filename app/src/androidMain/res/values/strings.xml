@@ -18,7 +18,5 @@
     <string name="nav_app_open">Open</string>
     <string name="nav_app_info">App info</string>
     <string name="nav_app_settings">App settings</string>
-    <string name="nav_app_force_stop">Force stop</string>
-    <string name="nav_app_uninstall">Uninstall</string>
     <string name="nav_call">Return to call</string>
 </resources>

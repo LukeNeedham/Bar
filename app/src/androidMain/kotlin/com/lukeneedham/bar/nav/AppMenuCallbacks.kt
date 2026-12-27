@@ -5,6 +5,4 @@ class AppMenuCallbacks(
     val onOpen: () -> Unit = {},
     val onAppInfo: () -> Unit = {},
     val onAppSettings: () -> Unit = {},
-    val onForceStop: () -> Unit = {},
-    val onUninstall: () -> Unit = {},
 )

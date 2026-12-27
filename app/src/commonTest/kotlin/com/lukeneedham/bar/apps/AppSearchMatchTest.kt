@@ -28,4 +28,15 @@ class AppSearchMatchTest {
     fun doesNotMatchOtherText() {
         assertFalse(AppSearchMatch.matches(maps, "mail"))
     }
+
+    @Test
+    fun filterKeepsOnlyShownOrOnlyHiddenApps() {
+        val hidden = AppItem("music", "Music", null, "", isHidden = true)
+        assertTrue(AppSearchMatch.matches(maps, "", AppVisibilityFilter.Shown))
+        assertFalse(AppSearchMatch.matches(hidden, "", AppVisibilityFilter.Shown))
+        assertTrue(AppSearchMatch.matches(hidden, "", AppVisibilityFilter.Hidden))
+        assertFalse(AppSearchMatch.matches(maps, "", AppVisibilityFilter.Hidden))
+        assertTrue(AppSearchMatch.matches(hidden, "mus", AppVisibilityFilter.Hidden))
+        assertFalse(AppSearchMatch.matches(hidden, "maps", AppVisibilityFilter.Hidden))
+    }
 }
