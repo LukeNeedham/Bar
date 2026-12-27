@@ -4,6 +4,10 @@ import com.lukeneedham.bar.voice.bike.BikeSettings
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.SpeechHints
+import com.lukeneedham.bar.voice.taste.FakeTasteSource
+import com.lukeneedham.bar.voice.taste.MusicTaste
+import com.lukeneedham.bar.voice.taste.TasteStatus
+import com.lukeneedham.bar.voice.taste.TasteTrack
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -61,6 +65,33 @@ class SpeechHintsTest {
         val apps = BikeModeTestRig.FakeWishlistApps(apps = null)
         val subject = SpeechHints(BikeModeTestRig.FakeSettings(), BikeModeTestRig.FakeNicknames(), backgroundScope, book, apps)
         assertEquals(listOf("Genie", "Clanker", "Hey", "Hi", "timer"), subject.refresh())
+    }
+
+    private val music = MusicTaste(
+        topArtists = listOf("Romeo Santos", "Rosalía"),
+        topTracks = listOf(TasteTrack("spotify:track:1", "Odio", "Romeo Santos")),
+        status = TasteStatus.Ready,
+    )
+
+    @Test
+    fun theNamesOfTheUsersMusicComeAfterTheGreetingsAndBeforeTheOtherCommandWords() = runTest {
+        val subject = SpeechHints(BikeModeTestRig.FakeSettings(), BikeModeTestRig.FakeNicknames(), backgroundScope, book, taste = FakeTasteSource(music))
+        assertEquals(listOf("Genie", "Clanker", "Hey", "Hi", "Romeo Santos", "Odio", "Rosalía", "timer"), subject.refresh())
+    }
+
+    @Test
+    fun noMusicNamesWhenThePermissionIsMissing() = runTest {
+        val source = FakeTasteSource(music.copy(status = TasteStatus.NeedsLogin))
+        val subject = SpeechHints(BikeModeTestRig.FakeSettings(), BikeModeTestRig.FakeNicknames(), backgroundScope, book, taste = source)
+        assertEquals(listOf("Genie", "Clanker", "Hey", "Hi", "timer"), subject.refresh())
+    }
+
+    @Test
+    fun theMusicIsFetchedInTheBackgroundWhenTheHintsAreRefreshed() = runTest {
+        val source = FakeTasteSource(music)
+        SpeechHints(BikeModeTestRig.FakeSettings(), BikeModeTestRig.FakeNicknames(), backgroundScope, book, taste = source)
+        settle()
+        assertEquals(1, source.staleRefreshes)
     }
 
     @Test

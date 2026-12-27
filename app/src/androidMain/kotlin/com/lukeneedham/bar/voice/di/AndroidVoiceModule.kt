@@ -53,6 +53,10 @@ import com.lukeneedham.bar.voice.platform.DataStoreSettingsRepository
 import com.lukeneedham.bar.voice.models.LegacySettingsSource
 import com.lukeneedham.bar.voice.models.ModelRepository
 import com.lukeneedham.bar.voice.platform.DataStoreSpotifyAuthStore
+import com.lukeneedham.bar.voice.platform.DataStoreTasteStore
+import com.lukeneedham.bar.voice.spotify.SpotifyTasteApi
+import com.lukeneedham.bar.voice.taste.TasteApi
+import com.lukeneedham.bar.voice.taste.TasteStore
 import com.lukeneedham.bar.voice.platform.ListeningCue
 import com.lukeneedham.bar.voice.platform.ListeningRecordingCue
 import com.lukeneedham.bar.voice.platform.SignalHandoff
@@ -134,6 +138,8 @@ object AndroidVoiceModule {
         single { SpotifyWebApiFactory.create(get(), get(), get()) }
         single { AndroidSpotifyAccount(androidContext(), get(), get()) }
         single<SpotifyAccount> { get<AndroidSpotifyAccount>() }
+        single<TasteStore> { DataStoreTasteStore(androidContext()) }
+        single<TasteApi> { SpotifyTasteApi(get(), get()) }
         single<MusicController> { AndroidMusicController(androidContext(), get(), get()) }
         single<AppLauncher> { AndroidAppLauncher(androidContext()) }
         single<WishlistLauncher> { AndroidWishlistLauncher(androidContext()) }

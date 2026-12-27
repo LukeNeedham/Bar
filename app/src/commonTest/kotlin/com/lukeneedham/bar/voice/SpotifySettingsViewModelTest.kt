@@ -3,6 +3,7 @@ package com.lukeneedham.bar.voice
 import com.lukeneedham.bar.voice.spotify.RemoteResult
 import com.lukeneedham.bar.voice.spotify.SpotifyAccount
 import com.lukeneedham.bar.voice.spotify.SpotifyRemote
+import com.lukeneedham.bar.voice.taste.FakeTasteSource
 import com.lukeneedham.bar.voice.ui.SpotifyProbePhase
 import com.lukeneedham.bar.voice.ui.SpotifySettingsViewModel
 import kotlin.test.AfterTest
@@ -56,7 +57,7 @@ class SpotifySettingsViewModelTest {
 
     private fun TestScope.viewModel(remote: FakeRemote = FakeRemote(), account: FakeAccount = FakeAccount()): Pair<SpotifySettingsViewModel, BikeModeTestRig> {
         val rig = BikeModeTestRig(backgroundScope)
-        return SpotifySettingsViewModel(rig.settings, account, remote) to rig
+        return SpotifySettingsViewModel(rig.settings, account, remote, FakeTasteSource()) to rig
     }
 
     @Test

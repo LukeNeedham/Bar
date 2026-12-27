@@ -33,3 +33,13 @@ data class SpotifyItemDto(
 data class SpotifyArtistDto(
     val name: String? = null,
 )
+
+@Serializable
+data class SpotifyPlayHistoryDto(
+    val items: List<SpotifyPlayedDto?>? = null,
+)
+
+@Serializable
+data class SpotifyPlayedDto(
+    val track: SpotifyItemDto? = null,
+)

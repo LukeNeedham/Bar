@@ -80,6 +80,16 @@
 
     <string name="settings_spotify_connected">Spotify is connected.</string>
 
+    <string name="settings_spotify_music_title">Your music</string>
+
+    <string name="settings_spotify_music_help">Bar reads your top artists and songs, what you played lately and which songs are in your library, about once a day. It uses them to prefer your own music when two songs match equally, and to tell the speech service which names to expect (names only, a short list, when it listens for a command). This needs extra Spotify permissions, so you log in once more.</string>
+
+    <string name="settings_spotify_music_ready">Your music is known to Bar.</string>
+
+    <string name="settings_spotify_music_needs_login">Spotify has not given Bar the permission to read your music yet. Playing songs still works. Log in again to use your music.</string>
+
+    <string name="settings_spotify_music_login_again">Log in to Spotify again</string>
+
     <string name="settings_aliases">Names and places</string>
 
     <string name="settings_aliases_help">One per line: spoken names, Signal contact, address. For example: judith, judy = Judith Smith | 1 Example Road, Town</string>
@@ -264,6 +274,11 @@
     <string name="voice_test_ranking_failed">Spotify could not be reached, so the song could not be searched.</string>
     <string name="voice_test_ranking_reason">Why</string>
     <string name="voice_test_ranking_score">Explains %1$d%% of the words</string>
+    <string name="voice_test_ranking_bonus">Bonus +%1$d%%</string>
+    <string name="voice_test_ranking_bonus_in_library">In your library</string>
+    <string name="voice_test_ranking_bonus_recent">Played by you lately</string>
+    <string name="voice_test_ranking_bonus_top_track">One of your top songs</string>
+    <string name="voice_test_ranking_bonus_top_artist">Artist in your top artists</string>
     <string name="voice_test_ranking_artist">%1$s (artist)</string>
     <string name="voice_test_ranking_plays">It would play: %1$s</string>
     <string name="voice_test_ranking_asks">It would ask: Did you mean %1$s, or %2$s?</string>

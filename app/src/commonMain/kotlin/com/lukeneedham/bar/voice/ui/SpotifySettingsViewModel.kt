@@ -6,6 +6,9 @@ import com.lukeneedham.bar.voice.bike.SettingsRepository
 import com.lukeneedham.bar.voice.spotify.RemoteResult
 import com.lukeneedham.bar.voice.spotify.SpotifyAccount
 import com.lukeneedham.bar.voice.spotify.SpotifyRemote
+import com.lukeneedham.bar.voice.taste.TasteSource
+import com.lukeneedham.bar.voice.taste.TasteStatus
+import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +22,7 @@ class SpotifySettingsViewModel(
     private val settings: SettingsRepository,
     private val account: SpotifyAccount,
     private val remote: SpotifyRemote,
+    private val taste: TasteSource,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SpotifySettingsUiState())
@@ -37,6 +41,19 @@ class SpotifySettingsViewModel(
         viewModelScope.launch {
             val connected = account.isConnected()
             _uiState.update { it.copy(isConnected = connected) }
+            if (!connected) return@launch
+            // Back from the browser after a login: look at the user's music again when it was missing, in the background of this page only
+            if (taste.current().status != TasteStatus.Ready) {
+                try {
+                    taste.refresh()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.e("Could not fetch the user's music", e, tag = "Taste")
+                }
+            }
+            val music = taste.current().status
+            _uiState.update { it.copy(music = music) }
         }
     }
 

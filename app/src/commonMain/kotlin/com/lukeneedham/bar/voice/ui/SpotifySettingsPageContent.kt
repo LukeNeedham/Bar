@@ -19,6 +19,8 @@ import com.lukeneedham.bar.voice.spotify.RemoteResult
 import com.lukeneedham.bar.voice.ui.components.PageTitleBar
 import com.lukeneedham.bar.voice.ui.components.SpotifyAccountSection
 import com.lukeneedham.bar.voice.ui.components.SpotifyAllowSection
+import com.lukeneedham.bar.voice.ui.components.SpotifyMusicSection
+import com.lukeneedham.bar.voice.taste.TasteStatus
 import org.jetbrains.compose.resources.stringResource
 
 /** All of the page's UI. `internal`: the screenshots of the app use it too. */
@@ -43,6 +45,7 @@ internal fun SpotifySettingsPageContent(
     ) {
         PageTitleBar(title = stringResource(Res.string.settings_spotify_title), onBack = onBack)
         SpotifyAccountSection(clientId = state.clientId, isConnected = state.isConnected, onClientIdChange = onClientIdChange, onConnect = onConnect)
+        if (state.isConnected) SpotifyMusicSection(status = state.music, onLogInAgain = onConnect)
         SpotifyAllowSection(state = state.remote, onAllowNow = onAllowNow, onAllowLater = onAllowLater)
     }
 }
@@ -56,13 +59,29 @@ private fun Preview() {
     }
 }
 
+/** Logged in before Bar asked to read the user's music: the permissions are missing. */
+@Preview
+@Composable
+private fun PreviewMusicNeedsLogin() {
+    AppTheme {
+        SpotifySettingsPageContent(
+            state = SpotifySettingsUiState(clientId = "0bfbf60776414d39b0d95247d2c5dd10", isConnected = true, music = TasteStatus.NeedsLogin),
+            onClientIdChange = {},
+            onConnect = {},
+            onAllowNow = {},
+            onAllowLater = {},
+            onBack = {},
+        )
+    }
+}
+
 /** Everything set up. */
 @Preview
 @Composable
 private fun PreviewDone() {
     AppTheme {
         SpotifySettingsPageContent(
-            state = SpotifySettingsUiState(clientId = "0bfbf60776414d39b0d95247d2c5dd10", isConnected = true, remote = SpotifyProbeUiState(result = RemoteResult.Connected(640))),
+            state = SpotifySettingsUiState(clientId = "0bfbf60776414d39b0d95247d2c5dd10", isConnected = true, music = TasteStatus.Ready, remote = SpotifyProbeUiState(result = RemoteResult.Connected(640))),
             onClientIdChange = {},
             onConnect = {},
             onAllowNow = {},

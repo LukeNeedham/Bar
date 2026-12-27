@@ -20,6 +20,10 @@ import com.lukeneedham.bar.voice.bike.SongChoiceParser
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.TitleNormalizer
+import com.lukeneedham.bar.voice.taste.TasteAge
+import com.lukeneedham.bar.voice.taste.TasteRepository
+import com.lukeneedham.bar.voice.taste.TasteSource
+import com.lukeneedham.bar.voice.taste.TastedSongSearch
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
@@ -68,7 +72,10 @@ object VoiceKoinModules {
 
     private val voice = module {
         single { IntentParser() }
-        single { SpeechHints(get(), get(), get(), wishlistApps = get()) }
+        single { SpeechHints(get(), get(), get(), wishlistApps = get(), taste = get()) }
+        single { TasteAge() }
+        single<TasteSource> { TasteRepository(get(), get(), get()) }
+        singleOf(::TastedSongSearch)
         singleOf(::ConfirmationParser)
         singleOf(::ContactResolver)
         single<CurrentTime> { SystemCurrentTime() }

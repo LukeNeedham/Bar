@@ -80,6 +80,7 @@ class SpotifyWebApi(
             parameter("limit", searchLimit)
             // No market: "from_token" needs the user-read-private scope, which Bar does not ask for, and the search answered 403 "Insufficient client scope".
             // With the user's own token Spotify uses the country of the account anyway, so what is not available there is still dropped.
+            // Do not put it back (nor ask for user-read-private) without a reason.
         }
         if (!response.status.isSuccess()) {
             Logger.w("Spotify search answered ${response.status}", tag = "BikeMode")
@@ -89,7 +90,7 @@ class SpotifyWebApi(
     }
 
     /** A token that is still valid, refreshed when it ran out. Null when not connected. */
-    private suspend fun accessToken(): String? {
+    suspend fun accessToken(): String? {
         val auth = store.load()
         if (auth.refreshToken.isBlank()) return null
         if (auth.accessToken.isNotBlank() && now() < auth.expiresAtMs - marginMs) return auth.accessToken
@@ -124,7 +125,8 @@ class SpotifyWebApi(
     companion object {
         const val redirectUri = "bikemode://spotify"
         const val authorizeUrl = "https://accounts.spotify.com/authorize"
-        const val scopes = "user-modify-playback-state user-read-playback-state"
+        /** The last three are for the user's own music (top artists and tracks, recently played, the library): see [com.lukeneedham.bar.voice.taste.TasteRepository]. */
+        const val scopes = "user-modify-playback-state user-read-playback-state user-top-read user-read-recently-played user-library-read"
         private const val tokenUrl = "https://accounts.spotify.com/api/token"
         private const val apiUrl = "https://api.spotify.com/v1"
         private const val timeoutMs = 10000L

@@ -12,8 +12,8 @@ class SongRankingExplainer(
         SongSearch.NotConnected -> SongRankingReport.NotConnected
         is SongSearch.Failed -> SongRankingReport.Failed(search.reason)
         is SongSearch.Found -> SongRankingReport.Found(
-            ranked = ranker.rank(query, search.candidates),
-            match = ranker.match(query, search.candidates),
+            ranked = ranker.rank(query, search.candidates, search.taste),
+            match = ranker.match(query, search.candidates, search.taste),
         )
     }
 }

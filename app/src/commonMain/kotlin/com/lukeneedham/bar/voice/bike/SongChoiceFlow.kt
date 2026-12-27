@@ -29,12 +29,13 @@ class SongChoiceFlow(
     /** Searches [query] and plays the best match, or asks. The caller has given up the audio focus. */
     suspend fun play(query: String): PlayResult {
         discard()
-        val candidates = when (val search = music.searchSongs(query)) {
+        val found = when (val search = music.searchSongs(query)) {
             SongSearch.NotConnected -> return PlayResult.NotConnected
             is SongSearch.Failed -> return PlayResult.Failed("The search failed: ${search.reason}")
-            is SongSearch.Found -> search.candidates
+            is SongSearch.Found -> search
         }
-        return when (val match = ranker.match(query, candidates)) {
+        val candidates = found.candidates
+        return when (val match = ranker.match(query, candidates, found.taste)) {
             is SongMatch.Confident -> {
                 Logger.i("Searched: $query. Plays: ${match.candidate.spoken}", tag = "BikeMode")
                 music.play(match.candidate)
