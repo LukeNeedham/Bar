@@ -18,6 +18,6 @@ private fun SpotifySettingsPageScreenshot() {
         remote = SpotifyProbeUiState(result = RemoteResult.Connected(640)),
     )
     AppTheme {
-        SpotifySettingsPageContent(state = state, onClientIdChange = {}, onConnect = {}, onAllowNow = {}, onAllowLater = {}, onBack = {})
+        SpotifySettingsPageContent(state = state, onClientIdChange = {}, onConnect = {}, onAllowNow = {}, onAllowLater = {}, onOpenMusic = {}, onBack = {})
     }
 }

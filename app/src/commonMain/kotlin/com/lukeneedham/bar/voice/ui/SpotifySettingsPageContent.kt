@@ -31,6 +31,7 @@ internal fun SpotifySettingsPageContent(
     onConnect: () -> Unit,
     onAllowNow: () -> Unit,
     onAllowLater: () -> Unit,
+    onOpenMusic: () -> Unit,
     onBack: () -> Unit,
 ) {
     val theme = AppTheme.current
@@ -45,7 +46,7 @@ internal fun SpotifySettingsPageContent(
     ) {
         PageTitleBar(title = stringResource(Res.string.settings_spotify_title), onBack = onBack)
         SpotifyAccountSection(clientId = state.clientId, isConnected = state.isConnected, onClientIdChange = onClientIdChange, onConnect = onConnect)
-        if (state.isConnected) SpotifyMusicSection(status = state.music, onLogInAgain = onConnect)
+        if (state.isConnected) SpotifyMusicSection(status = state.music, onLogInAgain = onConnect, onOpenMusic = onOpenMusic)
         SpotifyAllowSection(state = state.remote, onAllowNow = onAllowNow, onAllowLater = onAllowLater)
     }
 }
@@ -55,7 +56,7 @@ internal fun SpotifySettingsPageContent(
 @Composable
 private fun Preview() {
     AppTheme {
-        SpotifySettingsPageContent(state = SpotifySettingsUiState(), onClientIdChange = {}, onConnect = {}, onAllowNow = {}, onAllowLater = {}, onBack = {})
+        SpotifySettingsPageContent(state = SpotifySettingsUiState(), onClientIdChange = {}, onConnect = {}, onAllowNow = {}, onAllowLater = {}, onOpenMusic = {}, onBack = {})
     }
 }
 
@@ -70,6 +71,7 @@ private fun PreviewMusicNeedsLogin() {
             onConnect = {},
             onAllowNow = {},
             onAllowLater = {},
+            onOpenMusic = {},
             onBack = {},
         )
     }
@@ -86,6 +88,7 @@ private fun PreviewDone() {
             onConnect = {},
             onAllowNow = {},
             onAllowLater = {},
+            onOpenMusic = {},
             onBack = {},
         )
     }

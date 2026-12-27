@@ -84,9 +84,23 @@
 
     <string name="settings_spotify_music_help">Bar reads your top artists and songs, what you played lately and which songs are in your library, about once a day. It uses them to prefer your own music when two songs match equally, and to tell the speech service which names to expect (names only, a short list, when it listens for a command). This needs extra Spotify permissions, so you log in once more.</string>
 
+    <string name="settings_spotify_music_show">See your music</string>
+
     <string name="settings_spotify_music_ready">Your music is known to Bar.</string>
 
     <string name="settings_spotify_music_needs_login">Spotify has not given Bar the permission to read your music yet. Playing songs still works. Log in again to use your music.</string>
+
+    <string name="music_taste_title">Your music</string>
+    <string name="music_taste_empty">Bar has not fetched your music yet. Connect Spotify and log in, then fetch it below.</string>
+    <string name="music_taste_needs_login">Spotify has not given Bar the permission to read your music. Log in to Spotify again on the Spotify page. What is below is from before.</string>
+    <string name="music_taste_updated">Fetched %1$d hours ago</string>
+    <string name="music_taste_top_artists">Top artists</string>
+    <string name="music_taste_top_tracks">Top songs</string>
+    <string name="music_taste_recent">Played lately</string>
+    <string name="music_taste_hints">Music names sent to the speech service with a command</string>
+    <string name="music_taste_none">Nothing yet</string>
+    <string name="music_taste_refresh">Fetch again</string>
+    <string name="music_taste_refreshing">Fetching…</string>
 
     <string name="settings_spotify_music_login_again">Log in to Spotify again</string>
 

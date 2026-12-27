@@ -21,6 +21,7 @@ import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.TitleNormalizer
 import com.lukeneedham.bar.voice.taste.TasteAge
+import com.lukeneedham.bar.voice.taste.TasteHintChooser
 import com.lukeneedham.bar.voice.taste.TasteRepository
 import com.lukeneedham.bar.voice.taste.TasteSource
 import com.lukeneedham.bar.voice.taste.TastedSongSearch
@@ -42,6 +43,7 @@ import com.lukeneedham.bar.voice.ui.BikeModeViewModel
 import com.lukeneedham.bar.voice.ui.CommandsViewModel
 import com.lukeneedham.bar.voice.ui.ConversationViewModel
 import com.lukeneedham.bar.voice.ui.ConversationsViewModel
+import com.lukeneedham.bar.voice.ui.MusicTasteViewModel
 import com.lukeneedham.bar.voice.ui.NotesViewModel
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
@@ -74,6 +76,7 @@ object VoiceKoinModules {
         single { IntentParser() }
         single { SpeechHints(get(), get(), get(), wishlistApps = get(), taste = get()) }
         single { TasteAge() }
+        singleOf(::TasteHintChooser)
         single<TasteSource> { TasteRepository(get(), get(), get()) }
         singleOf(::TastedSongSearch)
         singleOf(::ConfirmationParser)
@@ -148,6 +151,7 @@ object VoiceKoinModules {
     private val pages = module {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::SpotifySettingsViewModel)
+        viewModelOf(::MusicTasteViewModel)
         viewModelOf(::ModelsViewModel)
         viewModel { params -> AccountViewModel(params.getOrNull(), get()) }
         viewModel { params -> ModelViewModel(params.get<String>(), get(), get(named(KoinQualifier.uncachedSynthesizer)), get()) }
