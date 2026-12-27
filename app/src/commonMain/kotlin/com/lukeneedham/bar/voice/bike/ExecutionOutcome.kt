@@ -27,6 +27,9 @@ sealed interface ExecutionOutcome {
     /** The messaging app did not open the chat (it is not installed). */
     data object ChatFailed : ExecutionOutcome
 
+    /** The messaging app did not start the call: it is not installed, or the phone has no account of the person in it. */
+    data object CallFailed : ExecutionOutcome
+
     data object NoteFailed : ExecutionOutcome
 
     /** The wishlist item was started but not given: its words come in the next listening, which a test does not do. Nothing was added. */

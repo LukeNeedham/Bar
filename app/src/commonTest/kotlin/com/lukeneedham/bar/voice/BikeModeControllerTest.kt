@@ -242,6 +242,42 @@ class BikeModeControllerTest {
     }
 
     @Test
+    fun aCallRequestCallsInTheAppSetForThePerson() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.savedContacts.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.WhatsApp))
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("call Abdul")
+        settle()
+        assertEquals(listOf(ChatLink(ChatApp.WhatsApp, "+447700900123")), rig.chats.called)
+        assertEquals(emptyList(), rig.chats.opened)
+        assertEquals(listOf(Phrase.CallingContact), rig.speaker.said)
+    }
+
+    @Test
+    fun aCallRequestSaysSoWhenTheCallCannotStart() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.savedContacts.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.Signal))
+        rig.chats.callWorks = false
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("call Abdul")
+        settle()
+        assertEquals(listOf(Phrase.CallFailed), rig.speaker.said)
+    }
+
+    @Test
+    fun aCallRequestForSomeoneWithoutAChatSaysSo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("call Abdul")
+        settle()
+        assertEquals(emptyList(), rig.chats.called)
+        assertEquals(listOf(Phrase.NoChat), rig.speaker.said)
+    }
+
+    @Test
     fun aMessageRequestForSomeoneWithoutAChatSaysSo() = runTest {
         val rig = BikeModeTestRig(backgroundScope)
         rig.controller.enter()

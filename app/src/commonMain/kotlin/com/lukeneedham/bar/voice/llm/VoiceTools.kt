@@ -39,6 +39,11 @@ object VoiceTools {
         Tool("open_app", "Open an app on the phone.", listOf(Parameter("app", "string", "The name of the app, as said."))),
         Tool("send_signal_voice", "Record a voice message and send it to a contact on Signal.", listOf(Parameter("contact", "string", "The contact, as said."))),
         Tool(
+            "call_contact",
+            "Start a voice call with a person in the messaging app (Signal or WhatsApp) that they are always called in.",
+            listOf(Parameter("contact", "string", "The person, as said.")),
+        ),
+        Tool(
             "message_contact",
             "Open the chat with a person in the messaging app (Signal or WhatsApp) that they are always messaged in, to write to them.",
             listOf(Parameter("contact", "string", "The person, as said.")),
@@ -113,6 +118,7 @@ object VoiceTools {
             "navigate" -> text("destination")?.let { VoiceCommand.Navigate(it) }
             "open_app" -> text("app")?.let { VoiceCommand.OpenApp(it) }
             "send_signal_voice" -> text("contact")?.let { VoiceCommand.SendSignalVoice(it) }
+            "call_contact" -> text("contact")?.let { VoiceCommand.CallContact(it) }
             "message_contact" -> text("contact")?.let { VoiceCommand.MessageContact(it) }
             "make_note" -> text("text")?.let { VoiceCommand.MakeNote(it) }
             "add_wishlist_item" -> text("app")?.let { VoiceCommand.AddWishlistItem(it, text("text")) }

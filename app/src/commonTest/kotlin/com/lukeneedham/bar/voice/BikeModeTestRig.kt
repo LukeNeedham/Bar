@@ -275,10 +275,17 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
 
     class FakeChatLauncher : ChatLauncher {
         val opened = mutableListOf<ChatLink>()
+        val called = mutableListOf<ChatLink>()
         var works = true
+        var callWorks = true
         override fun open(link: ChatLink): Boolean {
             opened += link
             return works
+        }
+
+        override fun call(link: ChatLink): Boolean {
+            called += link
+            return callWorks
         }
     }
 

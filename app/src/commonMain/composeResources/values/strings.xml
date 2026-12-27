@@ -23,7 +23,9 @@
     <string name="speak_navigation_failed">I could not open Google Maps.</string>
     <string name="speak_opening_app">Opening %1$s.</string>
     <string name="speak_opening_chat">Opening the chat with %1$s.</string>
-    <string name="speak_no_chat">I have no chat set up for %1$s. Add it to Names and places in the settings.</string>
+    <string name="speak_no_chat">I have no Signal or WhatsApp set up for %1$s. Add them on the Contacts page in the settings.</string>
+    <string name="speak_calling_contact">Calling %1$s.</string>
+    <string name="speak_call_failed">I could not start the call with %1$s.</string>
     <string name="speak_chat_failed">I could not open %1$s.</string>
     <string name="speak_app_not_found">I could not find an app called %1$s.</string>
     <string name="speak_spotify_not_connected">Spotify is not connected. Connect it in the Spotify settings.</string>
@@ -222,7 +224,8 @@
     <string name="voice_test_outcome_play_failed">The song could not be played: %1$s</string>
     <string name="voice_test_outcome_clock_failed">The clock app did not do it.</string>
     <string name="voice_test_outcome_navigation_failed">Navigation could not be started.</string>
-    <string name="voice_test_outcome_no_chat">That name has no app and phone number in Names and places.</string>
+    <string name="voice_test_outcome_no_chat">That name has no Signal or WhatsApp set up on the Contacts page or in Names and places.</string>
+    <string name="voice_test_outcome_call_failed">The messaging app did not start the call: it is not installed, the contacts permission is off, or the phone does not know the person in it.</string>
     <string name="voice_test_outcome_chat_failed">The messaging app did not open the chat.</string>
     <string name="voice_test_outcome_app_not_found">No app with that name was found.</string>
     <string name="voice_test_outcome_note_failed">The note could not be saved.</string>
@@ -344,6 +347,8 @@
 
     <string name="command_open_app_description">Opens an installed app by name, like open Spotify.</string>
 
+    <string name="command_call_contact_title">Call someone</string>
+    <string name="command_call_contact_description">Starts a voice call with a person in the messaging app (Signal or WhatsApp) set for them, like call Abdul.</string>
     <string name="command_message_contact_title">Message someone</string>
     <string name="command_message_contact_description">Opens the chat with a person in the messaging app (Signal or WhatsApp) set for them, like message Abdul.</string>
     <string name="command_send_signal_voice_title">Signal voice message</string>
@@ -388,7 +393,7 @@
     <string name="nicknames_back">Back</string>
     <string name="settings_contacts_open">Contacts</string>
     <string name="contacts_title">Contacts</string>
-    <string name="contacts_help">The people that saying message and their name opens a chat with, in Signal or WhatsApp. Add one from the phone's contacts: Bar keeps their name, phone number and photo.</string>
+    <string name="contacts_help">The people that saying message or call and their name opens a chat or a call with, in Signal or WhatsApp. Add one from the phone's contacts: Bar keeps their name, phone number and photo.</string>
     <string name="contacts_empty">No contacts yet.</string>
     <string name="contacts_add">Add a contact</string>
     <string name="contacts_back">Back</string>

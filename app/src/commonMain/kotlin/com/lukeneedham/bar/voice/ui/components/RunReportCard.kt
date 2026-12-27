@@ -17,6 +17,7 @@ import com.lukeneedham.bar.generated.resources.voice_test_outcome_asked
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_clock_failed
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_done
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_navigation_failed
+import com.lukeneedham.bar.generated.resources.voice_test_outcome_call_failed
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_chat_failed
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_no_chat
 import com.lukeneedham.bar.generated.resources.voice_test_outcome_note_failed
@@ -54,6 +55,7 @@ private fun outcomeText(outcome: ExecutionOutcome): String = when (outcome) {
     ExecutionOutcome.ClockFailed -> stringResource(Res.string.voice_test_outcome_clock_failed)
     ExecutionOutcome.NavigationFailed -> stringResource(Res.string.voice_test_outcome_navigation_failed)
     ExecutionOutcome.AppNotFound -> stringResource(Res.string.voice_test_outcome_app_not_found)
+    ExecutionOutcome.CallFailed -> stringResource(Res.string.voice_test_outcome_call_failed)
     ExecutionOutcome.NoChat -> stringResource(Res.string.voice_test_outcome_no_chat)
     ExecutionOutcome.ChatFailed -> stringResource(Res.string.voice_test_outcome_chat_failed)
     ExecutionOutcome.NoteFailed -> stringResource(Res.string.voice_test_outcome_note_failed)

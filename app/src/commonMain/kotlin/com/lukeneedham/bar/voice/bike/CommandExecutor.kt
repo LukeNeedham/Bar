@@ -184,6 +184,7 @@ class CommandExecutor(
         is VoiceCommand.Navigate -> navigate(command.destination)
         is VoiceCommand.OpenApp -> openApp(command.appName)
         is VoiceCommand.MessageContact -> messageContact(command.contact)
+        is VoiceCommand.CallContact -> callContact(command.contact)
         is VoiceCommand.AskLlm -> execute(resolve(command))
         VoiceCommand.NewConversation -> {
             endConversation()
@@ -258,6 +259,24 @@ class CommandExecutor(
             focus.requestTransient()
             speaker.say(Phrase.ChatFailed, link.app.aliasWord)
             ExecutionOutcome.ChatFailed
+        }
+    }
+
+    private suspend fun callContact(spoken: String): ExecutionOutcome {
+        val link = contacts.chat(spoken)
+        if (link == null) {
+            focus.requestTransient()
+            speaker.say(Phrase.NoChat, spoken)
+            return ExecutionOutcome.NoChat
+        }
+        focus.abandon()
+        return if (chats.call(link)) {
+            speaker.say(Phrase.CallingContact, spoken)
+            ExecutionOutcome.Done
+        } else {
+            focus.requestTransient()
+            speaker.say(Phrase.CallFailed, spoken)
+            ExecutionOutcome.CallFailed
         }
     }
 
