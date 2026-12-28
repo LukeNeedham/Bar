@@ -1,8 +1,8 @@
 package com.lukeneedham.bar.voice.bike
 
 /**
- * The aliases written by the user, one per line: `judith, judy = Judith Smith | 1 Example Road, Town` (spoken names, Signal contact name, optional
- * address). Blank lines and lines starting with # are ignored.
+ * The aliases written by the user, one per line: `judith, judy = Judith Smith | 1 Example Road, Town | signal +447700900123` (spoken names, Signal
+ * contact name, optional address, optional app and phone number that "message judith" opens the chat in). Blank lines and lines starting with # are ignored.
  */
 class AliasBook(private val aliases: List<Alias>) {
 
@@ -32,7 +32,19 @@ class AliasBook(private val aliases: List<Alias>) {
             val target = trimmed.substring(equals + 1).split('|').map { it.trim() }
             val contact = target.firstOrNull().orEmpty()
             if (names.isEmpty() || contact.isEmpty()) return null
-            return Alias(spokenNames = names, contactName = contact, address = target.getOrNull(1)?.ifEmpty { null })
+            val chat = target.getOrNull(2)?.let { parseChat(it) }
+            return Alias(spokenNames = names, contactName = contact, address = target.getOrNull(1)?.ifEmpty { null }, chat = chat)
         }
+
+        /** `signal +447700900123` or `whatsapp +447700900123`; spaces and dashes inside the number do not count. */
+        private fun parseChat(text: String): ChatLink? {
+            val words = text.trim().split(Regex("\\s+"), limit = 2)
+            val app = ChatApp.fromAliasWord(words.first()) ?: return null
+            val number = words.getOrNull(1)?.filter { it.isDigit() || it == '+' }.orEmpty()
+            if (number.count { it.isDigit() } < minDigits || number.drop(1).contains('+')) return null
+            return ChatLink(app, number)
+        }
+
+        private const val minDigits = 5
     }
 }

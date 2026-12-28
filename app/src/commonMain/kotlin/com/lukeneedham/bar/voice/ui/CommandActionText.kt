@@ -27,6 +27,10 @@ import com.lukeneedham.bar.generated.resources.command_current_time_title
 import com.lukeneedham.bar.generated.resources.command_current_weekday_description
 import com.lukeneedham.bar.generated.resources.command_current_weekday_title
 import com.lukeneedham.bar.generated.resources.command_make_note_description
+import com.lukeneedham.bar.generated.resources.command_call_contact_description
+import com.lukeneedham.bar.generated.resources.command_call_contact_title
+import com.lukeneedham.bar.generated.resources.command_message_contact_description
+import com.lukeneedham.bar.generated.resources.command_message_contact_title
 import com.lukeneedham.bar.generated.resources.command_make_note_title
 import com.lukeneedham.bar.generated.resources.command_navigate_description
 import com.lukeneedham.bar.generated.resources.command_navigate_title
@@ -80,6 +84,8 @@ internal fun CommandAction.titleResource(): StringResource = when (this) {
     CommandAction.navigate -> Res.string.command_navigate_title
     CommandAction.openApp -> Res.string.command_open_app_title
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_title
+    CommandAction.callContact -> Res.string.command_call_contact_title
+    CommandAction.messageContact -> Res.string.command_message_contact_title
     CommandAction.makeNote -> Res.string.command_make_note_title
     CommandAction.addWishlistItem -> Res.string.command_add_wishlist_item_title
     CommandAction.setTimer -> Res.string.command_set_timer_title
@@ -112,6 +118,8 @@ internal fun CommandAction.descriptionResource(): StringResource = when (this) {
     CommandAction.navigate -> Res.string.command_navigate_description
     CommandAction.openApp -> Res.string.command_open_app_description
     CommandAction.sendSignalVoice -> Res.string.command_send_signal_voice_description
+    CommandAction.callContact -> Res.string.command_call_contact_description
+    CommandAction.messageContact -> Res.string.command_message_contact_description
     CommandAction.makeNote -> Res.string.command_make_note_description
     CommandAction.addWishlistItem -> Res.string.command_add_wishlist_item_description
     CommandAction.setTimer -> Res.string.command_set_timer_description

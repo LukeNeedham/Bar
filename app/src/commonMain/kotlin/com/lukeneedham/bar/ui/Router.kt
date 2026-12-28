@@ -3,6 +3,7 @@ package com.lukeneedham.bar.ui
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.lukeneedham.bar.contacts.ui.ContactsPage
 import com.lukeneedham.bar.apps.AppSettingsPage
 import com.lukeneedham.bar.apps.AppsPage
 import com.lukeneedham.bar.voice.models.ui.AccountPage
@@ -36,7 +37,10 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
             onOpenModels = { navigateTo(Route.Models) },
             onOpenSpotify = { navigateTo(Route.SpotifySettings) },
             onOpenApps = { navigateTo(Route.Apps) },
+            onOpenContacts = { navigateTo(Route.Contacts) },
         )
+
+        Route.Contacts -> ContactsPage(onBack = ::onBack)
 
         Route.Apps -> AppsPage(onOpenApp = { navigateTo(Route.AppSettings(it)) }, onBack = ::onBack)
 

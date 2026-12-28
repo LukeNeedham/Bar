@@ -2,6 +2,7 @@ package com.lukeneedham.bar.voice.di
 
 import com.lukeneedham.bar.di.KoinQualifier
 import com.lukeneedham.bar.voice.bike.AppLauncher
+import com.lukeneedham.bar.voice.bike.ChatLauncher
 import com.lukeneedham.bar.voice.bike.AudioFocus
 import com.lukeneedham.bar.voice.bike.BikeModeForeground
 import com.lukeneedham.bar.voice.bike.ClockLauncher
@@ -20,6 +21,7 @@ import com.lukeneedham.bar.voice.notes.NoteRepository
 import com.lukeneedham.bar.voice.permission.PermissionsGateway
 import com.lukeneedham.bar.voice.platform.AccessibilityFieldInserter
 import com.lukeneedham.bar.voice.platform.AndroidAppLauncher
+import com.lukeneedham.bar.voice.platform.AndroidChatLauncher
 import com.lukeneedham.bar.voice.platform.AndroidWishlistLauncher
 import com.lukeneedham.bar.voice.wishlist.WishlistLauncher
 import com.lukeneedham.bar.voice.platform.AndroidAudioFocus
@@ -60,6 +62,7 @@ import com.lukeneedham.bar.voice.taste.TasteStore
 import com.lukeneedham.bar.voice.platform.ListeningCue
 import com.lukeneedham.bar.voice.platform.ListeningRecordingCue
 import com.lukeneedham.bar.voice.platform.SignalHandoff
+import com.lukeneedham.bar.voice.platform.WhatsAppCallHandoff
 import com.lukeneedham.bar.voice.platform.SpotifyWebApiFactory
 import com.lukeneedham.bar.voice.platform.TouchShieldOverlay
 import com.lukeneedham.bar.voice.spotify.SpotifyAccount
@@ -144,6 +147,8 @@ object AndroidVoiceModule {
         single<AppLauncher> { AndroidAppLauncher(androidContext()) }
         single<WishlistLauncher> { AndroidWishlistLauncher(androidContext()) }
         single<ClockLauncher> { AndroidClockLauncher(androidContext()) }
+        singleOf(::WhatsAppCallHandoff)
+        single<ChatLauncher> { AndroidChatLauncher(androidContext(), get()) }
         single<NavigationLauncher> { AndroidNavigationLauncher(androidContext()) }
         single<PermissionsGateway> { AndroidPermissionsGateway(androidContext()) }
         singleOf(::SignalHandoff)

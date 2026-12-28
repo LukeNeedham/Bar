@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.contacts.ContactRepository
 import com.lukeneedham.bar.nicknames.NicknameRepository
 import com.lukeneedham.bar.nicknames.NicknameText
 import com.lukeneedham.bar.voice.taste.TasteHintChooser
@@ -16,7 +17,7 @@ import kotlinx.serialization.json.Json
  * The words that the speech engines are told to expect: the trigger words of the language model command (above all) and a few command
  * words come from the command book, the user's own names from the aliases and the app nicknames. Whisper takes them as its prompt, which
  * is short (about 224 tokens) and works better as a list of words than as sentences, so the list is capped and the most important words
- * come first: the book's hints of the first command (the trigger words), then the names (the aliases, the app nicknames and the names of the
+ * come first: the book's hints of the first command (the trigger words), then the names (the aliases, the names of the saved contacts, the app nicknames and the names of the
  * user's apps, which the wishlist command needs spelt right), then the greetings, then the names of the user's own music (a few top artists
  * and songs, see [TasteHintChooser]), then the other command words. The music names only go to the speech engine, which for Whisper is a
  * hosted service: they are names only, a short list, and never part of what is sent to the language model.
@@ -31,6 +32,7 @@ class SpeechHints(
     private val wishlistApps: WishlistApps? = null,
     private val taste: TasteSource? = null,
     private val tasteHints: TasteHintChooser = TasteHintChooser(),
+    private val contacts: ContactRepository? = null,
 ) {
     private val book = Json.decodeFromString<CommandBookDto>(commandBookJson)
 
@@ -87,10 +89,12 @@ class SpeechHints(
 
     private suspend fun names(): List<String> {
         val aliasNames = AliasBook.parse(settings.load().aliasesText).spokenNames
+        // The full name and the first name of each contact: "message Abdul" is said with the first name
+        val contactNames = contacts?.contacts?.first().orEmpty().flatMap { listOf(it.name, it.name.trim().substringBefore(' ')) }
         val appNames = nicknames.nicknames.first().values.flatMap { NicknameText.split(it) }
         // Read in the background, like the rest: a list that cannot be had now is tried again at the next refresh
         val ownApps = wishlistApps?.list().orEmpty().map { it.name }
-        return aliasNames + appNames + ownApps
+        return aliasNames + contactNames + appNames + ownApps
     }
 
     private fun capped(words: List<String>): List<String> {

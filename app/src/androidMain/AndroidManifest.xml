@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- The name, phone number and photo of a contact that is added on the Contacts page -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Signal's call screen only starts for an app that may make phone calls: asked for at the first call -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Sets and cancels timers and alarms in the clock app -->
@@ -28,7 +32,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
-        <!-- The speech recognizer, the text to speech engine, Signal, Spotify and Google Maps -->
+        <!-- The speech recognizer, the text to speech engine, Signal, WhatsApp, Spotify and Google Maps -->
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
@@ -36,6 +40,7 @@
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
         <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="com.whatsapp" />
         <package android:name="com.spotify.music" />
         <package android:name="com.google.android.apps.maps" />
     </queries>
@@ -64,6 +69,21 @@
                 <data android:scheme="bikemode" android:host="spotify" />
             </intent-filter>
         </activity>
+
+        <!-- Asks for the contacts permission and shows the contact picker when a contact is added, then closes -->
+        <activity
+            android:name=".contacts.ContactPickActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Asks for the contacts and phone permissions at the first call, then closes -->
+        <activity
+            android:name=".voice.platform.CallPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Asks for the microphone at the first tap on the mic button of the bar, then closes -->
         <activity
@@ -97,7 +117,7 @@
             </intent-filter>
         </service>
 
-        <!-- Only on Signal, only while a voice message is being sent. The user switches it on in the accessibility settings. -->
+        <!-- Only on Signal while a voice message is being sent, and on WhatsApp for a few seconds after a call was asked for. The user switches it on in the accessibility settings. -->
         <service
             android:name=".voice.platform.SignalAccessibilityService"
             android:exported="true"

@@ -12,6 +12,8 @@ class VoiceCommandParameters {
         is VoiceCommand.Navigate -> listOf("destination" to command.destination)
         is VoiceCommand.OpenApp -> listOf("appName" to command.appName)
         is VoiceCommand.SendSignalVoice -> listOf("contact" to command.contact)
+        is VoiceCommand.CallContact -> listOf("contact" to command.contact)
+        is VoiceCommand.MessageContact -> listOf("contact" to command.contact)
         is VoiceCommand.MakeNote -> listOf("text" to command.text)
         is VoiceCommand.AddWishlistItem -> listOfNotNull("app" to command.app, command.text?.let { "text" to it })
         is VoiceCommand.SetTimer -> listOf("seconds" to command.seconds.toString())

@@ -121,6 +121,13 @@ object CommandDefinitions {
       "variants": [ { "words": ["much", "a lot", "way"], "steps": 5 } ] },
     { "action": "sendSignalVoice",
       "say": ["(send|record) [a|an] [signal] voice (message|note) (to|for) {contact}"] },
+    { "action": "callContact",
+      "say": ["(call|phone|ring) {contact}"] },
+    { "action": "messageContact",
+      "say": [
+        "(message|text|chat with) {contact}",
+        "open [the] chat with {contact}"
+      ] },
     { "action": "addWishlistItem",
       "hints": ["wishlist"],
       "say": [

@@ -77,7 +77,7 @@ object VoiceKoinModules {
 
     private val voice = module {
         single { IntentParser() }
-        single { SpeechHints(get(), get(), get(), wishlistApps = get(), taste = get()) }
+        single { SpeechHints(get(), get(), get(), wishlistApps = get(), taste = get(), contacts = get()) }
         single { TasteAge() }
         singleOf(::TasteHintChooser)
         single<TasteSource> { TasteRepository(get(), get(), get()) }
@@ -111,6 +111,7 @@ object VoiceKoinModules {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get<CapturingSpeaker>(), get(), get(), get(), get(), get(),
                 SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false, picker = get()),
+                get(),
             )
         }
         single(named(KoinQualifier.capturingWishlist)) {
@@ -123,6 +124,7 @@ object VoiceKoinModules {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),
                 SongChoiceFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), asks = false, picker = get()),
+                get(),
             )
         }
         single(named(KoinQualifier.commandMessages)) { VoiceMessageFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get()) }
