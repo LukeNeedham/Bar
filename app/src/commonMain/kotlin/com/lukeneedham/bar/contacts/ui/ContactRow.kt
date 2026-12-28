@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +29,10 @@ import com.lukeneedham.bar.voice.bike.ChatApp
 import com.lukeneedham.bar.voice.ui.components.AppButton
 import org.jetbrains.compose.resources.stringResource
 
-/** One contact: their photo, name and number, a button that switches the app, icon buttons that open the chat and start a call in that app, and a bin that removes them. */
+/**
+ * One contact: the photo on the left; to its right the name with the bin that removes them at the end of that line, the number below, and a line with
+ * the button that switches the app and the icon buttons that open the chat and start a call in that app.
+ */
 @Composable
 internal fun ContactRow(
     contact: ContactItem,
@@ -41,33 +43,33 @@ internal fun ContactRow(
     modifier: Modifier = Modifier,
 ) {
     val theme = AppTheme.current
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(theme.colors.card.background)
             .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            ContactPhoto(name = contact.name, photo = contact.photo)
-            Column(modifier = Modifier.weight(1f)) {
+        ContactPhoto(name = contact.name, photo = contact.photo)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
                 BasicText(
                     text = contact.name,
+                    modifier = Modifier.weight(1f),
                     style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium),
                 )
-                BasicText(
-                    text = contact.number,
-                    style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-                )
+                ContactIconButton(Res.drawable.ic_delete, stringResource(Res.string.contacts_remove), onRemove)
             }
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            AppButton(text = contact.app.label(), onClick = { onAppChange(contact.app.other()) })
-            Spacer(modifier = Modifier.weight(1f))
-            ContactIconButton(Res.drawable.ic_chat, stringResource(Res.string.contacts_chat), onChat)
-            ContactIconButton(Res.drawable.ic_call, stringResource(Res.string.contacts_call), onCall)
-            ContactIconButton(Res.drawable.ic_delete, stringResource(Res.string.contacts_remove), onRemove)
+            BasicText(
+                text = contact.number,
+                style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                AppButton(text = contact.app.label(), onClick = { onAppChange(contact.app.other()) })
+                ContactIconButton(Res.drawable.ic_chat, stringResource(Res.string.contacts_chat), onChat)
+                ContactIconButton(Res.drawable.ic_call, stringResource(Res.string.contacts_call), onCall)
+            }
         }
     }
 }
