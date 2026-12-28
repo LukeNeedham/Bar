@@ -92,6 +92,24 @@ class CommandExecutor(
             }
         }
 
+        VoiceCommand.PlayAnything -> {
+            focus.abandon()
+            delay(focusSettleMs)
+            when (val result = songs.playAnything()) {
+                PlayResult.Playing, PlayResult.Asked -> ExecutionOutcome.PlayingSong
+                PlayResult.NotConnected -> {
+                    focus.requestTransient()
+                    speaker.say(Phrase.SpotifyNotConnected)
+                    ExecutionOutcome.SpotifyNotConnected
+                }
+                is PlayResult.Failed -> {
+                    focus.requestTransient()
+                    speaker.say(Phrase.PlayFailed)
+                    ExecutionOutcome.PlayFailed(result.reason)
+                }
+            }
+        }
+
         VoiceCommand.CurrentTime -> {
             focus.requestTransient()
             speaker.say(Phrase.CurrentTime, time.now().time.spoken())

@@ -261,4 +261,18 @@ class IntentParserTest {
         assertEquals(VoiceCommand.PlaySong("one more time", MusicKind.Song), command("play song one more time"))
         assertEquals(VoiceCommand.PlaySong("one more time", MusicKind.Song), command("play the track one more time"))
     }
+
+    @Test
+    fun playAnythingByAnArtistIsPlayArtist() {
+        assertEquals(VoiceCommand.PlaySong("daft punk", MusicKind.Artist), command("play anything by daft punk"))
+        assertEquals(VoiceCommand.PlaySong("daft punk", MusicKind.Artist), command("Play something by Daft Punk"))
+        assertEquals(VoiceCommand.PlaySong("daft punk", MusicKind.Artist), command("play any song by daft punk"))
+    }
+
+    @Test
+    fun playAnythingOnItsOwnPicksFromTheListening() {
+        assertEquals(VoiceCommand.PlayAnything, command("play anything"))
+        assertEquals(VoiceCommand.PlayAnything, command("Play something."))
+        assertEquals(VoiceCommand.PlayAnything, command("play some music"))
+    }
 }

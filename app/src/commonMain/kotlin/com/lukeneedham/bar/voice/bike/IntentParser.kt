@@ -59,6 +59,7 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         CommandAction.playSong -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.PlaySong(it) }
         CommandAction.playOnlySong -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.PlaySong(it, MusicKind.Song) }
         CommandAction.playArtist -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.PlaySong(it, MusicKind.Artist) }
+        CommandAction.playAnything -> VoiceCommand.PlayAnything
         CommandAction.playAlbum -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.PlaySong(it, MusicKind.Album) }
         CommandAction.navigate -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.Navigate(it) }
         CommandAction.openApp -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.OpenApp(it) }

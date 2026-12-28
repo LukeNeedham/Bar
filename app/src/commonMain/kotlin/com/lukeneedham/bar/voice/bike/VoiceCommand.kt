@@ -16,6 +16,8 @@ sealed interface VoiceCommand {
     data object CurrentWeekday : VoiceCommand
     /** Plays what [query] names: only a [kind] of music when one was said ("play artist X"), a song or an artist otherwise. */
     data class PlaySong(val query: String, val kind: MusicKind = MusicKind.Any) : VoiceCommand
+    /** "Play anything": a song of the user's own listening, at random. */
+    data object PlayAnything : VoiceCommand
     data class Navigate(val destination: String) : VoiceCommand
     data class OpenApp(val appName: String) : VoiceCommand
     data class SendSignalVoice(val contact: String) : VoiceCommand

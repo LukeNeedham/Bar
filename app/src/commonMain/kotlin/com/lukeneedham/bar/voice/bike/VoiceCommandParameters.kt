@@ -26,7 +26,7 @@ class VoiceCommandParameters {
         is VoiceCommand.Say -> listOf("phrase" to command.phrase.name)
         VoiceCommand.PauseMusic, VoiceCommand.ResumeMusic, VoiceCommand.NextTrack, VoiceCommand.PreviousTrack, VoiceCommand.RestartTrack,
         VoiceCommand.CurrentTime, VoiceCommand.CurrentDate, VoiceCommand.CurrentWeekday, VoiceCommand.CancelTimer, VoiceCommand.CancelAlarm,
-        VoiceCommand.ListAlarms, VoiceCommand.ShowAlarms, VoiceCommand.NewConversation,
+        VoiceCommand.ListAlarms, VoiceCommand.ShowAlarms, VoiceCommand.NewConversation, VoiceCommand.PlayAnything,
         -> emptyList()
     }
 }

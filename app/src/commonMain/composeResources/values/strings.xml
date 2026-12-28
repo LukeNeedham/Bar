@@ -369,6 +369,10 @@
 
     <string name="command_play_artist_description">Searches only artists and plays the artist.</string>
 
+    <string name="command_play_anything_title">Play anything</string>
+
+    <string name="command_play_anything_description">Plays a random song from what you listened to lately.</string>
+
     <string name="command_play_album_title">Play an album</string>
 
     <string name="command_play_album_description">Searches only albums and plays the album.</string>

@@ -18,6 +18,7 @@ import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
 import com.lukeneedham.bar.voice.songs.QueryRespacer
+import com.lukeneedham.bar.voice.songs.RandomSongPicker
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.TitleNormalizer
@@ -88,9 +89,10 @@ object VoiceKoinModules {
         singleOf(::VoiceMessageFlow)
         singleOf(::TitleNormalizer)
         singleOf(::SongRanker)
+        single { RandomSongPicker(get()) }
         singleOf(::SongRankingExplainer)
         singleOf(::SongChoiceParser)
-        single { SongChoiceFlow(get(), get(), get(), get(), get()) }
+        single { SongChoiceFlow(get(), get(), get(), get(), get(), picker = get()) }
         single<WishlistApps> { KtorWishlistApps(get()) }
         single<WishlistGateway> { AppHubWishlistGateway() }
         singleOf(::WishlistAppMatcher)
@@ -107,7 +109,7 @@ object VoiceKoinModules {
         single(named(KoinQualifier.capturingExecutor)) {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get<CapturingSpeaker>(), get(), get(), get(), get(), get(),
-                SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false),
+                SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false, picker = get()),
             )
         }
         single(named(KoinQualifier.capturingWishlist)) {
@@ -119,7 +121,7 @@ object VoiceKoinModules {
         single(named(KoinQualifier.commandExecutor)) {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),
-                SongChoiceFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), asks = false),
+                SongChoiceFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), asks = false, picker = get()),
             )
         }
         single(named(KoinQualifier.commandMessages)) { VoiceMessageFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get()) }

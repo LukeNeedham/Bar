@@ -43,6 +43,7 @@ object VoiceTools {
                 Parameter("kind", "string", "What the user asked for: \"song\", \"artist\" or \"album\" when they said which (\"play the artist ...\"), \"any\" when they did not."),
             ),
         ),
+        Tool("play_anything", "Play a random song from what the user listened to lately, when they ask to play anything or something without saying what."),
         Tool("navigate", "Start cycling directions to a place.", listOf(Parameter("destination", "string", "The place or the name of a person, as said."))),
         Tool("open_app", "Open an app on the phone.", listOf(Parameter("app", "string", "The name of the app, as said."))),
         Tool("send_signal_voice", "Record a voice message and send it to a contact on Signal.", listOf(Parameter("contact", "string", "The contact, as said."))),
@@ -121,6 +122,7 @@ object VoiceTools {
             "current_date" -> VoiceCommand.CurrentDate
             "current_weekday" -> VoiceCommand.CurrentWeekday
             "play_song" -> text("query")?.let { VoiceCommand.PlaySong(it, kindOf(text("kind"))) }
+            "play_anything" -> VoiceCommand.PlayAnything
             "navigate" -> text("destination")?.let { VoiceCommand.Navigate(it) }
             "open_app" -> text("app")?.let { VoiceCommand.OpenApp(it) }
             "send_signal_voice" -> text("contact")?.let { VoiceCommand.SendSignalVoice(it) }

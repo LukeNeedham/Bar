@@ -135,9 +135,15 @@ object CommandDefinitions {
     { "action": "openApp",
       "say": ["(open|launch) [the] [app] {app}"] },
     { "action": "playArtist",
-      "say": ["play [the] artist {query}", "play [some] (music|songs) by {query}"] },
+      "say": [
+        "play [the] artist {query}",
+        "play [some] (music|songs) by {query}",
+        "play (anything|something|whatever|any music|any song|any songs|some music|some songs) by {query}"
+      ] },
     { "action": "playAlbum",
       "say": ["play [the] album {query}"] },
+    { "action": "playAnything",
+      "say": ["play (anything|something|whatever|any music|some music|something random|anything at all)"] },
     { "action": "playOnlySong",
       "say": ["play [the] (song|track) {query}"] },
     { "action": "playSong",

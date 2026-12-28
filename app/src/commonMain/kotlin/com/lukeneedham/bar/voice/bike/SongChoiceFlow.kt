@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.voice.bike
 
 import com.lukeneedham.bar.voice.songs.MusicKind
+import com.lukeneedham.bar.voice.songs.RandomSongPicker
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongMatch
 import com.lukeneedham.bar.voice.songs.SongRanker
@@ -21,6 +22,7 @@ class SongChoiceFlow(
     private val ranker: SongRanker,
     private val parser: SongChoiceParser,
     private val asks: Boolean = true,
+    private val picker: RandomSongPicker? = null,
 ) {
     private var options: List<SongCandidate> = emptyList()
 
@@ -52,6 +54,14 @@ class SongChoiceFlow(
                 PlayResult.Failed("Nothing in the ${candidates.size} results explains what was said")
             }
         }
+    }
+
+    /** Plays a song of the user's own listening, picked at random: "play anything". Nothing is searched. */
+    suspend fun playAnything(): PlayResult {
+        discard()
+        val candidate = picker?.pick() ?: return PlayResult.Failed("Bar does not know what you listened to yet")
+        Logger.i("Plays anything: ${candidate.spoken}", tag = "BikeMode")
+        return music.play(candidate)
     }
 
     private suspend fun ask(candidates: List<SongCandidate>): PlayResult {

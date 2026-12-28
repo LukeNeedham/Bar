@@ -75,6 +75,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val wishlistApps = FakeWishlistApps()
     val gateway = FakeWishlistGateway()
     val wishlistLauncher = FakeWishlistLauncher()
+    val taste = com.lukeneedham.bar.voice.taste.FakeTasteSource()
 
     val speechHints: SpeechHints
     val controller: BikeModeController
@@ -87,7 +88,7 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         val hints = SpeechHints(settings, FakeNicknames(), scope)
         speechHints = hints
         val contacts = ContactResolver(settings)
-        val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser())
+        val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser(), picker = com.lukeneedham.bar.voice.songs.RandomSongPicker(taste, kotlin.random.Random(1)))
         executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
         wishlist = WishlistFlow(

@@ -16,6 +16,7 @@ enum class CommandAction {
     playOnlySong,
     playArtist,
     playAlbum,
+    playAnything,
     navigate,
     openApp,
     sendSignalVoice,
