@@ -1,0 +1,17 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23Li5my95VTwz224Fa",
+  "description": "Fixes the layout of a row on the Contacts page: the Signal/WhatsApp button and the chat, call and bin icons shared one line with the name, which squeezed the name and number into a thin column of single letters. The photo is now on the left; to its right the name (wrapping over several lines when long) with the bin icon at the end of that line, the phone number directly below the last line of the name (a row is as tall as its name needs, so rows differ in height), and then a line with the Signal/WhatsApp button and the chat and call icons.\n\n**Errors and refresh.** Adding a contact whose number has no country code now shows an error on the Contacts page that says what to do (it used to do nothing). The page reads the name and photo of every saved contact from the phone again each time it opens, found by phone number. A contact is identified by its **number and app together**: the same number can be saved once for Signal and once for WhatsApp, and different numbers for one app, but the same number twice in one app is one contact (adding it again replaces it). Switching a contact to an app that already has that number shows an error.\n\n**App picker.** The app button of a contact now opens a list of every app (the current one is marked), so an app that is taken by another contact with the same number no longer stands in the way of the others: it is greyed out, says it is already used for that number, and cannot be picked.\n\n**Remove asks first.** The bin icon opens a confirmation dialog (\"Remove <name>?\", what is lost, Cancel and Remove); only Remove takes the contact out. The dialog is a new reusable `ConfirmDialog`, for the convention that destructive actions are confirmed (ci-workflows docs).",
+  "testing": [
+    "Open Settings > Contacts with a saved contact that has a long name: the photo is on the left, and the name wraps over several lines to the right of it.",
+    "The bin icon is at the right end of the name's first line, the phone number is directly below the last line of the name with no gap, and the Signal (or WhatsApp) button with the chat and call icons is on the line below the number.",
+    "Tap the chat icon, the call icon and the bin icon: each still works.",
+    "On the phone, give a contact a number with no country code (07700 900123), then in Contacts tap Add a contact and pick it: nothing is added and the page shows an error that says to add the country code.",
+    "Change the name or the photo of a saved contact in the phone's Contacts app, then open Bar's Contacts page: the row shows the new name and photo.",
+    "Add the same person twice with the same number (pick the contact again): there is still one row. Set it to Signal, add it again and switch the new one to WhatsApp: both rows stay, one for each app.",
+    "Tap the Signal button of a contact: a list of Signal and WhatsApp opens with Signal marked current. Tap WhatsApp: the contact is now set to WhatsApp, and the chat and call icons use WhatsApp.",
+    "With the same number saved for both Signal and WhatsApp, tap the app button of one row: the other app is greyed out and says it is already used for that number, and tapping it does nothing.",
+    "After removing a contact, say \"message\" and their name: nothing opens and the bar says no chat is set up for them."
+  ],
+  "demos": []
+}

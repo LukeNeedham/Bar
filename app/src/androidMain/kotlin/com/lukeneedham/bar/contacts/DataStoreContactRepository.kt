@@ -16,11 +16,13 @@ class DataStoreContactRepository(private val context: Context) : ContactReposito
 
     override val contacts: Flow<List<SavedContact>> = context.contactsDataStore.data.map { decode(it[contactsKey]) }
 
-    override suspend fun save(contact: SavedContact) = update { saved -> saved.filterNot { it.number == contact.number } + contact }
+    override suspend fun save(contact: SavedContact) = update { saved ->
+        if (saved.any { it.key == contact.key }) saved.map { if (it.key == contact.key) contact else it } else saved + contact
+    }
 
-    override suspend fun setApp(number: String, app: ChatApp) = update { saved -> saved.map { if (it.number == number) it.copy(app = app) else it } }
+    override suspend fun setApp(key: ContactKey, app: ChatApp) = update { saved -> saved.map { if (it.key == key) it.copy(app = app) else it } }
 
-    override suspend fun remove(number: String) = update { saved -> saved.filterNot { it.number == number } }
+    override suspend fun remove(key: ContactKey) = update { saved -> saved.filterNot { it.key == key } }
 
     private suspend fun update(change: (List<SavedContact>) -> List<SavedContact>) {
         context.contactsDataStore.edit { preferences ->

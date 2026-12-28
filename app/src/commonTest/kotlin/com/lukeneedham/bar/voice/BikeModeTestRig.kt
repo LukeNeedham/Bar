@@ -16,6 +16,7 @@ import com.lukeneedham.bar.voice.bike.MessageRecorder
 import com.lukeneedham.bar.voice.bike.MusicController
 import com.lukeneedham.bar.voice.bike.PlayResult
 import com.lukeneedham.bar.voice.bike.AppLauncher
+import com.lukeneedham.bar.contacts.ContactKey
 import com.lukeneedham.bar.contacts.ContactRepository
 import com.lukeneedham.bar.contacts.SavedContact
 import com.lukeneedham.bar.voice.bike.ChatApp
@@ -261,15 +262,15 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         private val all = MutableStateFlow<List<SavedContact>>(emptyList())
         override val contacts: Flow<List<SavedContact>> = all
         override suspend fun save(contact: SavedContact) {
-            all.value = all.value.filterNot { it.number == contact.number } + contact
+            all.value = if (all.value.any { it.key == contact.key }) all.value.map { if (it.key == contact.key) contact else it } else all.value + contact
         }
 
-        override suspend fun setApp(number: String, app: ChatApp) {
-            all.value = all.value.map { if (it.number == number) it.copy(app = app) else it }
+        override suspend fun setApp(key: ContactKey, app: ChatApp) {
+            all.value = all.value.map { if (it.key == key) it.copy(app = app) else it }
         }
 
-        override suspend fun remove(number: String) {
-            all.value = all.value.filterNot { it.number == number }
+        override suspend fun remove(key: ContactKey) {
+            all.value = all.value.filterNot { it.key == key }
         }
     }
 
