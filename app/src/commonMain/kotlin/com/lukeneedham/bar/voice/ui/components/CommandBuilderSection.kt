@@ -88,7 +88,7 @@ private fun PreviewPlay() {
         CommandBuilderSection(
             state = CommandBuilderUiState(
                 tokens = listOf(BuilderToken.Word("play")),
-                step = BuilderStep(words = listOf("the", "artist", "album", "song", "anything"), slots = listOf("query")),
+                step = BuilderStep(words = listOf("artist", "album", "song", "anything"), slots = listOf("query")),
             ),
             actions = CommandBuilderActions(),
             onSend = {},

@@ -263,7 +263,7 @@
     <string name="voice_test_input_voice">Voice input</string>
     <string name="voice_test_input_written">Written input</string>
     <string name="voice_test_input_constructed">Constructed input</string>
-    <string name="voice_test_builder_hint">Build the command from the phrases of the command book: tap a word to add it, tap a word you added to take it out again (and what came after it). The options are read from the book, so they are always what Bar understands.</string>
+    <string name="voice_test_builder_hint">Build the command from the phrases of the command book, in their shortest form (optional words are left out): tap a word to add it, tap a word you added to take it out again (and what came after it). The options are read from the book, so they are always what Bar understands.</string>
     <string name="voice_test_builder_built">Your command</string>
     <string name="voice_test_builder_empty">Nothing yet: pick the first word below.</string>
     <string name="voice_test_builder_next">Add next</string>

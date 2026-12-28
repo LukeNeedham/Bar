@@ -3,7 +3,8 @@ package com.lukeneedham.bar.voice.bike
 import kotlinx.serialization.json.Json
 
 /**
- * Builds a command step by step from the phrases of the command book: what can be said next after the words so far. Everything it offers is
+ * Builds a command step by step from the phrases of the command book: what can be said next after the words so far. The optional parts of a phrase
+ * (`[the]`, `[please]`) are left out, so each command is built in its bare minimum. Everything it offers is
  * read from the book (through the same [PhraseFormatter] as the cheat sheet), so it cannot go out of date: a phrase added to the book is
  * offered at once, with nothing else to maintain.
  */
@@ -12,7 +13,10 @@ class PhraseBuilder(commandBookJson: String = CommandDefinitions.json) {
     private val phrases: List<BuilderPhrase> = run {
         val formatter = PhraseFormatter()
         Json.decodeFromString<CommandBookDto>(commandBookJson).commands.flatMap { command ->
-            command.say.map { say -> BuilderPhrase(command.action, formatter.format(say).map { it.toElement() }) }
+            command.say.map { say ->
+                // Optional parts are never offered: the builder makes the bare minimum of each phrase
+                BuilderPhrase(command.action, formatter.format(say).filter { it.kind != PhrasePartKind.Optional }.map { it.toElement() })
+            }
         }
     }
 
@@ -39,7 +43,7 @@ class PhraseBuilder(commandBookJson: String = CommandDefinitions.json) {
 
     /** The places in [phrase] that [tokens] can have led to; empty when the phrase does not begin with them. */
     private fun positionsAfter(phrase: BuilderPhrase, tokens: List<BuilderToken>): Set<Int> {
-        var positions = skipOptional(phrase, setOf(0))
+        var positions = setOf(0)
         for (token in tokens) {
             val next = mutableSetOf<Int>()
             for (position in positions) {
@@ -52,28 +56,13 @@ class PhraseBuilder(commandBookJson: String = CommandDefinitions.json) {
                 if (fits) next += position + 1
             }
             if (next.isEmpty()) return emptySet()
-            positions = skipOptional(phrase, next)
+            positions = next
         }
         return positions
     }
 
-    /** Adds the places that can be reached by leaving out optional parts. */
-    private fun skipOptional(phrase: BuilderPhrase, from: Set<Int>): Set<Int> {
-        val result = mutableSetOf<Int>()
-        for (start in from) {
-            var position = start
-            result += position
-            while ((phrase.elements.getOrNull(position) as? BuilderElement.Words)?.isOptional == true) {
-                position++
-                result += position
-            }
-        }
-        return result
-    }
-
     private fun PhrasePart.toElement(): BuilderElement = when (kind) {
         PhrasePartKind.Slot -> BuilderElement.Slot(text.removePrefix("<").removeSuffix(">"))
-        PhrasePartKind.Optional -> BuilderElement.Words(text.split(" / "), isOptional = true)
-        PhrasePartKind.Required -> BuilderElement.Words(text.split(" / "), isOptional = false)
+        PhrasePartKind.Optional, PhrasePartKind.Required -> BuilderElement.Words(text.split(" / "))
     }
 }

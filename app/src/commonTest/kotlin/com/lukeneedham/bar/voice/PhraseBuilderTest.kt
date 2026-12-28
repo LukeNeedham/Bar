@@ -35,17 +35,19 @@ class PhraseBuilderTest {
     @Test
     fun afterAWordOnlyThePhrasesThatBeginWithItRemain() {
         val step = builder.step(words("play"))
-        assertEquals(listOf("the", "artist", "anything", "any music"), step.words)
+        assertEquals(listOf("artist", "anything", "any music"), step.words)
         assertEquals(listOf("query"), step.slots)
         assertEquals(listOf(CommandAction.playArtist, CommandAction.playSong), step.actions)
         assertFalse(step.canFinish)
     }
 
     @Test
-    fun anOptionalWordCanBeLeftOut() {
-        // "the" is optional: "artist" is offered at once, and after "the" it is the only way on
-        assertEquals(listOf("artist"), builder.step(words("play", "the")).words)
+    fun optionalPartsAreNeverOffered() {
+        // "the", "now" and "right now" are optional in the book: only the bare minimum of each phrase is built
+        assertEquals(listOf("artist", "anything", "any music"), builder.step(words("play")).words)
         assertEquals(listOf("query"), builder.step(words("play", "artist")).slots)
+        assertEquals(listOf("music", "song"), builder.step(words("pause")).words)
+        assertEquals(emptyList(), builder.step(words("play", "the")).words)
     }
 
     @Test
@@ -61,7 +63,7 @@ class PhraseBuilderTest {
         assertFalse(builder.step(words("what")).canFinish)
         val step = builder.step(words("what", "time", "is", "it"))
         assertTrue(step.canFinish)
-        assertEquals(listOf("now", "right now"), step.words)
+        assertEquals(emptyList(), step.words)
     }
 
     @Test
