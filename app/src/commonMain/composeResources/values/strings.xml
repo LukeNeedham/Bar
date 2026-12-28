@@ -398,6 +398,9 @@
     <string name="contacts_error_already_saved">That number is already saved with that app. Remove the other one first.</string>
     <string name="contacts_app_current">current</string>
     <string name="contacts_app_in_use">already used for this number</string>
+    <string name="contacts_remove_title">Remove %1$s?</string>
+    <string name="contacts_remove_message">They are taken out of the contacts of Bar, and \"message\" and \"call\" with their name stop working. The contact in your phone is not changed, and you can add them again.</string>
+    <string name="contacts_remove_cancel">Cancel</string>
     <string name="contacts_chat">Open the chat</string>
     <string name="contacts_call">Call</string>
     <string name="contacts_permission_denied">Bar needs the contacts permission to read the name, number and photo of a contact. Allow it in the app info of Bar, then add the contact again.</string>
