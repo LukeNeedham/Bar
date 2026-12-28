@@ -9,6 +9,8 @@ data class VoiceTestUiState(
     val input: VoiceTestInput = VoiceTestInput.Voice,
     /** What was typed, while [input] is [VoiceTestInput.Written]. */
     val typedText: String = "",
+    /** The command being built, while [input] is [VoiceTestInput.Constructed]; its text is [typedText]. */
+    val builder: CommandBuilderUiState = CommandBuilderUiState(),
     val outcome: VoiceTestOutcome = VoiceTestOutcome.None,
     /** The engine that the next listening uses, and only that one. */
     val choice: SpeechChoice = SpeechChoice(BuiltInModels.recognizerModelId, "", isOnDevice = true),

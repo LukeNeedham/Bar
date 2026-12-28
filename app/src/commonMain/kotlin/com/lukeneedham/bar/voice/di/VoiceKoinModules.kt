@@ -14,6 +14,7 @@ import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.PhraseBuilder
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
@@ -161,6 +162,7 @@ object VoiceKoinModules {
         viewModel { params -> ModelViewModel(params.get<String>(), get(), get(named(KoinQualifier.uncachedSynthesizer)), get()) }
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
+        single { PhraseBuilder() }
         viewModelOf(::VoiceTestViewModel)
         singleOf(::VoiceCommandParameters)
         singleOf(::CommandSheetBuilder)

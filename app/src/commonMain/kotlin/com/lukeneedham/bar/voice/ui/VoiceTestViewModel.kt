@@ -2,8 +2,10 @@ package com.lukeneedham.bar.voice.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lukeneedham.bar.voice.bike.BuilderToken
 import com.lukeneedham.bar.voice.bike.CommandRunner
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.PhraseBuilder
 import com.lukeneedham.bar.voice.bike.RunReport
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.VoiceCommand
@@ -43,6 +45,7 @@ class VoiceTestViewModel(
     private val hints: SpeechHints,
     private val runner: CommandRunner,
     private val spotifyRemote: SpotifyRemote,
+    private val phraseBuilder: PhraseBuilder,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VoiceTestUiState())
@@ -52,6 +55,7 @@ class VoiceTestViewModel(
     private var probeJob: Job? = null
 
     init {
+        _uiState.value = _uiState.value.copy(builder = CommandBuilderUiState(step = phraseBuilder.step(emptyList())))
         // Starts on what Command uses now, which is the one thing that can be tested here without changing a setting
         viewModelScope.launch {
             val state = models.load()
@@ -117,8 +121,51 @@ class VoiceTestViewModel(
     /** Chooses between speaking and typing the next command. Not while a command is being worked on. */
     fun onInputChange(input: VoiceTestInput) {
         if (_uiState.value.phase != VoiceTestPhase.Idle) return
-        _uiState.value = _uiState.value.copy(input = input)
+        // What was built is the text of the command, which can then be edited in the written input
+        val state = _uiState.value
+        _uiState.value = if (input == VoiceTestInput.Constructed) {
+            state.copy(input = input, typedText = builtText(state.builder.tokens))
+        } else {
+            state.copy(input = input)
+        }
     }
+
+    /** Adds a word that the command book offers next. */
+    fun onBuilderWord(word: String) {
+        val builder = _uiState.value.builder
+        if (_uiState.value.phase != VoiceTestPhase.Idle || word !in builder.step.words) return
+        setTokens(builder.tokens + BuilderToken.Word(word), builder.slotText)
+    }
+
+    fun onBuilderSlotTextChange(text: String) {
+        _uiState.update { it.copy(builder = it.builder.copy(slotText = text)) }
+    }
+
+    /** Adds the text typed for the free part called [name], when the book has one there. */
+    fun onBuilderAddSlot(name: String) {
+        val builder = _uiState.value.builder
+        val text = builder.slotText.trim()
+        if (_uiState.value.phase != VoiceTestPhase.Idle || text.isEmpty() || name !in builder.step.slots) return
+        setTokens(builder.tokens + BuilderToken.Slot(name, text), slotText = "")
+    }
+
+    /** Takes the token at [index] out, and what came after it, which may no longer fit. */
+    fun onBuilderRemove(index: Int) {
+        val builder = _uiState.value.builder
+        if (_uiState.value.phase != VoiceTestPhase.Idle || index !in builder.tokens.indices) return
+        setTokens(builder.tokens.take(index), builder.slotText)
+    }
+
+    private fun setTokens(tokens: List<BuilderToken>, slotText: String) {
+        _uiState.update {
+            it.copy(
+                typedText = builtText(tokens),
+                builder = CommandBuilderUiState(tokens = tokens, step = phraseBuilder.step(tokens), slotText = slotText),
+            )
+        }
+    }
+
+    private fun builtText(tokens: List<BuilderToken>) = tokens.joinToString(" ") { it.text }
 
     fun onTypedTextChange(text: String) {
         _uiState.value = _uiState.value.copy(typedText = text)
@@ -129,6 +176,8 @@ class VoiceTestViewModel(
         val state = _uiState.value
         val text = state.typedText.trim()
         if (text.isEmpty() || state.phase != VoiceTestPhase.Idle) return
+        // A command that is still being built is not sent before it is a whole phrase of the book
+        if (state.input == VoiceTestInput.Constructed && !state.builder.step.canFinish) return
         runner.dropStage()
         _uiState.value = state.copy(phase = VoiceTestPhase.Working, outcome = VoiceTestOutcome.None, sentHints = emptyList())
         job = viewModelScope.launch {

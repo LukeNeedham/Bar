@@ -262,6 +262,14 @@
     <string name="voice_test_input_title">Input</string>
     <string name="voice_test_input_voice">Voice input</string>
     <string name="voice_test_input_written">Written input</string>
+    <string name="voice_test_input_constructed">Constructed input</string>
+    <string name="voice_test_builder_hint">Build the command from the phrases of the command book: tap a word to add it, tap a word you added to take it out again (and what came after it). The options are read from the book, so they are always what Bar understands.</string>
+    <string name="voice_test_builder_built">Your command</string>
+    <string name="voice_test_builder_empty">Nothing yet: pick the first word below.</string>
+    <string name="voice_test_builder_next">Add next</string>
+    <string name="voice_test_builder_fill">Fill in: %1$s</string>
+    <string name="voice_test_builder_add">Add</string>
+    <string name="voice_test_builder_not_whole">This is not a whole command yet: add the next word.</string>
     <string name="voice_test_typed_hint">Type the command as it would be said. It is handled exactly like the text of a listening, from the cleaning up on.</string>
     <string name="voice_test_typed_label">Command</string>
     <string name="voice_test_typed_send">Send command</string>

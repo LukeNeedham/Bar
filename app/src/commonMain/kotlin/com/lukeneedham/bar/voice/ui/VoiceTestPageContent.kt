@@ -66,6 +66,7 @@ internal fun VoiceTestPageContent(
     onProbePlayNow: () -> Unit,
     onProbePlayLater: () -> Unit,
     onBack: () -> Unit,
+    builderActions: CommandBuilderActions = CommandBuilderActions(),
 ) {
     val theme = AppTheme.current
     Column(
@@ -93,6 +94,8 @@ internal fun VoiceTestPageContent(
             onInputChange = onInputChange,
             onTypedTextChange = onTypedTextChange,
             onSendTyped = onSendTyped,
+            builder = state.builder,
+            builderActions = builderActions,
             onChoose = onChoose,
             onUseHints = onUseHints,
             onMicTap = onMicTap,
