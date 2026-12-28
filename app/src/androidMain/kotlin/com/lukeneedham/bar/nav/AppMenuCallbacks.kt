@@ -4,7 +4,5 @@ package com.lukeneedham.bar.nav
 class AppMenuCallbacks(
     val onOpen: () -> Unit = {},
     val onAppInfo: () -> Unit = {},
-    val onNicknames: () -> Unit = {},
-    val onForceStop: () -> Unit = {},
-    val onUninstall: () -> Unit = {},
+    val onAppSettings: () -> Unit = {},
 )

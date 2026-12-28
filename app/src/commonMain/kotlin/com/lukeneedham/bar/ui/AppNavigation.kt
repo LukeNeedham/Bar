@@ -28,7 +28,8 @@ private val backStackConfig = SavedStateConfiguration {
             subclass(Route.BikeMode::class, Route.BikeMode.serializer())
             subclass(Route.SpotifySettings::class, Route.SpotifySettings.serializer())
             subclass(Route.MusicTaste::class, Route.MusicTaste.serializer())
-            subclass(Route.Nicknames::class, Route.Nicknames.serializer())
+            subclass(Route.Apps::class, Route.Apps.serializer())
+            subclass(Route.AppSettings::class, Route.AppSettings.serializer())
             subclass(Route.Models::class, Route.Models.serializer())
             subclass(Route.Account::class, Route.Account.serializer())
             subclass(Route.Model::class, Route.Model.serializer())
@@ -47,12 +48,12 @@ private val backStackConfig = SavedStateConfiguration {
 
 /** Owns the back stack and the [NavDisplay]. Called only by [Root]. */
 @Composable
-fun AppNavigation(nicknamesRequest: String?, onNicknamesRequestHandled: () -> Unit) {
+fun AppNavigation(appSettingsRequest: String?, onAppSettingsRequestHandled: () -> Unit) {
     val backStack = rememberNavBackStack(backStackConfig, Route.Settings)
-    LaunchedEffect(nicknamesRequest) {
-        if (nicknamesRequest != null) {
-            backStack.add(Route.Nicknames(nicknamesRequest))
-            onNicknamesRequestHandled()
+    LaunchedEffect(appSettingsRequest) {
+        if (appSettingsRequest != null) {
+            backStack.add(Route.AppSettings(appSettingsRequest))
+            onAppSettingsRequestHandled()
         }
     }
 
