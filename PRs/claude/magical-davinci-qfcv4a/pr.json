@@ -1,0 +1,6 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj25f8RWM5Xx4QRDEFdi",
+  "description": "Adds a wishlist item: show the album cover of the currently playing media session as a chip like the ongoing call chip; tapping it behaves like tapping the media notification.",
+  "testing": ["Open the wishlist directory and check that media-album-cover-chip.md describes the album cover chip (no app behaviour changes in this PR)."]
+}

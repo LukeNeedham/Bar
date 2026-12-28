@@ -1,0 +1,17 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj24ArXmunoTH9FPUGoC",
+  "description": "The long press menu of an app on the bar has **App settings** in place of **Nicknames**, and no longer has Force stop and Uninstall (both are one tap away on the app info page, which stays in the menu). It opens a new page in Bar's settings for that one app, where you add and delete its nicknames (a plus button, a field with Save, a delete button on each) and tick or untick **Show in Bar**. An app that is unticked is left out of the recent apps on the bar and out of the search results.\n\nSettings, **Apps** (was *App nicknames*) now lists every app with its nicknames below its name and a checkbox for Show in Bar; tapping the checkbox toggles it, tapping anywhere else on the item opens the same page. The name stays in place whether or not there is a subtitle, and a search button above the list opens a search field that filters the apps by name and by nickname, with a filter that shows all apps (the default), only the shown ones or only the hidden ones. This is the way to turn a hidden app back on (a hidden app is not on the bar to long press). The choice is kept in its own DataStore, `HiddenAppsRepository`.\n\nCompleted wishlist item: `wishlist/i-want-a-new-setting-in.md` (removed).",
+  "testing": [
+    "Long press an app icon on the bar: the menu shows Open, App info and App settings, with no Nicknames, Force stop or Uninstall.",
+    "Tap App settings: Bar opens on a page for that app, with its name and icon, a Nicknames list with a plus button and a Show in Bar checkbox that is ticked.",
+    "Tap the plus button, type a nickname and tap Save: it appears as a list item. Tap the cross on the item: it is removed. Tap the plus button and then Cancel: nothing is added.",
+    "Add a nickname, go back, tap the circle and search for the nickname: the app is found.",
+    "Untick Show in Bar, then go back to the home screen: the app is no longer among the recent apps on the bar and the search does not find it.",
+    "Open Settings, Apps: each app has a checkbox on the right, and the hidden app shows Hidden from Bar below its name. Tap the checkbox of the hidden app: it is ticked and the app is back on the bar and in the search.",
+    "On Settings, Apps tap an app anywhere except its checkbox: the page for that app opens.",
+    "On Settings, Apps: the names of the apps stay in the same place when you tick or untick an app's checkbox (the line below each name is always there, even when empty).",
+    "On Settings, Apps tap the search button, type part of an app's name: only the matching apps stay. Type a nickname: the app that has it stays. Type something that matches nothing: No app matches. Tap the cross: the search closes and every app shows again.",
+    "On Settings, Apps tap the search button: the keyboard comes up with the cursor in the search field, and below the search field there are three chips, All (selected), Shown and Hidden. Tap Hidden: only the apps you hid stay. Tap Shown: only the others stay. Type a name with Hidden selected: only hidden apps that match stay. Close the search: every app shows again."
+  ]
+}

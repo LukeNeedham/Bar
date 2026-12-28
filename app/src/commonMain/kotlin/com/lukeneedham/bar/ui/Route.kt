@@ -48,9 +48,13 @@ sealed interface Route : NavKey {
     @Serializable
     data class Conversation(val id: Long) : Route
 
-    /** The nicknames of every app; the field of [focusPackage], if there is one, is scrolled to and has the keyboard. */
+    /** Every app, to pick the one whose settings to open. */
     @Serializable
-    data class Nicknames(val focusPackage: String? = null) : Route
+    data object Apps : Route
+
+    /** The settings of the app [packageName] within Bar: its nicknames, and whether Bar shows it. */
+    @Serializable
+    data class AppSettings(val packageName: String) : Route
 
     /** The people that "message ..." opens a chat with, each with the phone's photo of them. */
     @Serializable

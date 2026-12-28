@@ -25,7 +25,7 @@ import com.lukeneedham.bar.generated.resources.restricted_hint
 import com.lukeneedham.bar.generated.resources.settings_models_open
 import com.lukeneedham.bar.generated.resources.settings_spotify_open
 import com.lukeneedham.bar.generated.resources.settings_contacts_open
-import com.lukeneedham.bar.generated.resources.settings_nicknames_open
+import com.lukeneedham.bar.generated.resources.settings_apps_open
 import com.lukeneedham.bar.generated.resources.settings_title
 import com.lukeneedham.bar.generated.resources.settings_voice_open
 import com.lukeneedham.bar.generated.resources.status_accessibility_title
@@ -48,7 +48,7 @@ internal fun SettingsPageContent(
     onOpenVoiceSettings: () -> Unit,
     onOpenModels: () -> Unit,
     onOpenSpotify: () -> Unit,
-    onOpenNicknames: () -> Unit,
+    onOpenApps: () -> Unit,
     onOpenContacts: () -> Unit,
     onOpenDebug: () -> Unit,
 ) {
@@ -91,7 +91,7 @@ internal fun SettingsPageContent(
         AppButton(text = stringResource(Res.string.settings_voice_open), onClick = onOpenVoiceSettings)
         AppButton(text = stringResource(Res.string.settings_models_open), onClick = onOpenModels)
         AppButton(text = stringResource(Res.string.settings_spotify_open), onClick = onOpenSpotify)
-        AppButton(text = stringResource(Res.string.settings_nicknames_open), onClick = onOpenNicknames)
+        AppButton(text = stringResource(Res.string.settings_apps_open), onClick = onOpenApps)
         AppButton(text = stringResource(Res.string.settings_contacts_open), onClick = onOpenContacts)
         // Draws nothing unless debugging is on, so it stays in the layout for release builds
         if (state.isDebugEnabled) DebugButton(onClick = onOpenDebug)
@@ -141,7 +141,7 @@ private fun Preview() {
             onOpenVoiceSettings = {},
             onOpenModels = {},
             onOpenSpotify = {},
-            onOpenNicknames = {},
+            onOpenApps = {},
             onOpenContacts = {},
             onOpenDebug = {},
         )

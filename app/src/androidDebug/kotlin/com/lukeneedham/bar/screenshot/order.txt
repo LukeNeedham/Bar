@@ -8,6 +8,7 @@ CommandsPage
 NotesPage
 ConversationsPage
 ConversationPage
-NicknamesPage
+AppsPage
+AppSettingsPage
 ContactsPage
 VoiceTestPage
