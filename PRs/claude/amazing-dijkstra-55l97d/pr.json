@@ -1,10 +1,10 @@
 {
   "type": "llm",
   "session": "https://claude.ai/code/session_011Hqj23Li5my95VTwz224Fa",
-  "description": "Fixes the layout of a row on the Contacts page: the Signal/WhatsApp button and the chat, call and bin icons shared one line with the name, which squeezed the name and number into a thin column of single letters. The photo is now on the left; to its right the name (wrapping over several lines when long) with the bin icon at the end of that line, the phone number below it, and then a line with the Signal/WhatsApp button and the chat and call icons.",
+  "description": "Fixes the layout of a row on the Contacts page: the Signal/WhatsApp button and the chat, call and bin icons shared one line with the name, which squeezed the name and number into a thin column of single letters. The photo is now on the left; to its right the name (wrapping over several lines when long) with the bin icon at the end of that line, the phone number directly below the last line of the name (a row is as tall as its name needs, so rows differ in height), and then a line with the Signal/WhatsApp button and the chat and call icons.",
   "testing": [
     "Open Settings > Contacts with a saved contact that has a long name: the photo is on the left, and the name wraps over several lines to the right of it.",
-    "The bin icon is at the right end of the name's first line, the phone number is below the name, and the Signal (or WhatsApp) button with the chat and call icons is on the line below the number.",
+    "The bin icon is at the right end of the name's first line, the phone number is directly below the last line of the name with no gap, and the Signal (or WhatsApp) button with the chat and call icons is on the line below the number.",
     "Tap the Signal (or WhatsApp) button, the chat icon, the call icon and the bin icon: each still works."
   ],
   "demos": []

@@ -2,9 +2,11 @@ package com.lukeneedham.bar.contacts.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -52,24 +54,30 @@ internal fun ContactRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ContactPhoto(name = contact.name, photo = contact.photo)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
+        Box(modifier = Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 BasicText(
                     text = contact.name,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.padding(end = 40.dp),
                     style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium),
                 )
-                ContactIconButton(Res.drawable.ic_delete, stringResource(Res.string.contacts_remove), onRemove)
+                BasicText(
+                    text = contact.number,
+                    style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AppButton(text = contact.app.label(), onClick = { onAppChange(contact.app.other()) })
+                    ContactIconButton(Res.drawable.ic_chat, stringResource(Res.string.contacts_chat), onChat)
+                    ContactIconButton(Res.drawable.ic_call, stringResource(Res.string.contacts_call), onCall)
+                }
             }
-            BasicText(
-                text = contact.number,
-                style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+            // Laid over the top right corner, level with the first line of the name, so it never adds height to the name.
+            ContactIconButton(
+                Res.drawable.ic_delete,
+                stringResource(Res.string.contacts_remove),
+                onRemove,
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = 12.dp, y = (-13).dp),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                AppButton(text = contact.app.label(), onClick = { onAppChange(contact.app.other()) })
-                ContactIconButton(Res.drawable.ic_chat, stringResource(Res.string.contacts_chat), onChat)
-                ContactIconButton(Res.drawable.ic_call, stringResource(Res.string.contacts_call), onCall)
-            }
         }
     }
 }
