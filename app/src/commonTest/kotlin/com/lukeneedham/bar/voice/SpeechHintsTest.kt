@@ -1,6 +1,8 @@
 package com.lukeneedham.bar.voice
 
+import com.lukeneedham.bar.contacts.SavedContact
 import com.lukeneedham.bar.voice.bike.BikeSettings
+import com.lukeneedham.bar.voice.bike.ChatApp
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.IntentResult
 import com.lukeneedham.bar.voice.bike.SpeechHints
@@ -54,6 +56,21 @@ class SpeechHintsTest {
             apps,
         )
         assertEquals(listOf("Genie", "Clanker", "judith", "LyricTutor", "FlagTutor", "LT Companion", "Bar", "Hey", "Hi", "timer"), subject.refresh())
+    }
+
+    @Test
+    fun theNamesOfTheSavedContactsComeAfterTheAliasesWithTheirFirstNames() = runTest {
+        val saved = BikeModeTestRig.FakeContactRepository()
+        saved.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.Signal))
+        saved.save(SavedContact("+15551234567", "Sam", ChatApp.WhatsApp))
+        val subject = SpeechHints(
+            BikeModeTestRig.FakeSettings(BikeSettings(aliasesText = "judith = Judith Smith")),
+            BikeModeTestRig.FakeNicknames(mapOf("com.spotify.music" to "tunes")),
+            backgroundScope,
+            book,
+            contacts = saved,
+        )
+        assertEquals(listOf("Genie", "Clanker", "judith", "Abdul Karim", "Abdul", "Sam", "tunes", "Hey", "Hi", "timer"), subject.refresh())
     }
 
     @Test

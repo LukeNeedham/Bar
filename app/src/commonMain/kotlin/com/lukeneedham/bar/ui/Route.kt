@@ -56,6 +56,10 @@ sealed interface Route : NavKey {
     @Serializable
     data class AppSettings(val packageName: String) : Route
 
+    /** The people that "message ..." opens a chat with, each with the phone's photo of them. */
+    @Serializable
+    data object Contacts : Route
+
     @Serializable
     data object Debug : Route
 

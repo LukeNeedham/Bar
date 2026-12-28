@@ -10,4 +10,5 @@ ConversationsPage
 ConversationPage
 AppsPage
 AppSettingsPage
+ContactsPage
 VoiceTestPage

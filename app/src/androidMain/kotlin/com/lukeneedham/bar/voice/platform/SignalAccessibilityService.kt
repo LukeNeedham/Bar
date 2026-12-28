@@ -11,6 +11,9 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 /**
+ * Also confirms the "Call?" dialog of WhatsApp for [WhatsAppCallHandoff], by tapping its positive button (found by the id of the system dialog
+ * button, else by the text "Call"), for a few seconds after a call was asked for.
+ *
  * Drives Signal's share screen for [SignalHandoff]: finds the contact by its text (typing the name in the search field if it is not listed),
  * opens the conversation and taps the send button. Nodes are found by text, description and id, never by position, and it gives up with
  * the handoff's timeout.
@@ -18,14 +21,21 @@ import org.koin.core.component.inject
 class SignalAccessibilityService : AccessibilityService(), KoinComponent {
 
     private val handoff: SignalHandoff by inject()
+    private val whatsAppCall: WhatsAppCallHandoff by inject()
     private val handler = Handler(Looper.getMainLooper())
 
     private var handledRequest = -1
     private var contactPicked = false
     private var searched = false
     private var sendTapped = false
+    private var whatsAppHandled = -1
+    private var whatsAppLogged = false
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.packageName?.toString() == whatsAppPackage) {
+            confirmWhatsAppCall()
+            return
+        }
         val contact = handoff.contact ?: return
         if (event?.packageName?.toString() != signalPackage) return
         if (handledRequest != handoff.requestId) {
@@ -40,6 +50,38 @@ class SignalAccessibilityService : AccessibilityService(), KoinComponent {
     }
 
     override fun onInterrupt() = Unit
+
+    private fun confirmWhatsAppCall() {
+        if (!whatsAppCall.isOpen) return
+        if (whatsAppHandled != whatsAppCall.requestId) {
+            whatsAppHandled = whatsAppCall.requestId
+            whatsAppLogged = false
+        }
+        val root = rootInActiveWindow ?: return
+        val button = root.findAccessibilityNodeInfosByViewId("android:id/button1").firstOrNull()
+            ?: root.findAccessibilityNodeInfosByText("Call").firstOrNull { node ->
+                node.text?.toString()?.trim().equals("Call", ignoreCase = true) || node.text?.toString()?.trim().equals("Voice call", ignoreCase = true)
+            }
+        if (button == null) {
+            // Said once in the log, so that a dialog that is not found can be read there
+            if (!whatsAppLogged) {
+                whatsAppLogged = true
+                Logger.w("No Call button found in WhatsApp: ${describe(root)}", tag = "BikeMode")
+            }
+            return
+        }
+        if (click(button)) {
+            Logger.i("Tapped Call in WhatsApp", tag = "BikeMode")
+            whatsAppCall.finish()
+        }
+    }
+
+    /** The text, description and id of what can be clicked, to read in the log. */
+    private fun describe(node: AccessibilityNodeInfo): String {
+        val own = if (node.isClickable) "[${node.text ?: node.contentDescription ?: ""}|${node.viewIdResourceName ?: ""}]" else ""
+        val children = (0 until node.childCount).mapNotNull { node.getChild(it) }.joinToString("") { describe(it) }
+        return own + children
+    }
 
     private fun step(root: AccessibilityNodeInfo, contact: String) {
         if (contactPicked) {
@@ -90,6 +132,7 @@ class SignalAccessibilityService : AccessibilityService(), KoinComponent {
 
     private companion object {
         const val signalPackage = "org.thoughtcrime.securesms"
+        const val whatsAppPackage = "com.whatsapp"
         const val afterSendMs = 1500L
     }
 }

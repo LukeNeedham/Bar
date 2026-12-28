@@ -58,6 +58,8 @@ class IntentParser(commandBookJson: String = CommandDefinitions.json) {
         CommandAction.navigate -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.Navigate(it) }
         CommandAction.openApp -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.OpenApp(it) }
         CommandAction.sendSignalVoice -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.SendSignalVoice(it) }
+        CommandAction.callContact -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.CallContact(it) }
+        CommandAction.messageContact -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.MessageContact(it) }
         CommandAction.addWishlistItem -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.AddWishlistItem(it) }
         CommandAction.makeNote -> slot?.takeIf { it.isNotEmpty() }?.let { VoiceCommand.MakeNote(it) }
         CommandAction.setTimer -> slot?.let { DurationParser.parse(it) }?.let { VoiceCommand.SetTimer(it) }

@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.di
 
+import com.lukeneedham.bar.contacts.ui.ContactsViewModel
 import com.lukeneedham.bar.apps.AppSettingsViewModel
 import com.lukeneedham.bar.apps.AppsViewModel
 import com.lukeneedham.bar.ui.SettingsViewModel
@@ -17,6 +18,7 @@ object KoinModules {
         viewModel { SettingsViewModel(isDebugEnabled = DebugKit.enabled, setupStatus = get(), systemSettings = get()) }
         viewModelOf(::AppsViewModel)
         viewModel { (packageName: String) -> AppSettingsViewModel(packageName, get(), get(), get()) }
+        viewModelOf(::ContactsViewModel)
     }
 
     val modules: List<Module> = listOf(app) + VoiceKoinModules.modules + platformModules()

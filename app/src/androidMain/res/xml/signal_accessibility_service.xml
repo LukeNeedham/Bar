@@ -6,4 +6,4 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/signal_accessibility_service_description"
     android:notificationTimeout="200"
-    android:packageNames="org.thoughtcrime.securesms" />
+    android:packageNames="org.thoughtcrime.securesms,com.whatsapp" />

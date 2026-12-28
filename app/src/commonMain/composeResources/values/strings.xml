@@ -22,6 +22,11 @@
     <string name="speak_navigating">Navigating to %1$s.</string>
     <string name="speak_navigation_failed">I could not open Google Maps.</string>
     <string name="speak_opening_app">Opening %1$s.</string>
+    <string name="speak_opening_chat">Opening the chat with %1$s.</string>
+    <string name="speak_no_chat">I have no Signal or WhatsApp set up for %1$s. Add them on the Contacts page in the settings.</string>
+    <string name="speak_calling_contact">Calling %1$s.</string>
+    <string name="speak_call_failed">I could not start the call with %1$s.</string>
+    <string name="speak_chat_failed">I could not open %1$s.</string>
     <string name="speak_app_not_found">I could not find an app called %1$s.</string>
     <string name="speak_spotify_not_connected">Spotify is not connected. Connect it in the Spotify settings.</string>
     <string name="speak_play_failed">I could not play that. Check that Spotify is open and try again.</string>
@@ -82,7 +87,7 @@
 
     <string name="settings_aliases">Names and places</string>
 
-    <string name="settings_aliases_help">One per line: spoken names, Signal contact, address. For example: judith, judy = Judith Smith | 1 Example Road, Town</string>
+    <string name="settings_aliases_help">One per line: spoken names, Signal contact, address, and the app and phone number that message opens the chat in. For example: judith, judy = Judith Smith | 1 Example Road, Town | signal +447700900123</string>
 
 
 
@@ -219,6 +224,9 @@
     <string name="voice_test_outcome_play_failed">The song could not be played: %1$s</string>
     <string name="voice_test_outcome_clock_failed">The clock app did not do it.</string>
     <string name="voice_test_outcome_navigation_failed">Navigation could not be started.</string>
+    <string name="voice_test_outcome_no_chat">That name has no Signal or WhatsApp set up on the Contacts page or in Names and places.</string>
+    <string name="voice_test_outcome_call_failed">The messaging app did not start the call: it is not installed, the contacts permission is off, or the phone does not know the person in it.</string>
+    <string name="voice_test_outcome_chat_failed">The messaging app did not open the chat.</string>
     <string name="voice_test_outcome_app_not_found">No app with that name was found.</string>
     <string name="voice_test_outcome_note_failed">The note could not be saved.</string>
     <string name="voice_test_outcome_wishlist_needs_item">Nothing was added yet: the words of the item come next. Use the button below to listen for them.</string>
@@ -339,6 +347,10 @@
 
     <string name="command_open_app_description">Opens an installed app by name, like open Spotify.</string>
 
+    <string name="command_call_contact_title">Call someone</string>
+    <string name="command_call_contact_description">Starts a voice call with a person in the messaging app (Signal or WhatsApp) set for them, like call Abdul.</string>
+    <string name="command_message_contact_title">Message someone</string>
+    <string name="command_message_contact_description">Opens the chat with a person in the messaging app (Signal or WhatsApp) set for them, like message Abdul.</string>
     <string name="command_send_signal_voice_title">Signal voice message</string>
 
     <string name="command_send_signal_voice_description">Records a voice message, plays it back and sends it in Signal.</string>
@@ -375,6 +387,16 @@
 
     <string name="command_show_alarms_description">Opens the list of alarms in the clock app, switched on or off.</string>
     <string name="settings_voice_open">Voice commands and Bike Mode</string>
+    <string name="settings_contacts_open">Contacts</string>
+    <string name="contacts_title">Contacts</string>
+    <string name="contacts_help">The people that saying message or call and their name opens a chat or a call with, in Signal or WhatsApp. Add one from the phone's contacts: Bar keeps their name, phone number and photo.</string>
+    <string name="contacts_empty">No contacts yet.</string>
+    <string name="contacts_add">Add a contact</string>
+    <string name="contacts_back">Back</string>
+    <string name="contacts_remove">Remove</string>
+    <string name="contacts_chat">Open the chat</string>
+    <string name="contacts_call">Call</string>
+    <string name="contacts_permission_denied">Bar needs the contacts permission to read the name, number and photo of a contact. Allow it in the app info of Bar, then add the contact again.</string>
     <string name="settings_apps_open">Apps</string>
     <string name="apps_title">Apps</string>
     <string name="apps_help">Pick an app to give it nicknames, or to choose whether Bar shows it.</string>

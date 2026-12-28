@@ -1,6 +1,9 @@
 package com.lukeneedham.bar.voice
 
+import com.lukeneedham.bar.contacts.SavedContact
 import com.lukeneedham.bar.voice.bike.BikeModeState
+import com.lukeneedham.bar.voice.bike.ChatApp
+import com.lukeneedham.bar.voice.bike.ChatLink
 import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.llm.LlmRoute
 import com.lukeneedham.bar.voice.songs.SongCandidate
@@ -201,6 +204,100 @@ class BikeModeControllerTest {
         settle()
         assertEquals(listOf("1 Example Road"), rig.navigation.destinations)
         assertEquals(listOf(Phrase.Navigating), rig.speaker.said)
+    }
+
+    @Test
+    fun aMessageRequestOpensTheChatInTheAppSetForThePerson() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.settings.value = rig.settings.value.copy(aliasesText = "abdul = Abdul Karim | | signal +44 7700 900-123")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(listOf(ChatLink(ChatApp.Signal, "+447700900123")), rig.chats.opened)
+        assertEquals(listOf(Phrase.OpeningChat), rig.speaker.said)
+    }
+
+    @Test
+    fun aMessageRequestOpensTheChatOfASavedContactByFirstName() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.savedContacts.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.WhatsApp))
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(listOf(ChatLink(ChatApp.WhatsApp, "+447700900123")), rig.chats.opened)
+    }
+
+    @Test
+    fun anAliasWithAChatWinsOverASavedContact() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.savedContacts.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.WhatsApp))
+        rig.settings.value = rig.settings.value.copy(aliasesText = "abdul = Abdul Karim | | signal +15551234567")
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(listOf(ChatLink(ChatApp.Signal, "+15551234567")), rig.chats.opened)
+    }
+
+    @Test
+    fun aCallRequestCallsInTheAppSetForThePerson() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.savedContacts.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.WhatsApp))
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("call Abdul")
+        settle()
+        assertEquals(listOf(ChatLink(ChatApp.WhatsApp, "+447700900123")), rig.chats.called)
+        assertEquals(emptyList(), rig.chats.opened)
+        assertEquals(listOf(Phrase.CallingContact), rig.speaker.said)
+    }
+
+    @Test
+    fun aCallRequestSaysSoWhenTheCallCannotStart() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.savedContacts.save(SavedContact("+447700900123", "Abdul Karim", ChatApp.Signal))
+        rig.chats.callWorks = false
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("call Abdul")
+        settle()
+        assertEquals(listOf(Phrase.CallFailed), rig.speaker.said)
+    }
+
+    @Test
+    fun aCallRequestForSomeoneWithoutAChatSaysSo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("call Abdul")
+        settle()
+        assertEquals(emptyList(), rig.chats.called)
+        assertEquals(listOf(Phrase.NoChat), rig.speaker.said)
+    }
+
+    @Test
+    fun aMessageRequestForSomeoneWithoutAChatSaysSo() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(emptyList(), rig.chats.opened)
+        assertEquals(listOf(Phrase.NoChat), rig.speaker.said)
+    }
+
+    @Test
+    fun aMessageRequestSaysSoWhenTheAppWillNotOpen() = runTest {
+        val rig = BikeModeTestRig(backgroundScope)
+        rig.settings.value = rig.settings.value.copy(aliasesText = "abdul = Abdul Karim | | whatsapp +447700900123")
+        rig.chats.works = false
+        rig.controller.enter()
+        rig.controller.onTrigger()
+        rig.speech.result.complete("message Abdul")
+        settle()
+        assertEquals(listOf(Phrase.ChatFailed), rig.speaker.said)
     }
 
     @Test
