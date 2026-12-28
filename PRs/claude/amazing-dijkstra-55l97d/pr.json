@@ -1,0 +1,10 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj23Li5my95VTwz224Fa",
+  "description": "Fixes the layout of a row on the Contacts page: the Signal/WhatsApp button, the chat, call and bin icons shared one line with the name, which squeezed the name and number into a thin column of single letters. The photo, name and number now have the row's full width, and the app button and the three icons sit on their own line below, with the icons on the right.",
+  "testing": [
+    "Open Settings > Contacts with a saved contact that has a long name: the name and number read normally, next to the photo.",
+    "Below the name, the Signal (or WhatsApp) button is on the left and the chat, call and bin icons on the right, and each still works."
+  ],
+  "demos": []
+}

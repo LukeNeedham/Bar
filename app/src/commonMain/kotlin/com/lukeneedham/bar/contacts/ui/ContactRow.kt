@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,30 +41,34 @@ internal fun ContactRow(
     modifier: Modifier = Modifier,
 ) {
     val theme = AppTheme.current
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(theme.colors.card.background)
             .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ContactPhoto(name = contact.name, photo = contact.photo)
-        Column(modifier = Modifier.weight(1f)) {
-            BasicText(
-                text = contact.name,
-                style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium),
-            )
-            BasicText(
-                text = contact.number,
-                style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ContactPhoto(name = contact.name, photo = contact.photo)
+            Column(modifier = Modifier.weight(1f)) {
+                BasicText(
+                    text = contact.name,
+                    style = TextStyle(color = theme.colors.text, fontFamily = theme.typefaces.body, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium),
+                )
+                BasicText(
+                    text = contact.number,
+                    style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
+                )
+            }
         }
-        AppButton(text = contact.app.label(), onClick = { onAppChange(contact.app.other()) })
-        ContactIconButton(Res.drawable.ic_chat, stringResource(Res.string.contacts_chat), onChat)
-        ContactIconButton(Res.drawable.ic_call, stringResource(Res.string.contacts_call), onCall)
-        ContactIconButton(Res.drawable.ic_delete, stringResource(Res.string.contacts_remove), onRemove)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AppButton(text = contact.app.label(), onClick = { onAppChange(contact.app.other()) })
+            Spacer(modifier = Modifier.weight(1f))
+            ContactIconButton(Res.drawable.ic_chat, stringResource(Res.string.contacts_chat), onChat)
+            ContactIconButton(Res.drawable.ic_call, stringResource(Res.string.contacts_call), onCall)
+            ContactIconButton(Res.drawable.ic_delete, stringResource(Res.string.contacts_remove), onRemove)
+        }
     }
 }
 
