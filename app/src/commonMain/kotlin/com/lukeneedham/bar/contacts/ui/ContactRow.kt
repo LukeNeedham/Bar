@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,7 +32,6 @@ import com.lukeneedham.bar.generated.resources.ic_chat
 import com.lukeneedham.bar.generated.resources.ic_delete
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.bike.ChatApp
-import com.lukeneedham.bar.voice.ui.components.AppButton
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -45,6 +48,7 @@ internal fun ContactRow(
     modifier: Modifier = Modifier,
 ) {
     val theme = AppTheme.current
+    var pickerOpen by remember { mutableStateOf(false) }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -65,8 +69,14 @@ internal fun ContactRow(
                     text = contact.number,
                     style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AppButton(text = contact.app.label(), onClick = { onAppChange(contact.app.other()) })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                    AppPicker(
+                        current = contact.app,
+                        takenApps = contact.takenApps,
+                        expanded = pickerOpen,
+                        onExpandedChange = { pickerOpen = it },
+                        onSelect = onAppChange,
+                    )
                     ContactIconButton(Res.drawable.ic_chat, stringResource(Res.string.contacts_chat), onChat)
                     ContactIconButton(Res.drawable.ic_call, stringResource(Res.string.contacts_call), onCall)
                 }
@@ -80,16 +90,6 @@ internal fun ContactRow(
             )
         }
     }
-}
-
-private fun ChatApp.label(): String = when (this) {
-    ChatApp.Signal -> "Signal"
-    ChatApp.WhatsApp -> "WhatsApp"
-}
-
-private fun ChatApp.other(): ChatApp = when (this) {
-    ChatApp.Signal -> ChatApp.WhatsApp
-    ChatApp.WhatsApp -> ChatApp.Signal
 }
 
 @Preview
@@ -109,5 +109,16 @@ private fun PreviewWhatsApp() {
 private fun PreviewLongName() {
     AppTheme {
         ContactRow(ContactItem("+447700900123", "Abdulrahman Mohammed Al-Karim Bin Rashid", ChatApp.Signal, null), onAppChange = {}, onChat = {}, onCall = {}, onRemove = {})
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewAppTakenByAnotherContact() {
+    AppTheme {
+        ContactRow(
+            ContactItem("+447700900123", "Abdul Karim", ChatApp.Signal, null, takenApps = setOf(ChatApp.WhatsApp)),
+            onAppChange = {}, onChat = {}, onCall = {}, onRemove = {},
+        )
     }
 }

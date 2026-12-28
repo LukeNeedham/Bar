@@ -122,6 +122,7 @@ class ContactsViewModelTest {
             val (viewModel, _) = viewModel(FakeDevice(PickResult.Cancelled), repository)
             advanceUntilIdle()
             assertEquals(2, viewModel.uiState.value.contacts.size)
+            assertEquals(listOf(setOf(ChatApp.WhatsApp), setOf(ChatApp.Signal)), viewModel.uiState.value.contacts.map { it.takenApps })
             viewModel.onAppChange(abdul.key, ChatApp.WhatsApp)
             advanceUntilIdle()
             assertEquals(ContactsError.AlreadySaved, viewModel.uiState.value.error)

@@ -4,9 +4,9 @@ import kotlinx.serialization.Serializable
 
 /** A messaging app that a chat can be opened in by deep link. */
 @Serializable
-enum class ChatApp(val aliasWord: String) {
-    Signal("signal"),
-    WhatsApp("whatsapp"),
+enum class ChatApp(val aliasWord: String, val displayName: String) {
+    Signal("signal", "Signal"),
+    WhatsApp("whatsapp", "WhatsApp"),
     ;
 
     companion object {

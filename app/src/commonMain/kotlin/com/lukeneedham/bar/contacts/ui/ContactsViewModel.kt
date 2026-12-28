@@ -47,7 +47,8 @@ class ContactsViewModel(
     private suspend fun show(saved: List<SavedContact>) {
         val items = saved.map { contact ->
             val photo = contact.photoPath?.let { path -> photos.getOrPut(path) { device.photo(path) } }
-            ContactItem(contact.number, contact.name, contact.app, photo)
+            val taken = saved.filter { it.number == contact.number && it !== contact }.map { it.app }.toSet()
+            ContactItem(contact.number, contact.name, contact.app, photo, taken)
         }
         _uiState.update { it.copy(contacts = items) }
     }
