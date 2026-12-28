@@ -11,6 +11,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +56,15 @@ internal fun AppsPageContent(
     var query by remember { mutableStateOf(startQuery) }
     var filter by remember { mutableStateOf(startFilter) }
     // The filter only counts while searching
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    // Opening the search puts the cursor in its field and brings up the keyboard
+    LaunchedEffect(isSearching) {
+        if (!isSearching) return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { focusRequester.requestFocus() }
+        keyboard?.show()
+    }
     val shown = state.apps.filter { if (isSearching) AppSearchMatch.matches(it, query, filter) else true }
     Column(
         modifier = Modifier
@@ -82,6 +95,7 @@ internal fun AppsPageContent(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.weight(1f),
+                    focusRequester = focusRequester,
                 )
                 IconButtonDelete(
                     description = stringResource(Res.string.apps_search_close),

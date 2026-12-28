@@ -12,6 +12,6 @@
     "On Settings, Apps tap an app anywhere except its checkbox: the page for that app opens.",
     "On Settings, Apps: the names of the apps stay in the same place when you tick or untick an app's checkbox (the line below each name is always there, even when empty).",
     "On Settings, Apps tap the search button, type part of an app's name: only the matching apps stay. Type a nickname: the app that has it stays. Type something that matches nothing: No app matches. Tap the cross: the search closes and every app shows again.",
-    "On Settings, Apps tap the search button: below the search field there are three chips, All (selected), Shown and Hidden. Tap Hidden: only the apps you hid stay. Tap Shown: only the others stay. Type a name with Hidden selected: only hidden apps that match stay. Close the search: every app shows again."
+    "On Settings, Apps tap the search button: the keyboard comes up with the cursor in the search field, and below the search field there are three chips, All (selected), Shown and Hidden. Tap Hidden: only the apps you hid stay. Tap Shown: only the others stay. Type a name with Hidden selected: only hidden apps that match stay. Close the search: every app shows again."
   ]
 }
