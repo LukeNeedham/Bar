@@ -1,0 +1,9 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26yZDi95FDfabbgthL",
+  "description": "Search: the line of apps on the bar keeps its scroll position. It used to jump back to the start a moment after scrolling, because a background refresh of the apps rebuilt the same matches and they were taken for new ones.",
+  "testing": [
+    "Open the search from the bar, scroll the line of apps sideways, let go and wait five seconds: it stays where you left it",
+    "With the line scrolled, type a letter: the line goes back to the first match"
+  ]
+}

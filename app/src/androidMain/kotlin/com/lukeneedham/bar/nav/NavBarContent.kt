@@ -136,9 +136,10 @@ private fun AppButtons(state: NavBarState, callbacks: NavBarCallbacks, modifier:
         closed = true
     }
     // The matches changed (a key was typed): back to the first one, as a keyed list would otherwise keep the scroll on whichever app it was on.
-    val results = state.results
-    LaunchedEffect(results) {
-        if (searching && results != null) listState.scrollToItem(0)
+    // Compared by package: a refresh of the apps behind the search makes new objects for the same matches, which must keep the scroll.
+    val resultPackages = state.results?.map { it.packageName }
+    LaunchedEffect(resultPackages) {
+        if (searching && resultPackages != null) listState.scrollToItem(0)
     }
     val atStart = remember(closing) { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 }
 
