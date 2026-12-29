@@ -16,6 +16,12 @@ import com.lukeneedham.bar.voice.bike.MessageRecorder
 import com.lukeneedham.bar.voice.bike.MusicController
 import com.lukeneedham.bar.voice.bike.PlayResult
 import com.lukeneedham.bar.voice.bike.AppLauncher
+import com.lukeneedham.bar.contacts.ContactKey
+import com.lukeneedham.bar.contacts.ContactRepository
+import com.lukeneedham.bar.contacts.SavedContact
+import com.lukeneedham.bar.voice.bike.ChatApp
+import com.lukeneedham.bar.voice.bike.ChatLauncher
+import com.lukeneedham.bar.voice.bike.ChatLink
 import com.lukeneedham.bar.voice.bike.NavigationLauncher
 import com.lukeneedham.bar.voice.bike.Phrase
 import com.lukeneedham.bar.voice.bike.RecordedMessage
@@ -65,6 +71,8 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
     val music = FakeMusic()
     val navigation = FakeNavigation()
     val apps = FakeAppLauncher()
+    val chats = FakeChatLauncher()
+    val savedContacts = FakeContactRepository()
     val clock = FakeClock()
     val settings = FakeSettings()
     val notes = FakeNotes()
@@ -85,9 +93,9 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         val player = FakePlayer()
         val hints = SpeechHints(settings, FakeNicknames(), scope)
         speechHints = hints
-        val contacts = ContactResolver(settings)
+        val contacts = ContactResolver(settings, savedContacts)
         val songs = SongChoiceFlow(music, speaker, focus, SongRanker(), SongChoiceParser())
-        executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs)
+        executor = CommandExecutor(music, navigation, apps, FakeForeground(), llm, speaker, focus, contacts, time, notes, clock, songs, chats)
         val messages = VoiceMessageFlow(recorder, speaker, player, signal)
         wishlist = WishlistFlow(
             wishlistApps, WishlistAppMatcher(), WishlistItemWriter(llm), gateway, wishlistLauncher, WishlistAnswerParser(), speaker,
@@ -247,6 +255,38 @@ internal class BikeModeTestRig(scope: CoroutineScope, isHeadsetConnected: Boolea
         override fun open(name: String): String? {
             opened += name
             return name.takeIf { it == "spotify" }
+        }
+    }
+
+    class FakeContactRepository : ContactRepository {
+        private val all = MutableStateFlow<List<SavedContact>>(emptyList())
+        override val contacts: Flow<List<SavedContact>> = all
+        override suspend fun save(contact: SavedContact) {
+            all.value = if (all.value.any { it.key == contact.key }) all.value.map { if (it.key == contact.key) contact else it } else all.value + contact
+        }
+
+        override suspend fun setApp(key: ContactKey, app: ChatApp) {
+            all.value = all.value.map { if (it.key == key) it.copy(app = app) else it }
+        }
+
+        override suspend fun remove(key: ContactKey) {
+            all.value = all.value.filterNot { it.key == key }
+        }
+    }
+
+    class FakeChatLauncher : ChatLauncher {
+        val opened = mutableListOf<ChatLink>()
+        val called = mutableListOf<ChatLink>()
+        var works = true
+        var callWorks = true
+        override fun open(link: ChatLink): Boolean {
+            opened += link
+            return works
+        }
+
+        override fun call(link: ChatLink): Boolean {
+            called += link
+            return callWorks
         }
     }
 

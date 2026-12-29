@@ -4,6 +4,12 @@ import com.lukeneedham.bar.AndroidSetupStatus
 import com.lukeneedham.bar.AndroidSystemSettings
 import com.lukeneedham.bar.SetupStatus
 import com.lukeneedham.bar.SystemSettings
+import com.lukeneedham.bar.contacts.AndroidContactDevice
+import com.lukeneedham.bar.contacts.ContactDevice
+import com.lukeneedham.bar.contacts.ContactRepository
+import com.lukeneedham.bar.contacts.DataStoreContactRepository
+import com.lukeneedham.bar.apps.DataStoreHiddenAppsRepository
+import com.lukeneedham.bar.apps.HiddenAppsRepository
 import com.lukeneedham.bar.nicknames.AndroidInstalledApps
 import com.lukeneedham.bar.nicknames.DataStoreNicknameRepository
 import com.lukeneedham.bar.nicknames.InstalledAppsGateway
@@ -21,6 +27,9 @@ internal object AndroidKoinModules {
         single<SetupStatus> { AndroidSetupStatus(androidContext()) }
         single<SystemSettings> { AndroidSystemSettings(androidContext()) }
         single<NicknameRepository> { DataStoreNicknameRepository(androidContext()) }
+        single<ContactRepository> { DataStoreContactRepository(androidContext()) }
+        single<ContactDevice> { AndroidContactDevice(androidContext()) }
+        single<HiddenAppsRepository> { DataStoreHiddenAppsRepository(androidContext()) }
         single<InstalledAppsGateway> { AndroidInstalledApps(androidContext()) }
     }
 

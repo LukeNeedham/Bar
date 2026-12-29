@@ -38,14 +38,14 @@ class MainActivity : ComponentActivity() {
     private val cue: ListeningCue by inject()
     private val spotifyAccount: AndroidSpotifyAccount by inject()
     private val exitGesture = ExitGesture(onProgress = { bikeMode.onExitProgress(it) }) { bikeMode.exit() }
-    /** The app whose nicknames the bar's long press menu asked to edit, until the navigation has opened that page. */
-    private var nicknamesRequest by mutableStateOf<String?>(null)
+    /** The app whose settings the bar's long press menu asked to open, until the navigation has opened that page. */
+    private var appSettingsRequest by mutableStateOf<String?>(null)
     private val requestMicrophone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // A recreated activity (a rotation) must not open the page again.
-        if (savedInstanceState == null) nicknamesRequest = intent?.getStringExtra(EXTRA_NICKNAMES_PACKAGE)
+        if (savedInstanceState == null) appSettingsRequest = intent?.getStringExtra(EXTRA_APP_SETTINGS_PACKAGE)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         lifecycleScope.launch {
             bikeMode.state.collect { state ->
@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
         }
         spotifyAccount.handleRedirect(intent?.data)
         keepSystemBarsHidden()
-        setContent { Root(nicknamesRequest = nicknamesRequest, onNicknamesRequestHandled = { nicknamesRequest = null }) }
+        setContent { Root(appSettingsRequest = appSettingsRequest, onAppSettingsRequestHandled = { appSettingsRequest = null }) }
     }
 
     /**
@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.getStringExtra(EXTRA_NICKNAMES_PACKAGE)?.let { nicknamesRequest = it }
+        intent.getStringExtra(EXTRA_APP_SETTINGS_PACKAGE)?.let { appSettingsRequest = it }
         spotifyAccount.handleRedirect(intent.data)
     }
 
@@ -139,8 +139,8 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        /** The package of the app whose nicknames page to open, with the keyboard up. */
-        const val EXTRA_NICKNAMES_PACKAGE = "nicknames_package"
+        /** The package of the app whose settings page to open. */
+        const val EXTRA_APP_SETTINGS_PACKAGE = "app_settings_package"
         private const val shieldBrightness = 0.01f
         private val triggerKeys = setOf(
             KeyEvent.KEYCODE_HEADSETHOOK,

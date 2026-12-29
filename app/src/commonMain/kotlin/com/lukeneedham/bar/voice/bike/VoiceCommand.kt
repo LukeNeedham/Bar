@@ -16,6 +16,12 @@ sealed interface VoiceCommand {
     data class Navigate(val destination: String) : VoiceCommand
     data class OpenApp(val appName: String) : VoiceCommand
     data class SendSignalVoice(val contact: String) : VoiceCommand
+
+    /** Starts a voice call with [contact] (as said) in the messaging app that the alias or saved contact of that name sets. */
+    data class CallContact(val contact: String) : VoiceCommand
+
+    /** Opens the chat with [contact] (as said) in the messaging app that the alias of that name sets. */
+    data class MessageContact(val contact: String) : VoiceCommand
     data class MakeNote(val text: String) : VoiceCommand
 
     /** A new wishlist item for the app that [app] names (as said); [text] is the item, when it was said apart from the name. */

@@ -3,7 +3,9 @@ package com.lukeneedham.bar.ui
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import com.lukeneedham.bar.nicknames.ui.NicknamesPage
+import com.lukeneedham.bar.contacts.ui.ContactsPage
+import com.lukeneedham.bar.apps.AppSettingsPage
+import com.lukeneedham.bar.apps.AppsPage
 import com.lukeneedham.bar.voice.models.ui.AccountPage
 import com.lukeneedham.bar.voice.models.ui.ModelPage
 import com.lukeneedham.bar.voice.models.ui.ModelsPage
@@ -33,10 +35,15 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
             onOpenVoiceSettings = { navigateTo(Route.VoiceSettings) },
             onOpenModels = { navigateTo(Route.Models) },
             onOpenSpotify = { navigateTo(Route.SpotifySettings) },
-            onOpenNicknames = { navigateTo(Route.Nicknames()) },
+            onOpenApps = { navigateTo(Route.Apps) },
+            onOpenContacts = { navigateTo(Route.Contacts) },
         )
 
-        is Route.Nicknames -> NicknamesPage(focusPackage = route.focusPackage, onBack = ::onBack)
+        Route.Contacts -> ContactsPage(onBack = ::onBack)
+
+        Route.Apps -> AppsPage(onOpenApp = { navigateTo(Route.AppSettings(it)) }, onBack = ::onBack)
+
+        is Route.AppSettings -> AppSettingsPage(packageName = route.packageName, onBack = ::onBack)
 
         Route.VoiceSettings -> VoiceSettingsPage(
             onOpenCommands = { navigateTo(Route.Commands) },
