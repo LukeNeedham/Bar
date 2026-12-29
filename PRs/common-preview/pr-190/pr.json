@@ -1,0 +1,6 @@
+{
+  "type": "ci",
+  "automerge": false,
+  "description": "**An experiment. Never merge this PR.** It tries the pre-release of the library `common` that CI builds from [ci-workflows PR #190](https://github.com/LukeNeedham/ci-workflows/pull/190), so that the app builds with it before it is released. ci-workflows keeps the `common` version of this branch up to date on every push of that PR, and closes this PR when it is closed.\n\nCommits on this branch other than the version bump are fixes that the app needed for the new library: the migration template for the apps.",
+  "libraryPreview": true
+}
