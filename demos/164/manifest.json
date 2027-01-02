@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "pr": 164,
+  "commit": "bfa5b41ce3a43b3bd941dc129f19e550dd507aab",
+  "repo": "LukeNeedham/Bar",
+  "clips": [
+    {
+      "test": "AppsNavigationFlowTest.opensTheAppsAndComesBack",
+      "testId": "com.lukeneedham.bar.uitest.flows.AppsNavigationFlowTest#opensTheAppsAndComesBack",
+      "demo": "Open the apps and come back",
+      "file": "AppsNavigationFlowTest.opensTheAppsAndComesBack/open-the-apps-and-come-back.mp4",
+      "timeline": "AppsNavigationFlowTest.opensTheAppsAndComesBack/open-the-apps-and-come-back.json",
+      "durationSec": 9.73,
+      "steps": 4
+    },
+    {
+      "test": "NicknameFlowTest.givesAnAppANickname",
+      "testId": "com.lukeneedham.bar.uitest.flows.NicknameFlowTest#givesAnAppANickname",
+      "demo": "Give an app a nickname",
+      "file": "NicknameFlowTest.givesAnAppANickname/give-an-app-a-nickname.mp4",
+      "timeline": "NicknameFlowTest.givesAnAppANickname/give-an-app-a-nickname.json",
+      "durationSec": 16.7,
+      "steps": 8
+    }
+  ]
+}

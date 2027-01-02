@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "test": "NicknameFlowTest.givesAnAppANickname",
+  "demo": "Give an app a nickname",
+  "video": {
+    "width": 720,
+    "height": 1600,
+    "durationMs": 16700
+  },
+  "steps": [
+    {
+      "startMs": 589,
+      "endMs": 2697,
+      "kind": "tap",
+      "caption": "Tap: Apps button",
+      "tag": "SettingsPage.appsButton",
+      "bounds": {
+        "left": 0.0389,
+        "top": 0.5988,
+        "right": 0.2139,
+        "bottom": 0.6513
+      }
+    },
+    {
+      "startMs": 2697,
+      "endMs": 5506,
+      "kind": "tap",
+      "caption": "Tap: Search button",
+      "tag": "AppsPage.searchButton",
+      "bounds": {
+        "left": 0.8444,
+        "top": 0.0708,
+        "right": 0.9611,
+        "bottom": 0.1233
+      }
+    },
+    {
+      "startMs": 5506,
+      "endMs": 7337,
+      "kind": "type",
+      "caption": "Type in: Search field",
+      "tag": "AppsPage.searchField",
+      "bounds": {
+        "left": 0.0685,
+        "top": 0.1533,
+        "right": 0.8046,
+        "bottom": 0.1737
+      }
+    },
+    {
+      "startMs": 7337,
+      "endMs": 9531,
+      "kind": "tap",
+      "caption": "Tap: Settings row",
+      "tag": "AppsPage.appRow.com.android.settings",
+      "bounds": {
+        "left": 0.0389,
+        "top": 0.3288,
+        "right": 0.9611,
+        "bottom": 0.3813
+      }
+    },
+    {
+      "startMs": 9531,
+      "endMs": 11254,
+      "kind": "tap",
+      "caption": "Tap: Add nickname button",
+      "tag": "AppSettingsPage.addNicknameButton",
+      "bounds": {
+        "left": 0.8444,
+        "top": 0.1408,
+        "right": 0.9611,
+        "bottom": 0.1933
+      }
+    },
+    {
+      "startMs": 11254,
+      "endMs": 13432,
+      "kind": "type",
+      "caption": "Type in: Nickname field",
+      "tag": "AppSettingsPage.nicknameField",
+      "bounds": {
+        "left": 0.0685,
+        "top": 0.2075,
+        "right": 0.9315,
+        "bottom": 0.2279
+      }
+    },
+    {
+      "startMs": 13432,
+      "endMs": 15283,
+      "kind": "tap",
+      "caption": "Tap: Save button",
+      "tag": "AppSettingsPage.saveButton",
+      "bounds": {
+        "left": 0.0389,
+        "top": 0.25,
+        "right": 0.2222,
+        "bottom": 0.3025
+      }
+    },
+    {
+      "startMs": 15283,
+      "endMs": 16700,
+      "kind": "assert",
+      "caption": "See: Cog nickname",
+      "tag": "AppSettingsPage.nickname.Cog",
+      "bounds": {
+        "left": 0.0389,
+        "top": 0.2021,
+        "right": 0.9611,
+        "bottom": 0.2546
+      }
+    }
+  ]
+}

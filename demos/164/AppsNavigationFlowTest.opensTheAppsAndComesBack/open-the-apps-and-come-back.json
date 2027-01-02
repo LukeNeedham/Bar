@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "test": "AppsNavigationFlowTest.opensTheAppsAndComesBack",
+  "demo": "Open the apps and come back",
+  "video": {
+    "width": 720,
+    "height": 1600,
+    "durationMs": 9733
+  },
+  "steps": [
+    {
+      "startMs": 518,
+      "endMs": 3497,
+      "kind": "tap",
+      "caption": "Tap: Apps button",
+      "tag": "SettingsPage.appsButton",
+      "bounds": {
+        "left": 0.0389,
+        "top": 0.5988,
+        "right": 0.2139,
+        "bottom": 0.6513
+      }
+    },
+    {
+      "startMs": 3497,
+      "endMs": 6253,
+      "kind": "assert",
+      "caption": "See: Apps title",
+      "tag": "AppsPage.title",
+      "bounds": {
+        "left": 0.0389,
+        "top": 0.0821,
+        "right": 0.8444,
+        "bottom": 0.1125
+      }
+    },
+    {
+      "startMs": 6253,
+      "endMs": 8312,
+      "kind": "tap",
+      "caption": "Tap: Back button",
+      "tag": "AppsPage.backButton",
+      "bounds": {
+        "left": 0.0389,
+        "top": 0.9038,
+        "right": 0.2241,
+        "bottom": 0.9563
+      }
+    },
+    {
+      "startMs": 8312,
+      "endMs": 9733,
+      "kind": "assert",
+      "caption": "See: Apps button",
+      "tag": "SettingsPage.appsButton",
+      "bounds": {
+        "left": 0.0389,
+        "top": 0.5988,
+        "right": 0.2139,
+        "bottom": 0.6513
+      }
+    }
+  ]
+}
