@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.apps
 
+import com.lukeneedham.common.uitag.testTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ internal fun AppsPageContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 text = stringResource(Res.string.apps_title),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag(AppsPageTags.title),
                 style = TextStyle(
                     color = theme.colors.text,
                     fontFamily = theme.typefaces.body,
@@ -86,7 +87,7 @@ internal fun AppsPageContent(
                     fontWeight = FontWeight.SemiBold,
                 ),
             )
-            if (!isSearching) IconButtonSearch(description = stringResource(Res.string.apps_search), onClick = { isSearching = true })
+            if (!isSearching) IconButtonSearch(description = stringResource(Res.string.apps_search), onClick = { isSearching = true }, modifier = Modifier.testTag(AppsPageTags.searchButton))
         }
         if (isSearching) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
@@ -96,6 +97,7 @@ internal fun AppsPageContent(
                     onValueChange = { query = it },
                     modifier = Modifier.weight(1f),
                     focusRequester = focusRequester,
+                    inputModifier = Modifier.testTag(AppsPageTags.searchField),
                 )
                 IconButtonDelete(
                     description = stringResource(Res.string.apps_search_close),
@@ -125,10 +127,15 @@ internal fun AppsPageContent(
                 }
             }
             items(shown, key = { it.packageName }) { app ->
-                AppRow(app = app, onClick = { onOpenApp(app.packageName) }, onShownChange = { onShownChange(app.packageName, it) })
+                AppRow(
+                    app = app,
+                    onClick = { onOpenApp(app.packageName) },
+                    onShownChange = { onShownChange(app.packageName, it) },
+                    modifier = Modifier.testTag(AppsPageTags.appRow(app.packageName, app.label)),
+                )
             }
         }
-        AppButton(text = stringResource(Res.string.apps_back), onClick = onBack)
+        AppButton(text = stringResource(Res.string.apps_back), onClick = onBack, modifier = Modifier.testTag(AppsPageTags.backButton))
     }
 }
 

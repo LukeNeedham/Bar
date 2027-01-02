@@ -25,11 +25,13 @@ internal fun NicknameAddRow(
     onSave: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    inputModifier: Modifier = Modifier,
+    saveModifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AppTextField(label = stringResource(Res.string.nicknames_new_label), value = draft, onValueChange = onDraftChange)
+        AppTextField(label = stringResource(Res.string.nicknames_new_label), value = draft, onValueChange = onDraftChange, inputModifier = inputModifier)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppButton(text = stringResource(Res.string.nicknames_save), onClick = onSave)
+            AppButton(text = stringResource(Res.string.nicknames_save), onClick = onSave, modifier = saveModifier)
             AppButton(text = stringResource(Res.string.nicknames_cancel), onClick = onCancel)
         }
     }

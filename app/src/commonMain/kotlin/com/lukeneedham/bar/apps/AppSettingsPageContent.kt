@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.apps
 
+import com.lukeneedham.common.uitag.testTag
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -95,6 +96,10 @@ internal fun AppSettingsPageContent(
                     isAdding = false
                 },
                 onDelete = onNicknameDelete,
+                addButtonModifier = Modifier.testTag(AppSettingsPageTags.addNicknameButton),
+                inputModifier = Modifier.testTag(AppSettingsPageTags.nicknameField),
+                saveModifier = Modifier.testTag(AppSettingsPageTags.saveButton),
+                nicknameModifier = { Modifier.testTag(AppSettingsPageTags.nickname(it, it)) },
             )
             BasicText(
                 text = stringResource(Res.string.app_settings_nicknames_help),
