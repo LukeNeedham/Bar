@@ -1,0 +1,11 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj22vBi2wsBN22kR242A",
+  "description": "More of the way you type messages, in the Informal dictation mode.\n\n- **Short language model prompt:** it only says that you write informally, always use British spellings and avoid full stops, and to reply with the text alone. The long rules and examples are gone.\n- **Capital first letter:** an abbreviation (btw, tbh, lmk, atm, irl, omw, ok) at the start of a sentence gets a capital (\"Omw now\") and stays lowercase elsewhere.\n- **Removed:** the rule against a comma before a short form (btw, tbh, lmk, atm, irl, omw). A comma there now stays.\n- The rules text on the voice settings page is updated to match.",
+  "testing": [
+    "Set Dictate to the Informal mode, then dictate \"On my way. By the way it is late\": it types \"Omw. Btw it is late\", with no full stop at the end.",
+    "Dictate \"I am on my way\": it types \"I am omw\", in lowercase.",
+    "Dictate \"busy at the moment, by the way\": the comma before btw stays.",
+    "Open the voice settings page and check the Informal rules text matches: capital at the start of a sentence, and nothing about a comma before btw, tbh and the others."
+  ]
+}

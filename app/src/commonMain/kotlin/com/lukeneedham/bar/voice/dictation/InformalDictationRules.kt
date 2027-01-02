@@ -17,10 +17,7 @@ object InformalDictationRules : DictationRules {
     /** A comma before a conjunction ("busy atm, but omw"): the user never types one, however long the sentence. "and" and "or" are left to the language model, because a list ("milk, eggs, and bread", with its Oxford comma) keeps its commas. */
     private val commaBeforeConjunction = Regex("\\s*,\\s*(?=(?:but|so|because)\\b)", RegexOption.IGNORE_CASE)
 
-    /** The same for the short forms ("on my way atm, btw"): no comma before one. The comma after one ("btw, I am late") stays, and "ok" is not one of them. */
-    private val commaBeforeShortForm = Regex("\\s*,\\s*(?=(?:btw|tbh|lmk|atm|irl|omw)\\b)", RegexOption.IGNORE_CASE)
-
-    /** The phrases the user types as abbreviations, and "ok" and "okay", always in lower case, even at the start of a sentence. A hyphen may stand for a space. */
+    /** The phrases the user types as abbreviations, and "ok" and "okay", in lower case, with a capital first letter only at the start of a sentence. A hyphen may stand for a space. */
     private val abbreviations: List<Pair<Regex, String>> = listOf(
         "by the way" to "btw",
         "to be honest" to "tbh",
@@ -32,15 +29,18 @@ object InformalDictationRules : DictationRules {
         "ok" to "ok",
     ).map { (phrase, short) -> Regex("\\b${phrase.replace(" ", "[\\s-]+")}\\b", RegexOption.IGNORE_CASE) to short }
 
+    /** An abbreviation at the start of a sentence (the start of the text, after a full stop, question or exclamation mark, or a line break) has a capital first letter ("Omw now"). */
+    private val abbreviationAtSentenceStart = Regex("(^|[.!?]\\s+|\\n)(btw|tbh|lmk|atm|irl|omw|ok)\\b")
+
     override fun apply(text: String): String {
         val tidy = abbreviations
             .fold(text) { current, (phrase, short) -> current.replace(phrase, short) }
             .replace(commaBeforeConjunction, " ")
-            .replace(commaBeforeShortForm, " ")
             .replace(repeatedSpaces, " ")
             .replace(spaceAtLineEnd, "")
             .replace(spaceAfterLineBreak, "")
             .trim()
+            .replace(abbreviationAtSentenceStart) { match -> match.groupValues[1] + match.groupValues[2].replaceFirstChar { it.uppercase() } }
         return tidy.replace(trailingFullStop, "").trimEnd()
     }
 }
