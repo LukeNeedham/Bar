@@ -38,6 +38,8 @@ internal fun AppTextField(
     focusRequester: FocusRequester? = null,
     /** Shows dots in place of the text: for a key. */
     isMasked: Boolean = false,
+    /** For the input itself, where a test types. */
+    inputModifier: Modifier = Modifier,
 ) {
     val theme = AppTheme.current
     // Keeps the cursor, which a plain String value would put at the start: it starts at the end of the text, where a person adds more.
@@ -59,7 +61,7 @@ internal fun AppTextField(
             singleLine = minLines == 1,
             textStyle = TextStyle(color = theme.colors.card.text, fontFamily = theme.typefaces.body, fontSize = 16.sp, lineHeight = 22.sp),
             cursorBrush = SolidColor(theme.colors.accent.background),
-            modifier = Modifier
+            modifier = inputModifier
                 .padding(top = 4.dp)
                 .fillMaxWidth()
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)

@@ -1,0 +1,14 @@
+{
+  "type": "llm",
+  "session": "https://claude.ai/code/session_011Hqj26Vupad4hwrYm9VeMG",
+  "description": "Bar's first UI tests, so its PRs run on an emulator and record demo videos.\n\n- **Give an app a nickname:** search the apps, open Settings, add the nickname Cog.\n- **Open the apps and come back.**\n\nAdds `common-uitest` (same version as `common`) and test tags on the settings, apps and app settings pages. Nothing visible changes.",
+  "testing": [
+    "Open this pull request in AppHub and check that it shows two demo videos.",
+    "Play the nickname demo. Check that it ends with the nickname Cog listed for Settings.",
+    "Open Settings, Apps in Bar, search for an app and add a nickname to it. Check that it works as before."
+  ],
+  "demos": [
+    "com.lukeneedham.bar.uitest.flows.NicknameFlowTest#givesAnAppANickname",
+    "com.lukeneedham.bar.uitest.flows.AppsNavigationFlowTest#opensTheAppsAndComesBack"
+  ]
+}

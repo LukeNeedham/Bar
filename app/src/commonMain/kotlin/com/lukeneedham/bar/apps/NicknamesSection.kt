@@ -32,6 +32,10 @@ internal fun NicknamesSection(
     onCancel: () -> Unit,
     onDelete: (String) -> Unit,
     modifier: Modifier = Modifier,
+    addButtonModifier: Modifier = Modifier,
+    inputModifier: Modifier = Modifier,
+    saveModifier: Modifier = Modifier,
+    nicknameModifier: (String) -> Modifier = { Modifier },
 ) {
     val theme = AppTheme.current
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -47,7 +51,7 @@ internal fun NicknamesSection(
                     fontWeight = FontWeight.Medium,
                 ),
             )
-            if (!isAdding) IconButtonPlus(description = stringResource(Res.string.nicknames_add), onClick = onAddStart)
+            if (!isAdding) IconButtonPlus(description = stringResource(Res.string.nicknames_add), onClick = onAddStart, modifier = addButtonModifier)
         }
         if (nicknames.isEmpty() && !isAdding) {
             BasicText(
@@ -55,8 +59,12 @@ internal fun NicknamesSection(
                 style = TextStyle(color = theme.colors.border, fontFamily = theme.typefaces.body, fontSize = 13.sp, lineHeight = 18.sp),
             )
         }
-        nicknames.forEach { nickname -> NicknameRow(nickname = nickname, onDelete = { onDelete(nickname) }) }
-        if (isAdding) NicknameAddRow(draft = draft, onDraftChange = onDraftChange, onSave = onSave, onCancel = onCancel)
+        nicknames.forEach { nickname ->
+            NicknameRow(nickname = nickname, onDelete = { onDelete(nickname) }, modifier = nicknameModifier(nickname))
+        }
+        if (isAdding) {
+            NicknameAddRow(draft = draft, onDraftChange = onDraftChange, onSave = onSave, onCancel = onCancel, inputModifier = inputModifier, saveModifier = saveModifier)
+        }
     }
 }
 
