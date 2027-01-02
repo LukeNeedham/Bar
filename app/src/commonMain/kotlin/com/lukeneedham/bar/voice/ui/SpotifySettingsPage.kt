@@ -9,7 +9,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** The page: connects to the ViewModel and the navigation, and delegates all UI. No preview. */
 @Composable
-fun SpotifySettingsPage(onBack: () -> Unit) {
+fun SpotifySettingsPage(onOpenMusic: () -> Unit, onBack: () -> Unit) {
     val viewModel = koinViewModel<SpotifySettingsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // The sign in is done in the browser, which comes back here
@@ -20,6 +20,7 @@ fun SpotifySettingsPage(onBack: () -> Unit) {
         onConnect = viewModel::onConnect,
         onAllowNow = viewModel::onAllowNow,
         onAllowLater = viewModel::onAllowLater,
+        onOpenMusic = onOpenMusic,
         onBack = onBack,
     )
 }

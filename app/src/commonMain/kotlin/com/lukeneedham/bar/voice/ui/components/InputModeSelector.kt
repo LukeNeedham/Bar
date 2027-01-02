@@ -22,13 +22,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.voice_test_input_constructed
 import com.lukeneedham.bar.generated.resources.voice_test_input_voice
 import com.lukeneedham.bar.generated.resources.voice_test_input_written
 import com.lukeneedham.bar.ui.theme.AppTheme
 import com.lukeneedham.bar.voice.ui.VoiceTestInput
 import org.jetbrains.compose.resources.stringResource
 
-/** One chip for each way to give the command (voice or written), the [selected] one filled. */
+/** One chip for each way to give the command (voice, written or constructed), the [selected] one filled. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun InputModeSelector(selected: VoiceTestInput, onSelect: (VoiceTestInput) -> Unit, modifier: Modifier = Modifier) {
@@ -50,6 +51,7 @@ internal fun InputModeSelector(selected: VoiceTestInput, onSelect: (VoiceTestInp
                         when (input) {
                             VoiceTestInput.Voice -> Res.string.voice_test_input_voice
                             VoiceTestInput.Written -> Res.string.voice_test_input_written
+                            VoiceTestInput.Constructed -> Res.string.voice_test_input_constructed
                         },
                     ),
                     style = TextStyle(
@@ -69,6 +71,12 @@ internal fun InputModeSelector(selected: VoiceTestInput, onSelect: (VoiceTestInp
 @Composable
 private fun Preview() {
     AppTheme { InputModeSelector(selected = VoiceTestInput.Voice, onSelect = {}) }
+}
+
+@Preview
+@Composable
+private fun PreviewConstructed() {
+    AppTheme { InputModeSelector(selected = VoiceTestInput.Constructed, onSelect = {}) }
 }
 
 @Preview

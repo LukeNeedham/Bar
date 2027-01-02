@@ -1,6 +1,7 @@
 package com.lukeneedham.bar.voice.spotify
 
 import com.lukeneedham.bar.voice.bike.SettingsRepository
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.common.logger.Logger
 import io.ktor.client.HttpClient
@@ -54,10 +55,10 @@ class SpotifyWebApi(
     }
 
     /** Searches [query] once and returns the tracks and artists found, for Bar to rank. Nothing plays. */
-    suspend fun searchSongs(query: String): SongSearch {
+    suspend fun searchSongs(query: String, kind: MusicKind = MusicKind.Any): SongSearch {
         var stage = "getting the access token"
         return try {
-            withTimeoutOrNull(timeoutMs) { search(query) { stage = it } } ?: run {
+            withTimeoutOrNull(timeoutMs) { search(query, kind) { stage = it } } ?: run {
                 Logger.w("Spotify timed out while $stage", tag = "BikeMode")
                 SongSearch.Failed("Timed out after ${timeoutMs / 1000} s while $stage")
             }
@@ -70,16 +71,17 @@ class SpotifyWebApi(
     }
 
     /** [onStage] is told what is waited for, so that a timeout can say where it hung. */
-    private suspend fun search(query: String, onStage: (String) -> Unit): SongSearch {
+    private suspend fun search(query: String, kind: MusicKind, onStage: (String) -> Unit): SongSearch {
         val token = accessToken() ?: return SongSearch.NotConnected
         onStage("waiting for the search answer")
         val response = client.get("$apiUrl/search") {
             header(HttpHeaders.Authorization, "Bearer $token")
             parameter("q", query)
-            parameter("type", "track,artist")
+            parameter("type", searchTypes(kind))
             parameter("limit", searchLimit)
             // No market: "from_token" needs the user-read-private scope, which Bar does not ask for, and the search answered 403 "Insufficient client scope".
             // With the user's own token Spotify uses the country of the account anyway, so what is not available there is still dropped.
+            // Do not put it back (nor ask for user-read-private) without a reason.
         }
         if (!response.status.isSuccess()) {
             Logger.w("Spotify search answered ${response.status}", tag = "BikeMode")
@@ -88,8 +90,16 @@ class SpotifyWebApi(
         return SongSearch.Found(response.body<SpotifySearchDto>().toCandidates())
     }
 
+    /** The types the search asks for: songs and artists when anything is asked for, and only the one that was named otherwise. */
+    private fun searchTypes(kind: MusicKind) = when (kind) {
+        MusicKind.Any -> "track,artist"
+        MusicKind.Song -> "track"
+        MusicKind.Artist -> "artist"
+        MusicKind.Album -> "album"
+    }
+
     /** A token that is still valid, refreshed when it ran out. Null when not connected. */
-    private suspend fun accessToken(): String? {
+    suspend fun accessToken(): String? {
         val auth = store.load()
         if (auth.refreshToken.isBlank()) return null
         if (auth.accessToken.isNotBlank() && now() < auth.expiresAtMs - marginMs) return auth.accessToken
@@ -124,7 +134,8 @@ class SpotifyWebApi(
     companion object {
         const val redirectUri = "bikemode://spotify"
         const val authorizeUrl = "https://accounts.spotify.com/authorize"
-        const val scopes = "user-modify-playback-state user-read-playback-state"
+        /** The last three are for the user's own music (top artists and tracks, recently played, the library): see [com.lukeneedham.bar.voice.taste.TasteRepository]. */
+        const val scopes = "user-modify-playback-state user-read-playback-state user-top-read user-read-recently-played user-library-read"
         private const val tokenUrl = "https://accounts.spotify.com/api/token"
         private const val apiUrl = "https://api.spotify.com/v1"
         private const val timeoutMs = 10000L

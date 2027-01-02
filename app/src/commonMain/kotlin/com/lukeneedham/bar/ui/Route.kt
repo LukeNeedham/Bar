@@ -19,6 +19,10 @@ sealed interface Route : NavKey {
     @Serializable
     data object SpotifySettings : Route
 
+    /** What Bar knows about the user's own music: top artists, top songs and what was played lately. */
+    @Serializable
+    data object MusicTaste : Route
+
     /** The accounts and models, and the active model of each job. */
     @Serializable
     data object Models : Route

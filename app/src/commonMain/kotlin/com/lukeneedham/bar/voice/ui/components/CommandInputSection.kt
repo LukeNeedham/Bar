@@ -13,6 +13,10 @@ import androidx.compose.ui.unit.sp
 import com.lukeneedham.bar.generated.resources.Res
 import com.lukeneedham.bar.generated.resources.voice_test_input_title
 import com.lukeneedham.bar.ui.theme.AppTheme
+import com.lukeneedham.bar.voice.bike.BuilderStep
+import com.lukeneedham.bar.voice.bike.BuilderToken
+import com.lukeneedham.bar.voice.ui.CommandBuilderActions
+import com.lukeneedham.bar.voice.ui.CommandBuilderUiState
 import com.lukeneedham.bar.voice.ui.VoiceTestInput
 import com.lukeneedham.bar.voice.ui.VoiceTestPhase
 import com.lukeneedham.bar.voice.whisper.SpeechChoice
@@ -35,6 +39,8 @@ internal fun CommandInputSection(
     onUseHints: (Boolean) -> Unit,
     onMicTap: () -> Unit,
     modifier: Modifier = Modifier,
+    builder: CommandBuilderUiState = CommandBuilderUiState(),
+    builderActions: CommandBuilderActions = CommandBuilderActions(),
 ) {
     val theme = AppTheme.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -56,6 +62,8 @@ internal fun CommandInputSection(
             )
 
             VoiceTestInput.Written -> WrittenInputSection(text = typedText, onTextChange = onTypedTextChange, onSend = onSendTyped)
+
+            VoiceTestInput.Constructed -> CommandBuilderSection(state = builder, actions = builderActions, onSend = onSendTyped)
         }
     }
 }
@@ -68,6 +76,22 @@ private fun Preview() {
         CommandInputSection(
             input = VoiceTestInput.Voice, typedText = "", choices = listOf(device), choice = device, model = null, useHints = true, phase = VoiceTestPhase.Idle,
             onInputChange = {}, onTypedTextChange = {}, onSendTyped = {}, onChoose = {}, onUseHints = {}, onMicTap = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewConstructed() {
+    val device = SpeechChoice("device", "On-device recognizer", isOnDevice = true)
+    AppTheme {
+        CommandInputSection(
+            input = VoiceTestInput.Constructed, typedText = "play artist", choices = listOf(device), choice = device, model = null, useHints = true, phase = VoiceTestPhase.Idle,
+            onInputChange = {}, onTypedTextChange = {}, onSendTyped = {}, onChoose = {}, onUseHints = {}, onMicTap = {},
+            builder = CommandBuilderUiState(
+                tokens = listOf(BuilderToken.Word("play"), BuilderToken.Word("artist")),
+                step = BuilderStep(slots = listOf("query")),
+            ),
         )
     }
 }

@@ -4,8 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.lukeneedham.bar.generated.resources.Res
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_album
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_artist
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_asks
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_bonus
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_bonus_in_library
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_bonus_recent
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_bonus_top_artist
+import com.lukeneedham.bar.generated.resources.voice_test_ranking_bonus_top_track
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_failed
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_none
 import com.lukeneedham.bar.generated.resources.voice_test_ranking_not_connected
@@ -19,6 +25,7 @@ import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongMatch
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingReport
+import com.lukeneedham.bar.voice.taste.TasteReason
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,13 +58,25 @@ private fun rankingRows(ranking: SongRankingReport): List<TestRow> = when (ranki
         TestRow(stringResource(Res.string.voice_test_ranking_reason), ranking.reason),
     )
     is SongRankingReport.Found -> {
-        val rows = ranking.ranked.take(5).map { scored ->
+        val rows = ranking.ranked.take(5).flatMap { scored ->
             val name = if (scored.candidate.isArtist) {
                 stringResource(Res.string.voice_test_ranking_artist, scored.candidate.title)
+            } else if (scored.candidate.isAlbum) {
+                stringResource(Res.string.voice_test_ranking_album, scored.candidate.spoken)
             } else {
                 scored.candidate.spoken
             }
-            TestRow(stringResource(Res.string.voice_test_ranking_score, (scored.score * 100).roundToInt()), name)
+            val scoreRow = TestRow(stringResource(Res.string.voice_test_ranking_score, (scored.score * 100).roundToInt()), name)
+            val reason = scored.reason
+            // Why a result was helped, which is how the size of the bonus is tuned from real transcripts
+            if (reason == null || scored.bonus <= 0.0) {
+                listOf(scoreRow)
+            } else {
+                listOf(
+                    scoreRow,
+                    TestRow(stringResource(Res.string.voice_test_ranking_bonus, (scored.bonus * 100).roundToInt()), reasonText(reason)),
+                )
+            }
         }
         val decision = when (val match = ranking.match) {
             is SongMatch.Confident -> stringResource(Res.string.voice_test_ranking_plays, match.candidate.spoken)
@@ -72,6 +91,16 @@ private fun rankingRows(ranking: SongRankingReport): List<TestRow> = when (ranki
     }
 }
 
+@Composable
+private fun reasonText(reason: TasteReason): String = stringResource(
+    when (reason) {
+        TasteReason.InLibrary -> Res.string.voice_test_ranking_bonus_in_library
+        TasteReason.PlayedRecently -> Res.string.voice_test_ranking_bonus_recent
+        TasteReason.TopTrack -> Res.string.voice_test_ranking_bonus_top_track
+        TasteReason.TopArtist -> Res.string.voice_test_ranking_bonus_top_artist
+    },
+)
+
 @Preview
 @Composable
 private fun Preview() {
@@ -84,6 +113,41 @@ private fun Preview() {
                     SongRanker.Scored(SongCandidate("spotify:artist:2", "Florence + The Machine", "", isArtist = true), 0.62),
                 ),
                 match = SongMatch.Confident(dogDays),
+            ),
+            isRetrying = false,
+            onRetry = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewBonus() {
+    val mine = SongCandidate("spotify:track:1", "Odio", "Romeo Santos, Drake")
+    AppTheme {
+        RankingCard(
+            ranking = SongRankingReport.Found(
+                ranked = listOf(
+                    SongRanker.Scored(mine, 0.78, bonus = 0.10, reason = TasteReason.PlayedRecently),
+                    SongRanker.Scored(SongCandidate("spotify:track:2", "Odio", "Other Artist"), 0.80),
+                ),
+                match = SongMatch.Unsure(listOf(mine, SongCandidate("spotify:track:2", "Odio", "Other Artist"))),
+            ),
+            isRetrying = false,
+            onRetry = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewAlbums() {
+    val album = SongCandidate("spotify:album:1", "Post Human: Nex Gen", "Bring Me the Horizon", isAlbum = true)
+    AppTheme {
+        RankingCard(
+            ranking = SongRankingReport.Found(
+                ranked = listOf(SongRanker.Scored(album, 0.9), SongRanker.Scored(SongCandidate("spotify:album:2", "Post Human: Survival Horror", "Bring Me the Horizon", isAlbum = true), 0.6)),
+                match = SongMatch.Confident(album),
             ),
             isRetrying = false,
             onRetry = {},

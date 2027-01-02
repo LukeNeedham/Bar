@@ -13,6 +13,7 @@ import com.lukeneedham.bar.voice.ui.BikeModePage
 import com.lukeneedham.bar.voice.ui.CommandsPage
 import com.lukeneedham.bar.voice.ui.ConversationPage
 import com.lukeneedham.bar.voice.ui.ConversationsPage
+import com.lukeneedham.bar.voice.ui.MusicTastePage
 import com.lukeneedham.bar.voice.ui.NotesPage
 import com.lukeneedham.bar.voice.ui.SpotifySettingsPage
 import com.lukeneedham.bar.voice.ui.VoiceSettingsPage
@@ -53,7 +54,9 @@ fun Router(backStack: NavBackStack<NavKey>, route: Route) {
             onOpenBikeMode = { navigateTo(Route.BikeMode) },
         )
 
-        Route.SpotifySettings -> SpotifySettingsPage(onBack = ::onBack)
+        Route.SpotifySettings -> SpotifySettingsPage(onOpenMusic = { navigateTo(Route.MusicTaste) }, onBack = ::onBack)
+
+        Route.MusicTaste -> MusicTastePage(onBack = ::onBack)
 
         Route.Models -> ModelsPage(
             onBack = ::onBack,

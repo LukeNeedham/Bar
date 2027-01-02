@@ -6,6 +6,7 @@ import com.lukeneedham.bar.voice.bike.CommandStage
 import com.lukeneedham.bar.voice.bike.ExecutionOutcome
 import com.lukeneedham.bar.voice.bike.IntentParser
 import com.lukeneedham.bar.voice.bike.RunReport
+import com.lukeneedham.bar.voice.bike.PhraseBuilder
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.VoiceCommand
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
@@ -40,6 +41,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VoiceTestViewModelTest {
@@ -91,6 +93,7 @@ class VoiceTestViewModelTest {
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
             FakeSpotifyRemote(),
+            PhraseBuilder(),
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -131,6 +134,7 @@ class VoiceTestViewModelTest {
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
             FakeSpotifyRemote(),
+            PhraseBuilder(),
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -158,6 +162,7 @@ class VoiceTestViewModelTest {
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
             remote,
+            PhraseBuilder(),
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -177,6 +182,7 @@ class VoiceTestViewModelTest {
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
             FakeSpotifyRemote(),
+            PhraseBuilder(),
         )
         settle()
         viewModel.onInputChange(VoiceTestInput.Written)
@@ -316,6 +322,7 @@ class VoiceTestViewModelTest {
             speech, IntentParser(), VoiceCommandParameters(), SongRankingExplainer(rig.music, SongRanker()), models,
             SpeechHints(rig.settings, BikeModeTestRig.FakeNicknames(), backgroundScope), runner,
             FakeSpotifyRemote(),
+            PhraseBuilder(),
         )
         settle()
         viewModel.onChoose(viewModel.uiState.value.choices.first { it.isOnDevice })
@@ -503,5 +510,49 @@ class VoiceTestViewModelTest {
         override fun start(source: com.lukeneedham.bar.voice.whisper.MicSource) = Unit
         override fun stop(): ByteArray? = null
         override fun cancel() = Unit
+    }
+
+    @Test
+    fun aCommandIsBuiltFromWhatTheBookOffersAndSentWhenItIsWhole() = runTest {
+        val viewModel = typingViewModel(FakeRunner())
+        viewModel.onInputChange(VoiceTestInput.Constructed)
+        assertTrue("play" in viewModel.uiState.value.builder.step.words)
+
+        viewModel.onBuilderWord("play")
+        viewModel.onBuilderWord("artist")
+        // A word that the book does not offer here is ignored
+        viewModel.onBuilderWord("pause")
+        assertEquals("play artist", viewModel.uiState.value.typedText)
+        assertEquals(listOf("query"), viewModel.uiState.value.builder.step.slots)
+
+        // Not a whole command yet: nothing is sent
+        viewModel.onSendTyped()
+        settle()
+        assertEquals(VoiceTestOutcome.None, viewModel.uiState.value.outcome)
+
+        viewModel.onBuilderSlotTextChange("  Daft Punk ")
+        viewModel.onBuilderAddSlot("query")
+        settle()
+        assertEquals("play artist Daft Punk", viewModel.uiState.value.typedText)
+        assertTrue(viewModel.uiState.value.builder.step.canFinish)
+        assertEquals("", viewModel.uiState.value.builder.slotText)
+
+        viewModel.onSendTyped()
+        settle()
+        val heard = viewModel.uiState.value.outcome
+        assertIs<VoiceTestOutcome.Heard>(heard)
+        assertEquals("play artist Daft Punk", heard.trace.transcript)
+    }
+
+    @Test
+    fun tappingAnAddedWordTakesItAndWhatCameAfterItOut() = runTest {
+        val viewModel = typingViewModel(FakeRunner())
+        viewModel.onInputChange(VoiceTestInput.Constructed)
+        viewModel.onBuilderWord("play")
+        viewModel.onBuilderWord("album")
+        viewModel.onBuilderRemove(0)
+        assertEquals(emptyList(), viewModel.uiState.value.builder.tokens)
+        assertEquals("", viewModel.uiState.value.typedText)
+        assertTrue("play" in viewModel.uiState.value.builder.step.words)
     }
 }

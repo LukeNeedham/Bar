@@ -9,18 +9,19 @@ import android.media.session.PlaybackState
 import android.view.KeyEvent
 import com.lukeneedham.bar.voice.bike.MusicController
 import com.lukeneedham.bar.voice.bike.PlayResult
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongSearch
 import com.lukeneedham.bar.voice.spotify.RemoteResult
 import com.lukeneedham.bar.voice.spotify.SpotifyRemote
-import com.lukeneedham.bar.voice.spotify.SpotifyWebApi
+import com.lukeneedham.bar.voice.taste.TastedSongSearch
 import com.lukeneedham.common.logger.Logger
 import kotlinx.coroutines.delay
 
 /** Controls the active media session (Spotify first), which needs notification access. Without a session it sends the media keys. */
 class AndroidMusicController(
     private val context: Context,
-    private val spotify: SpotifyWebApi,
+    private val search: TastedSongSearch,
     private val remote: SpotifyRemote,
 ) : MusicController {
 
@@ -81,8 +82,8 @@ class AndroidMusicController(
         }
     }
 
-    /** The search is the one thing that still goes through the Web API: the App Remote has no text search. */
-    override suspend fun searchSongs(query: String): SongSearch = spotify.searchSongs(query)
+    /** The search is the one thing that still goes through the Web API: the App Remote has no text search. It also carries the user's own music, for the ranking. */
+    override suspend fun searchSongs(query: String, kind: MusicKind): SongSearch = search.search(query, kind)
 
     /** Plays through the Spotify App Remote only, which starts the Spotify app when it is not running; there is no other route. */
     override suspend fun play(candidate: SongCandidate): PlayResult = when (val result = remote.play(candidate.uri)) {

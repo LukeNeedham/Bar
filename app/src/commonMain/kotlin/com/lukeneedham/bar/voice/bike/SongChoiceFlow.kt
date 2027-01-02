@@ -1,5 +1,7 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.songs.MusicKind
+import com.lukeneedham.bar.voice.songs.RandomSongPicker
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongMatch
 import com.lukeneedham.bar.voice.songs.SongRanker
@@ -20,6 +22,7 @@ class SongChoiceFlow(
     private val ranker: SongRanker,
     private val parser: SongChoiceParser,
     private val asks: Boolean = true,
+    private val picker: RandomSongPicker? = null,
 ) {
     private var options: List<SongCandidate> = emptyList()
 
@@ -27,14 +30,15 @@ class SongChoiceFlow(
     val hasPending: Boolean get() = options.isNotEmpty()
 
     /** Searches [query] and plays the best match, or asks. The caller has given up the audio focus. */
-    suspend fun play(query: String): PlayResult {
+    suspend fun play(query: String, kind: MusicKind = MusicKind.Any): PlayResult {
         discard()
-        val candidates = when (val search = music.searchSongs(query)) {
+        val found = when (val search = music.searchSongs(query, kind)) {
             SongSearch.NotConnected -> return PlayResult.NotConnected
             is SongSearch.Failed -> return PlayResult.Failed("The search failed: ${search.reason}")
-            is SongSearch.Found -> search.candidates
+            is SongSearch.Found -> search
         }
-        return when (val match = ranker.match(query, candidates)) {
+        val candidates = found.candidates
+        return when (val match = ranker.match(query, candidates, found.taste)) {
             is SongMatch.Confident -> {
                 Logger.i("Searched: $query. Plays: ${match.candidate.spoken}", tag = "BikeMode")
                 music.play(match.candidate)
@@ -50,6 +54,14 @@ class SongChoiceFlow(
                 PlayResult.Failed("Nothing in the ${candidates.size} results explains what was said")
             }
         }
+    }
+
+    /** Plays a song of the user's own listening, picked at random: "play anything". Nothing is searched. */
+    suspend fun playAnything(): PlayResult {
+        discard()
+        val candidate = picker?.pick() ?: return PlayResult.Failed("Bar does not know what you listened to yet")
+        Logger.i("Plays anything: ${candidate.spoken}", tag = "BikeMode")
+        return music.play(candidate)
     }
 
     private suspend fun ask(candidates: List<SongCandidate>): PlayResult {

@@ -14,5 +14,10 @@ fun SpotifySearchDto.toCandidates(): List<SongCandidate> {
         val name = item.name ?: return@mapNotNull null
         SongCandidate(uri = uri, title = name, artist = "", isArtist = true)
     }
-    return tracks + artists
+    val albums = albums?.items.orEmpty().mapNotNull { item ->
+        val uri = item?.uri ?: return@mapNotNull null
+        val title = item.name ?: return@mapNotNull null
+        SongCandidate(uri = uri, title = title, artist = item.artists.orEmpty().mapNotNull { it?.name }.joinToString(", "), isAlbum = true)
+    }
+    return tracks + artists + albums
 }

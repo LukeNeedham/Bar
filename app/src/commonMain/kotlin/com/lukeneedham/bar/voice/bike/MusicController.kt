@@ -1,5 +1,6 @@
 package com.lukeneedham.bar.voice.bike
 
+import com.lukeneedham.bar.voice.songs.MusicKind
 import com.lukeneedham.bar.voice.songs.SongCandidate
 import com.lukeneedham.bar.voice.songs.SongSearch
 
@@ -23,8 +24,8 @@ interface MusicController {
     /** What a press of the play/pause button does: pause if it plays, play if not. */
     fun togglePlayPause()
 
-    /** Searches [query] and returns the candidates, in the order of the music app. Nothing plays. */
-    suspend fun searchSongs(query: String): SongSearch
+    /** Searches [query] (only for what [kind] names) and returns the candidates, in the order of the music app. Nothing plays. */
+    suspend fun searchSongs(query: String, kind: MusicKind = MusicKind.Any): SongSearch
 
     /** Starts playing [candidate], without opening the music app. */
     suspend fun play(candidate: SongCandidate): PlayResult

@@ -14,12 +14,20 @@ import com.lukeneedham.bar.voice.bike.ConfirmationParser
 import com.lukeneedham.bar.voice.bike.ContactResolver
 import com.lukeneedham.bar.voice.bike.CurrentTime
 import com.lukeneedham.bar.voice.bike.IntentParser
+import com.lukeneedham.bar.voice.bike.PhraseBuilder
 import com.lukeneedham.bar.voice.bike.SpeechHints
 import com.lukeneedham.bar.voice.bike.SongChoiceFlow
 import com.lukeneedham.bar.voice.bike.SongChoiceParser
+import com.lukeneedham.bar.voice.songs.QueryRespacer
+import com.lukeneedham.bar.voice.songs.RandomSongPicker
 import com.lukeneedham.bar.voice.songs.SongRanker
 import com.lukeneedham.bar.voice.songs.SongRankingExplainer
 import com.lukeneedham.bar.voice.songs.TitleNormalizer
+import com.lukeneedham.bar.voice.taste.TasteAge
+import com.lukeneedham.bar.voice.taste.TasteHintChooser
+import com.lukeneedham.bar.voice.taste.TasteRepository
+import com.lukeneedham.bar.voice.taste.TasteSource
+import com.lukeneedham.bar.voice.taste.TastedSongSearch
 import com.lukeneedham.bar.voice.bike.Speaker
 import com.lukeneedham.bar.voice.bike.SystemCurrentTime
 import com.lukeneedham.bar.voice.bike.VoiceMessageFlow
@@ -38,6 +46,7 @@ import com.lukeneedham.bar.voice.ui.BikeModeViewModel
 import com.lukeneedham.bar.voice.ui.CommandsViewModel
 import com.lukeneedham.bar.voice.ui.ConversationViewModel
 import com.lukeneedham.bar.voice.ui.ConversationsViewModel
+import com.lukeneedham.bar.voice.ui.MusicTasteViewModel
 import com.lukeneedham.bar.voice.ui.NotesViewModel
 import com.lukeneedham.bar.voice.ui.VoiceTestViewModel
 import com.lukeneedham.bar.voice.bike.VoiceCommandParameters
@@ -68,7 +77,12 @@ object VoiceKoinModules {
 
     private val voice = module {
         single { IntentParser() }
-        single { SpeechHints(get(), get(), get(), wishlistApps = get(), contacts = get()) }
+        single { SpeechHints(get(), get(), get(), wishlistApps = get(), taste = get(), contacts = get()) }
+        single { TasteAge() }
+        singleOf(::TasteHintChooser)
+        single<TasteSource> { TasteRepository(get(), get(), get()) }
+        singleOf(::QueryRespacer)
+        singleOf(::TastedSongSearch)
         singleOf(::ConfirmationParser)
         singleOf(::ContactResolver)
         single<CurrentTime> { SystemCurrentTime() }
@@ -76,9 +90,10 @@ object VoiceKoinModules {
         singleOf(::VoiceMessageFlow)
         singleOf(::TitleNormalizer)
         singleOf(::SongRanker)
+        single { RandomSongPicker(get()) }
         singleOf(::SongRankingExplainer)
         singleOf(::SongChoiceParser)
-        single { SongChoiceFlow(get(), get(), get(), get(), get()) }
+        single { SongChoiceFlow(get(), get(), get(), get(), get(), picker = get()) }
         single<WishlistApps> { KtorWishlistApps(get()) }
         single<WishlistGateway> { AppHubWishlistGateway() }
         singleOf(::WishlistAppMatcher)
@@ -95,7 +110,7 @@ object VoiceKoinModules {
         single(named(KoinQualifier.capturingExecutor)) {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get<CapturingSpeaker>(), get(), get(), get(), get(), get(),
-                SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false),
+                SongChoiceFlow(get(), get<CapturingSpeaker>(), get(), get(), get(), asks = false, picker = get()),
                 get(),
             )
         }
@@ -108,7 +123,7 @@ object VoiceKoinModules {
         single(named(KoinQualifier.commandExecutor)) {
             CommandExecutor(
                 get(), get(), get(), get(), get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), get(), get(),
-                SongChoiceFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), asks = false),
+                SongChoiceFlow(get(), get(named(KoinQualifier.captionSpeaker)), get(), get(), get(), asks = false, picker = get()),
                 get(),
             )
         }
@@ -143,11 +158,13 @@ object VoiceKoinModules {
     private val pages = module {
         viewModelOf(::VoiceSettingsViewModel)
         viewModelOf(::SpotifySettingsViewModel)
+        viewModelOf(::MusicTasteViewModel)
         viewModelOf(::ModelsViewModel)
         viewModel { params -> AccountViewModel(params.getOrNull(), get()) }
         viewModel { params -> ModelViewModel(params.get<String>(), get(), get(named(KoinQualifier.uncachedSynthesizer)), get()) }
         viewModelOf(::BikeModeViewModel)
         viewModelOf(::CommandsViewModel)
+        single { PhraseBuilder() }
         viewModelOf(::VoiceTestViewModel)
         singleOf(::VoiceCommandParameters)
         singleOf(::CommandSheetBuilder)

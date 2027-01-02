@@ -8,12 +8,12 @@ class SongRankingExplainer(
     private val ranker: SongRanker,
 ) {
 
-    suspend fun explain(query: String): SongRankingReport = when (val search = music.searchSongs(query)) {
+    suspend fun explain(query: String, kind: MusicKind = MusicKind.Any): SongRankingReport = when (val search = music.searchSongs(query, kind)) {
         SongSearch.NotConnected -> SongRankingReport.NotConnected
         is SongSearch.Failed -> SongRankingReport.Failed(search.reason)
         is SongSearch.Found -> SongRankingReport.Found(
-            ranked = ranker.rank(query, search.candidates),
-            match = ranker.match(query, search.candidates),
+            ranked = ranker.rank(query, search.candidates, search.taste),
+            match = ranker.match(query, search.candidates, search.taste),
         )
     }
 }
